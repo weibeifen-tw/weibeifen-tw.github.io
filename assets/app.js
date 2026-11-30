@@ -1,3 +1,29 @@
+// V3 06-D: public metadata only; never use for chapter authorization or member data.
+window.WBPublicJSON = (function () {
+  var pending = Object.create(null);
+  function record(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function load(path) {
+    if (!/^\/assets\/(?:posts\.json|search\.json|toc\/[a-z0-9_-]+\.json)$/.test(path)) return Promise.reject(new Error('Unsupported public JSON'));
+    var url = (window.BASE || '') + path + '?v=' + encodeURIComponent(window.VER || '');
+    if (pending[url]) return pending[url];
+    var req = Promise.resolve().then(function () { return fetch(url); }).then(function (r) {
+      if (!r.ok) throw new Error('Public JSON HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!record(d)) throw new Error('Invalid public JSON');
+      if (path === '/assets/search.json') {
+        if (!['novels','chars','events','arts'].every(function (k) { return Array.isArray(d[k]) && d[k].every(record); })) throw new Error('Invalid search index');
+      } else if (!Object.keys(d).every(function (k) {
+        var p=d[k]; return record(p) && typeof p.u === 'string' && typeof p.t === 'string' && typeof p.ch === 'number' && typeof p.d === 'number' && (path !== '/assets/posts.json' || typeof p.n === 'string');
+      })) throw new Error('Invalid chapter metadata');
+      return d;
+    });
+    pending[url] = req;
+    req.then(function () { if (pending[url] === req) delete pending[url]; }, function () { if (pending[url] === req) delete pending[url]; });
+    return req;
+  }
+  return { load: load };
+})();
 // 2026-11-23《上釉》拆書：舊閱讀紀錄（wb:last:yu、wb:last:yu:角色）換成新章號；原第 51–55 篇的紀錄改記在《來路》（lailu）。
 // 只換章號與所屬作品，不刪任何紀錄（下架章節的紀錄保留原樣）。雲端書櫃同步（cloud.js）也用同一份對照。
 window.wbRemap = (function () {
@@ -551,9 +577,8 @@ window.WBReadingStore.onChange(function () { window.WBRenderShelf(); });
     box.appendChild(make('div', 'ib-panel', '載入中…'));
     if (!posts) {
       try {
-        var response = await fetch((window.BASE || '') + '/assets/posts.json?v=' + (window.VER || ''));
-        posts = response.ok ? await response.json() : {};
-      } catch (e) { posts = {}; }
+        posts = await window.WBPublicJSON.load('/assets/posts.json');
+      } catch (e) { posts = null; }
     }
     if (sequence !== openSequence || box.hidden) return;
     if (on() && window.WBDM.refresh) { try { await window.WBDM.refresh(); } catch (e) {} }
@@ -581,10 +606,11 @@ window.WBReadingStore.onChange(function () { window.WBRenderShelf(); });
   box.insertBefore(tabs, out);
   var idx = null, loading = null;
   function load() {
-    if (idx || loading) return loading;
-    loading = fetch((window.BASE || '') + '/assets/search.json?v=' + (window.VER || '')).then(function (r) { return r.json(); })
-      .then(function (d) { idx = d; ['novels', 'chars', 'events', 'arts'].forEach(function (k) { (idx[k] || []).forEach(function (x) { x._k = String(x.k || '').toLowerCase().replace(/臺/g, '台'); }); }); })
-      .catch(function () { idx = { novels: [], chars: [], events: [], arts: [] }; });
+    if (idx) return Promise.resolve(true);
+    if (loading) return loading;
+    loading = window.WBPublicJSON.load('/assets/search.json')
+      .then(function (d) { ['novels', 'chars', 'events', 'arts'].forEach(function (k) { d[k].forEach(function (x) { x._k = String(x.k || '').toLowerCase().replace(/臺/g, '台'); }); }); idx = d; return true; }, function () { return false; })
+      .then(function (ok) { loading = null; return ok; });
     return loading;
   }
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
@@ -600,7 +626,7 @@ window.WBReadingStore.onChange(function () { window.WBRenderShelf(); });
   function wrap(t, sub) { var w = el('span', 'sr-txt'); w.appendChild(el('b', null, t)); if (sub) w.appendChild(el('small', null, sub)); return w; }
   function run() {
     var v = q.value.trim().toLowerCase().replace(/臺/g, '台'); out.innerHTML = ''; if (!v) return; // V1.0 S08：臺／台都搜得到
-    if (!idx) { load().then(run); return; }
+    if (!idx) { load().then(function (ok) { if (box.hidden || !q.value.trim()) return; if (ok) run(); else { out.textContent = ''; var li = el('li', 'none', '搜尋資料載入失敗。'); var retry = el('button', 'nv-link-retry', '重新載入'); retry.type = 'button'; retry.onclick = run; li.appendChild(retry); out.appendChild(li); } }); return; }
     var kinds = cat === 'all' ? ['novels', 'chars', 'events', 'arts'] : [cat], n = 0;
     kinds.forEach(function (k) {
       var hit = (idx[k] || []).filter(function (x) { return x._k.indexOf(v) >= 0; });

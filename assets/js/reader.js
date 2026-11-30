@@ -8,10 +8,10 @@
     list.innerHTML = '<li class="r-toc-wait">載入中…</li>';
     var n = t.dataset.novel, split = t.dataset.split === '1', here = location.pathname.replace(/index\.html$/, '');
     var base = window.BASE || '', version = '?v=' + encodeURIComponent(window.VER || '');
-    function read(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error('TOC HTTP ' + r.status); return r.json(); }); }
+    function read(path) { return window.WBPublicJSON ? window.WBPublicJSON.load(path) : fetch(base + path + version).then(function (r) { if (!r.ok) throw new Error('TOC HTTP ' + r.status); return r.json(); }); }
     function valid(rows) { return Array.isArray(rows) && rows.length > 0 && rows.every(function (p) { return p && typeof p.t === 'string' && typeof p.u === 'string' && typeof p.ch === 'number' && typeof p.d === 'number'; }); }
-    function fallback() { return read(base + '/assets/posts.json' + version).then(function (all) { var rows = Object.keys(all).map(function (k) { return all[k]; }).filter(function (p) { return p.n === n; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }); }
-    var request = /^[a-z0-9_-]+$/.test(n) ? read(base + '/assets/toc/' + encodeURIComponent(n) + '.json' + version).then(function (data) { if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid TOC'); var rows = Object.keys(data).map(function (k) { return data[k]; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }).catch(fallback) : fallback();
+    function fallback() { return read('/assets/posts.json').then(function (all) { var rows = Object.keys(all).map(function (k) { return all[k]; }).filter(function (p) { return p.n === n; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }); }
+    var request = /^[a-z0-9_-]+$/.test(n) ? read('/assets/toc/' + encodeURIComponent(n) + '.json').then(function (data) { if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid TOC'); var rows = Object.keys(data).map(function (k) { return data[k]; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }).catch(fallback) : fallback();
     request.then(function (rows) {
       rows.sort(split ? function (a, b) { return a.d - b.d; } : function (a, b) { return a.ch - b.ch || a.d - b.d; });
       list.innerHTML = '';
