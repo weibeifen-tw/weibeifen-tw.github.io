@@ -203,27 +203,6 @@
     if (window.confirm('收藏需要登入會員，要前往登入嗎？')) location.href = BASE + '/member/';
   }
 
-  // （R02-R1 起不再使用，保留備查）建一顆收藏按鈕；labels = [未收藏, 已收藏]
-  function favButton(cls, labels, row) {
-    var b = el('button', cls, labels[0]);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', 'false');
-    var on = false;
-    function paint() { b.textContent = labels[on ? 1 : 0]; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
-    b.onclick = async function () {
-      if (!signedIn()) { askLogin(); return; }
-      b.disabled = true;
-      var err = null;
-      try { var A = await getAuth(); on = await isFav(A, row.novel, row.path); err = await setFav(A, !on, row); }
-      catch (e) { err = '連不上會員伺服器，請稍後再試。'; }
-      b.disabled = false;
-      if (err) { window.alert(err); return; }
-      on = !on; paint();
-    };
-    b.setOn = function (v) { on = !!v; paint(); };
-    return b;
-  }
-
   var buttons = []; // [按鈕, row]
 
   // V1.0 R02-R1：愛心＝收藏。作品頁貼文的愛心收藏整本，章節頁的愛心加書籤。
