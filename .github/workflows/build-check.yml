@@ -193,3 +193,13 @@ jobs:
           ! grep -q 'assets/js/member-profile.js' _site/index.html
           ! grep -q 'assets/js/member-profile.js' _site/shelf/index.html
           node .dev/test-t03-async-races.cjs
+
+      - name: V3 收藏清單模組路由及語法檢查
+        run: |
+          set -eu
+          node --check _site/assets/js/favorites-list.js
+          node --check _site/assets/cloud.js
+          grep -q 'assets/js/favorites-list.js' _site/favorites/index.html
+          ! grep -q 'assets/js/favorites-list.js' _site/index.html
+          ! grep -q 'assets/js/favorites-list.js' _site/member/index.html
+          ! grep -q 'assets/js/favorites-list.js' _site/novel/shanhai/index.html
