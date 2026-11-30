@@ -87,7 +87,7 @@ self.addEventListener('fetch', e => {
     if (req.mode === 'navigate') e.respondWith(fetch(req).catch(async () => (await caches.match(OFFLINE)) || Response.error()));
     return;
   }
-  if (url.pathname === '/sw.js' || url.pathname === '/withdrawn.json') return;
+  if (url.pathname === '/sw.js' || url.pathname === '/withdrawn.json' || url.pathname === '/assets/chapter-status.json') return;
 
   if (req.mode === 'navigate' && Date.now() - lastPurge > 3600e3) { lastPurge = Date.now(); e.waitUntil(purgeWithdrawn()); }
   // 網頁（含已讀章節、研究文章）與 JSON 索引：網路優先，成功才存；離線才用副本
@@ -103,7 +103,7 @@ self.addEventListener('fetch', e => {
         }
         return res;
       } catch (err) {
-        const hit = await caches.match(req, { ignoreSearch: true });
+        const hit = url.pathname.endsWith('.json') ? await caches.match(req) : await caches.match(req, { ignoreSearch: true });
         if (hit) { e.waitUntil(touch(req.url)); return hit; }
         return req.mode === 'navigate' ? (await caches.match(OFFLINE)) || Response.error() : Response.error();
       }
