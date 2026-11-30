@@ -25,3 +25,18 @@ for (const name of fs.readdirSync(root+'toc')) {
 }
 assert.ok(count>0);
 console.log('TOC groups passed: '+count);
+
+const duplicates = new Map();
+for (const p of Object.values(all)) {
+  if (!duplicates.has(p.n)) duplicates.set(p.n,new Map());
+  const g=duplicates.get(p.n); g.set(p.ch,(g.get(p.ch)||0)+1);
+}
+const expectedSplit = [...duplicates].filter(([id,g])=>[...g.values()].some(n=>n>1)).map(([id])=>id).sort();
+const shelf=fs.readFileSync('_site/shelf/index.html','utf8');
+const match=shelf.match(/window\.SPLIT = "([^"]*)"\.split\(","\);/);
+assert.ok(match,'shelf must retain split index');
+assert.deepEqual(match[1].split(',').filter(Boolean).sort(),expectedSplit,'shelf split index must preserve duplicate chapter behavior');
+for (const p of ['index.html','member/index.html','novel/shanhai/index.html','t/shanhai01/index.html','admin/index.html']) {
+  assert.ok(!fs.readFileSync('_site/'+p,'utf8').includes('window.SPLIT ='),p+' must not generate shelf-only split index');
+}
+console.log('Shelf split scope passed');
