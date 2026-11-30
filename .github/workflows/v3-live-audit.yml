@@ -1,0 +1,47 @@
+name: V3 06-F live audit
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/v3-live-audit.yml'
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Verify live assets
+        run: |
+          set -eu
+          mkdir -p audit
+          for f in index.html assets/posts.json assets/toc/shanhai.json assets/app.js assets/js/reader.js sw.js; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 45 "https://weibeifen.com/$f" -o "audit/$(basename "$f")"
+          done
+          node -e 'const fs=require("fs"),a=JSON.parse(fs.readFileSync("audit/posts.json")),b=JSON.parse(fs.readFileSync("audit/shanhai.json"));const expected=Object.entries(a).filter(([k,p])=>p.n==="shanhai").map(([k,p])=>[k,{ch:p.ch,t:p.t,u:p.u,d:p.d}]);require("node:assert/strict").deepEqual(Object.entries(b),expected);console.log("Live TOC matches",expected.length,"chapters");'
+          grep -q 'WBPublicJSON' audit/app.js
+          grep -q '/assets/toc/' audit/reader.js
+          grep -q "url.pathname === '/assets/chapter-status.json') return" audit/sw.js
+          wc -c audit/*
+      - name: Lighthouse three runs per device
+        run: |
+          set -eu
+          npm install --prefix /tmp/wb-audit --no-audit --no-fund lighthouse@12
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_PATH"
+          for device in mobile desktop; do
+            for i in 1 2 3; do
+              args=()
+              if [ "$device" = desktop ]; then args+=(--preset=desktop); fi
+              /tmp/wb-audit/node_modules/.bin/lighthouse https://weibeifen.com/ --only-categories=performance --output=json --output-path="audit/lighthouse-$device-$i.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" "${args[@]}"
+            done
+          done
+          node -e 'const fs=require("fs");for(const device of ["mobile","desktop"]){const a=[1,2,3].map(i=>JSON.parse(fs.readFileSync("audit/lighthouse-"+device+"-"+i+".json")));for(const r of a)if(r.runtimeError||!Number.isFinite(r.categories.performance.score))throw Error("Invalid Lighthouse result");const scores=a.map(r=>Math.round(r.categories.performance.score*100));console.log(device,scores,"median",scores.slice().sort((a,b)=>a-b)[1]);for(const r of a)console.log("LCP",r.audits["largest-contentful-paint"].numericValue,"CLS",r.audits["cumulative-layout-shift"].numericValue,"TBT",r.audits["total-blocking-time"].numericValue);}'
+      - name: Save audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-live-audit
+          path: audit/
+          retention-days: 14
