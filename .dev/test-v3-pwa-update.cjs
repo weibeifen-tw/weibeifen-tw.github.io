@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
  if(u.pathname.endsWith('.js')){res.setHeader('Content-Type','application/javascript');return res.end('window.fixtureVersion='+JSON.stringify(version)+';');}
  if(u.pathname.endsWith('.css')){res.setHeader('Content-Type','text/css');return res.end('');}
  if(u.pathname.endsWith('.png')){res.setHeader('Content-Type','image/png');return res.end('fixture');}
- res.setHeader('Content-Type','text/html');res.end('<!doctype html><body style="min-height:3000px"><p id="version">'+version+'</p><script>'+script+'</script></body>');
+ res.setHeader('Content-Type','text/html');res.end('<!doctype html><style>.sw-up{position:fixed;bottom:16px;left:16px;z-index:1000}</style><body style="min-height:3000px"><p id="version">'+version+'</p><script>'+script+'</script></body>');
 });
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -48,6 +48,8 @@ const server=http.createServer((req,res)=>{
  await page.locator('.sw-go').waitFor();
  assert.equal(await page.locator('#version').textContent(),'1111111111');
  await page.evaluate(()=>scrollTo(0,400));
+ await page.waitForFunction(()=>scrollY===400);
+ assert.equal(await page.locator('.sw-go').evaluate(e=>getComputedStyle(e.parentElement).position),'fixed');
  await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('.sw-go').click()]);
  await page.waitForFunction(()=>document.querySelector('#version').textContent==='2222222222');
  await page.waitForFunction(()=>scrollY>=390);
