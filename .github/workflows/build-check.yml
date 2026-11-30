@@ -203,3 +203,4 @@ jobs:
           ! grep -q 'assets/js/favorites-list.js' _site/index.html
           ! grep -q 'assets/js/favorites-list.js' _site/member/index.html
           ! grep -q 'assets/js/favorites-list.js' _site/novel/shanhai/index.html
+          CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v3-favorites-list.cjs
