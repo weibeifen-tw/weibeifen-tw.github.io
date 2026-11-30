@@ -1,0 +1,5 @@
+---
+layout: null
+novel: gongdi
+---
+{% include novel-toc-json.html %}
