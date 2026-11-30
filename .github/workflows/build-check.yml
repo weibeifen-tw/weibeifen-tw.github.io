@@ -211,3 +211,6 @@ jobs:
           node .dev/test-t03-release-guard.cjs
           node .dev/test-g03-emergency.cjs
           node -e 'const fs=require("fs"),a="assets/js/reading-sync.js";for(const p of ["index.html","member/index.html","shelf/index.html","t/shanhai01/index.html"]){const h=fs.readFileSync("_site/"+p,"utf8");if(!h.includes(a)||h.indexOf(a)>h.indexOf("assets/cloud.js"))throw Error(p);}'
+
+      - name: V3 角色資料投影驗證
+        run: node .dev/test-v3-character-data.cjs
