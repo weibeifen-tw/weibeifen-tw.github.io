@@ -268,8 +268,9 @@ async function run() {
   const withdrawn = remapWindow.wbRemap('yu', { url: '/t/threads/', no: '1' });
   check(withdrawn[0] === 'yu' && withdrawn[1].url === '/t/threads/',
     'withdrawn chapter history remains unchanged');
-  check(app.includes("window.WBReadingStore.write('read'") &&
-    app.includes("window.WBReadingStore.write('pos'"),
+  const reader = read('assets/js/novel-reading.js');
+  check(reader.includes("window.WBReadingStore.write('read'") &&
+    reader.includes("window.WBReadingStore.write('pos'"),
     'chapter completion and scroll position use scoped store');
   const layout = read('_layouts/default.html');
   check(layout.indexOf("reading-store.js") < layout.indexOf("/assets/app.js"),
