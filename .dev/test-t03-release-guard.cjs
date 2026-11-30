@@ -10,7 +10,7 @@ const read = p => fs.readFileSync(path.join(root,p),'utf8');
 let checks = 0;
 const ok = (condition, message) => { assert.ok(condition,message); checks++; };
 const schema = read('supabase/003_batch2.sql');
-const cloud = read('assets/cloud.js');
+const cloud = read('assets/js/reading-sync.js');
 const store = read('assets/js/reading-store.js');
 const runbook = read('docs/t03-reading-safe-rollback.md');
 ok(/ALTER TABLE public\.reading_progress ENABLE ROW LEVEL SECURITY;/.test(schema),'source migration enables reading_progress RLS');
