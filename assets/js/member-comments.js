@@ -21,11 +21,8 @@
     if (!rows.length) { myCmList.appendChild(el('p', null, '還沒有留言。章節最下面和小說介紹頁都可以留言。')); return; }
     var byUrl = {};
     try {
-      var response = await fetch(BASE + '/assets/posts.json?v=' + (window.VER || ''));
-      if (response.ok) {
-        var pj = await response.json();
-        Object.keys(pj).forEach(function (k) { byUrl[pj[k].u] = pj[k]; });
-      }
+      var pj = window.WBPublicJSON ? await window.WBPublicJSON.load('/assets/posts.json') : await fetch(BASE + '/assets/posts.json?v=' + (window.VER || '')).then(function (r) { if (!r.ok) throw new Error('Posts HTTP ' + r.status); return r.json(); });
+      Object.keys(pj).forEach(function (k) { byUrl[pj[k].u] = pj[k]; });
     } catch (e) {}
     if (!current()) return;
     var attempt = 0;
