@@ -12,7 +12,7 @@ const fullBytes = fs.statSync(root+'posts.json').size;
 let count=0;
 for (const [id, expected] of groups) {
   const path=root+'toc/'+id+'.json';
-  const actual=JSON.parse(fs.readFileSync(path,'utf8'));
+  const actual=Object.values(JSON.parse(fs.readFileSync(path,'utf8')));
   assert.deepEqual(actual,expected,id+' TOC mismatch');
   assert.ok(fs.statSync(path).size < fullBytes,id+' TOC not smaller');
   console.log(id+' TOC bytes '+fs.statSync(path).size+' / '+fullBytes);
@@ -21,7 +21,7 @@ for (const [id, expected] of groups) {
 for (const name of fs.readdirSync(root+'toc')) {
   if (!name.endsWith('.json')) continue;
   const id=name.slice(0,-5);
-  assert.deepEqual(JSON.parse(fs.readFileSync(root+'toc/'+name,'utf8')),groups.get(id)||[],id);
+  assert.deepEqual(Object.values(JSON.parse(fs.readFileSync(root+'toc/'+name,'utf8'))),groups.get(id)||[],id);
 }
 assert.ok(count>0);
 console.log('TOC groups passed: '+count);
