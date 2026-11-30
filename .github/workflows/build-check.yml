@@ -214,3 +214,6 @@ jobs:
 
       - name: V3 角色資料投影驗證
         run: node .dev/test-v3-character-data.cjs
+
+      - name: V3 小說資料投影驗證
+        run: node .dev/test-v3-novel-data.cjs
