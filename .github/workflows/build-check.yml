@@ -231,3 +231,6 @@ jobs:
 
       - name: V3 手機及桌機資料載入整合回歸
         run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v3-data-browser.cjs
+
+      - name: V3 PWA 版本切換與離線安全驗證
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v3-pwa-update.cjs
