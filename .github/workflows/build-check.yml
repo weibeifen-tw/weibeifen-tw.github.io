@@ -193,3 +193,6 @@ jobs:
           ! grep -q 'assets/js/member-profile.js' _site/index.html
           ! grep -q 'assets/js/member-profile.js' _site/shelf/index.html
           node .dev/test-t03-async-races.cjs
+
+      - name: V3 會員收藏清單模組與隔離驗證
+        run: node .dev/test-v3-member-favorites.cjs
