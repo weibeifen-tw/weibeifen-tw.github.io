@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const member=fs.readFileSync(path.join(__dirname,'../assets/member.js'),'utf8');
+const member=fs.readFileSync(path.join(__dirname,'../assets/js/member-profile.js'),'utf8');
 const cloud=fs.readFileSync(path.join(__dirname,'../assets/cloud.js'),'utf8');
 let checked=0;
 function check(value,label){assert.ok(value,label);checked++;}
