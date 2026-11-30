@@ -184,3 +184,12 @@ jobs:
         run: |
           set -eu
           CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v3-member-css.cjs
+
+      - name: V3 會員專屬程式與帳號隔離驗證
+        run: |
+          set -eu
+          node --check _site/assets/js/member-profile.js
+          grep -q 'assets/js/member-profile.js' _site/member/index.html
+          ! grep -q 'assets/js/member-profile.js' _site/index.html
+          ! grep -q 'assets/js/member-profile.js' _site/shelf/index.html
+          node .dev/test-t03-async-races.cjs
