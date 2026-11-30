@@ -81,6 +81,9 @@ jobs:
       - name: 研究文章資料驗證（只讀檔案，不需要套件）
         run: ruby .github/scripts/validate_literature.rb .
 
+      - name: 小說上架資料完整性與驗收報告
+        run: ruby .github/scripts/audit_publication.rb .
+
       - name: 小說索引設定完整性
         run: ruby .github/scripts/sync_novel_toc.rb --check .
 
