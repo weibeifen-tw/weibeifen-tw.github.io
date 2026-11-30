@@ -1,0 +1,5 @@
+---
+layout: null
+novel: shanhai
+---
+{% include novel-toc-json.html %}

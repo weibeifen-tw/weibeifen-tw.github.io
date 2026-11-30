@@ -1,4 +1,4 @@
-// V1.0 S07（Q30、Q36）：章節頁專用。目錄預設收合，第一次展開才下載 posts.json；目前這篇標示出來
+// V1.0 S07（Q30、Q36）：章節頁專用。目錄預設收合，第一次展開才下載單部作品目錄；目前這篇標示出來
 (function () {
   var t = document.querySelector('.r-toc'); if (!t) return;
   var list = t.querySelector('.r-toc-list'), done = false;
@@ -6,9 +6,13 @@
   t.addEventListener('toggle', function () {
     if (!t.open || done) return; done = true;
     list.innerHTML = '<li class="r-toc-wait">載入中…</li>';
-    fetch((window.BASE || '') + '/assets/posts.json?v=' + (window.VER || '')).then(function (r) { return r.json(); }).then(function (all) {
-      var n = t.dataset.novel, split = t.dataset.split === '1', here = location.pathname.replace(/index\.html$/, '');
-      var rows = Object.keys(all).map(function (k) { return all[k]; }).filter(function (p) { return p.n === n; });
+    var n = t.dataset.novel, split = t.dataset.split === '1', here = location.pathname.replace(/index\.html$/, '');
+    var base = window.BASE || '', version = '?v=' + encodeURIComponent(window.VER || '');
+    function read(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error('TOC HTTP ' + r.status); return r.json(); }); }
+    function valid(rows) { return Array.isArray(rows) && rows.length > 0 && rows.every(function (p) { return p && typeof p.t === 'string' && typeof p.u === 'string' && typeof p.ch === 'number' && typeof p.d === 'number'; }); }
+    function fallback() { return read(base + '/assets/posts.json' + version).then(function (all) { var rows = Object.keys(all).map(function (k) { return all[k]; }).filter(function (p) { return p.n === n; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }); }
+    var request = /^[a-z0-9_-]+$/.test(n) ? read(base + '/assets/toc/' + encodeURIComponent(n) + '.json' + version).then(function (data) { if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid TOC'); var rows = Object.keys(data).map(function (k) { return data[k]; }); if (!valid(rows)) throw new Error('Invalid TOC'); return rows; }).catch(fallback) : fallback();
+    request.then(function (rows) {
       rows.sort(split ? function (a, b) { return a.d - b.d; } : function (a, b) { return a.ch - b.ch || a.d - b.d; });
       list.innerHTML = '';
       rows.forEach(function (p) {

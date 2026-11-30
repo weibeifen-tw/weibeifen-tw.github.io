@@ -217,3 +217,8 @@ jobs:
 
       - name: V3 小說資料投影驗證
         run: node .dev/test-v3-novel-data.cjs
+
+      - name: V3 章節索引一致性與容量驗證
+        run: |
+          node --check _site/assets/js/reader.js
+          node .dev/test-v3-chapter-index.cjs
