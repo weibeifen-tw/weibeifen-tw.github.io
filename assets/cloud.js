@@ -656,24 +656,9 @@
   }
   function invalidateMemberComments(){if(memberCommentsModule)memberCommentsModule.invalidate();}
 
-  /* ---------- 通知（V1.0 S09：私訊全面退役 DM-A） ----------
-   * 前端不再讀寫 dm_messages、不呼叫 dm_delete_thread／dm_mark_seen；舊私訊資料暫時保留在資料庫。
-   * 後端封鎖（撤銷 INSERT、停用 RPC）要由站長在 SQL Editor 執行 supabase/drafts/ 的草案後才算完成。
-   * 右下角紅點：只看 comment_notices（自己留過言的頁面之後有別人留言）。
-   */
-  async function dmDot(A) {
-    var btn = document.querySelector('.chat-btn'); if (!btn) return;
-    var c = A.getClient(), uid = await uidOf(c);
-    if (!uid) { btn.classList.remove('has-new'); window.WBDM.notices = []; return; }
-    var r = await c.rpc('comment_notices');
-    window.WBDM.notices = (!r.error && r.data) || [];
-    btn.classList.toggle('has-new', window.WBDM.notices.length > 0);
-  }
-  window.WBDM = {
-    on: signedIn,
-    notices: [],                // 自己留過言的頁面有新回應：[{path, novel, n, last_at}]
-    refresh: function () { return getAuth().then(dmDot).catch(function () {}); }
-  };
+  var noticeModule = window.WBCreateNotices({Store:Store,signedIn:signedIn,getAuth:getAuth,uidOf:uidOf});
+  window.WBDM = noticeModule.api;
+  function dmDot(A){return noticeModule.refresh(A);}
 
   /* ---------- 啟動：收藏與閱讀同步獨立執行 ---------- */
   function favStatus(message) {
@@ -689,7 +674,7 @@
     buttons.forEach(function (x) { x[0].setOn(false); });
     favStatus('請登入會員以查看收藏。');
   }
-  Store.onChange(function(){invalidateFavorites();invalidateMemberComments();buttons.forEach(function(x){x[0].setOn(false);});if(favList)favList.textContent='';if(myCmList)myCmList.textContent='';if(window.WBDM)window.WBDM.notices=[];});
+  Store.onChange(function(){invalidateFavorites();invalidateMemberComments();buttons.forEach(function(x){x[0].setOn(false);});if(favList)favList.textContent='';if(myCmList)myCmList.textContent='';noticeModule.clear();});
   if (!signedIn()) { guest(); return; }
   favStatus('正在載入收藏…');
   getAuth().then(function (A) {
