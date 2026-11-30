@@ -26,7 +26,7 @@ dups = ok.group_by(&:itself).select { |_, v| v.size > 1 }.keys
 err.('.github/release/authorized.txt', "重複：#{dups.join('、')}") if dups.any?
 okset = ok.to_h { |s| [s, true] }
 
-released = []; held = []
+released = []; held = []; released_novels = {}
 Dir.glob(File.join(ROOT, '_posts', '*')).select { |f| File.file?(f) }.sort.each do |f|
   rel = f.sub(ROOT + '/', '')
   slug = File.basename(f).sub(/\A\d{4}-\d{2}-\d{2}-/, '').sub(/\.[^.]+\z/, '')
@@ -44,6 +44,7 @@ Dir.glob(File.join(ROOT, '_posts', '*')).select { |f| File.file?(f) }.sort.each 
     err.(rel, "未授權公開：沒有列在 .github/release/authorized.txt，也沒有 published: false（不得因日期到達或其他部署而公開）") unless okset[slug]
     err.(rel, 'release_at 只能用在 published: false 的未發布章節') if fm.key?('release_at')
     released << slug
+    released_novels[slug] = fm['novel']
   end
 end
 
@@ -51,6 +52,17 @@ if SITE
   posts = (JSON.parse(File.read(File.join(SITE, 'assets/posts.json'))) rescue {})
   search = File.read(File.join(SITE, 'assets/search.json')) rescue ''
   sitemap = File.read(File.join(SITE, 'sitemap.xml')) rescue ''
+  err.('assets/posts.json', '公開索引與來源章節不一致') unless posts.is_a?(Hash) && posts.keys.sort == released.sort
+  released_novels.each do |slug, novel|
+    row = posts.is_a?(Hash) ? posts[slug] : nil
+    err.('assets/posts.json', "章節作品識別不一致：#{slug}") unless row.is_a?(Hash) && row['n'] == novel
+  end
+  if posts.is_a?(Hash)
+    released_novels.values.compact.uniq.sort.each do |novel|
+      err.("_site/novel/#{novel}/", '公開作品缺少介紹頁') unless File.file?(File.join(SITE, 'novel', novel, 'index.html'))
+      puts "作品 #{novel}：#{released_novels.values.count(novel)} 篇"
+    end
+  end
   released.each { |s| err.("_site/t/#{s}/", '已授權章節沒有產生頁面') unless File.file?(File.join(SITE, 't', s, 'index.html')) }
   held.each do |s|
     err.("_site/t/#{s}/", '未授權章節出現在網站') if File.exist?(File.join(SITE, 't', s))
