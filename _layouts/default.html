@@ -170,6 +170,7 @@
 {%- endif %}
 {% include member-avatar.html %}
 <script src="{{ '/assets/member.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% if page.url == '/member/' %}<script src="{{ '/assets/js/member-profile.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {%- comment -%} Member/admin already include the full auth setup before their dependent scripts. {%- endcomment -%}
 {% unless page.url == '/member/' or page.url == '/admin/' %}{% include auth-config.html lazy=true %}{% endunless %}
 <script src="{{ '/assets/cloud.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
