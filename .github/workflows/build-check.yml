@@ -199,3 +199,6 @@ jobs:
 
       - name: V3 會員留言紀錄模組與隔離驗證
         run: node .dev/test-v3-member-comments.cjs
+
+      - name: V3 留言通知與帳號隔離驗證
+        run: node .dev/test-v3-notices.cjs
