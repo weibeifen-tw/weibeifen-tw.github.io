@@ -187,7 +187,7 @@ async function run() {
   check(recoverStore.listLast().yu.url==='/t/guest/',
     'guest history remains after deletion of distinct member account');
 
-  const cloud = read('assets/cloud.js');
+  const cloud = read('assets/js/reading-sync.js');
   const helpers = ['function cut(', 'function localRecords(', 'function num(', 'function further(', 'async function sync(']
     .map(heading => extract(cloud, heading)).join('\n');
   function syncCase(mode) {
