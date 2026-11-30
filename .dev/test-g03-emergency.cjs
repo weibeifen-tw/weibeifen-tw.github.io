@@ -1,6 +1,6 @@
 // G03: produce emergency source in memory, never modify deployed code or old main.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync(process.argv[2]||'assets/cloud.js','utf8');
+const source=fs.readFileSync(process.argv[2]||'assets/js/reading-sync.js','utf8');
 const needle='var READING_SYNC_ENABLED = true;';
 assert.equal(source.split(needle).length,2);
 const paused=source.replace(needle,'var READING_SYNC_ENABLED = false;');

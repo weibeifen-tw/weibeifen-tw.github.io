@@ -32,7 +32,7 @@ function extract(source,heading){
   }
   throw Error('unterminated: '+heading);
 }
-const cloud=read('assets/cloud.js');
+const cloud=read('assets/js/reading-sync.js');
 assert.ok(cloud.includes('var READING_SYNC_ENABLED = true;'),'expected build-time switch');
 const helpers=['function cut(','function localRecords(','function num(','function further(','async function sync(']
   .map(s=>extract(cloud,s)).join('\n');
