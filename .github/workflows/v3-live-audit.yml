@@ -1,4 +1,4 @@
-name: V3 final live audit
+name: V3.1 post-font live audit
 on:
   workflow_dispatch:
   pull_request:
@@ -42,6 +42,12 @@ jobs:
             code="$(curl --silent --show-error --location --max-time 45 --output /dev/null --write-out '%{http_code}' "https://weibeifen.com$route")"
             case "$code" in 404|410) printf 'PASS retired route %s (%s)\n' "$route" "$code";; *) echo "Unexpected $code for $route"; exit 1;; esac
           done
+      - name: Verify deployed homepage font scheduling
+        run: |
+          set -eu
+          grep -q 'timer=setTimeout(start,2500)' audit/index.html
+          grep -q 'data-home-src' audit/index.html
+          echo 'PASS V3.1 homepage font scheduling is live'
       - name: Lighthouse three runs per device
         run: |
           set -eu
