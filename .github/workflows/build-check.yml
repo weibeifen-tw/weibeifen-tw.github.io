@@ -116,10 +116,11 @@ jobs:
       - name: 檢查建置結果
         run: |
           set -e
-          for f in index.html member/index.html shelf/index.html about/index.html auth/callback/index.html login-test/index.html assets/member.js assets/auth.js; do
+          for f in index.html member/index.html shelf/index.html about/index.html auth/callback/index.html assets/member.js assets/auth.js; do
             test -f "_site/$f" || { echo "缺少 _site/$f"; exit 1; }
             echo "OK  $f"
           done
+          test ! -e _site/login-test/index.html && test ! -e _site/login-test.html || { echo "退役登入測試頁仍公開"; exit 1; }
           test ! -e _site/supabase || { echo "supabase/ 不應被發布"; exit 1; }
           echo "OK  supabase/ 未被發布"
           n=$(grep -c 'class="d-item d-account"' _site/index.html); echo "選單個人資料入口：$n"; test "$n" = "1"
