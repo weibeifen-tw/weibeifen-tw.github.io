@@ -1,0 +1,17 @@
+name: V3 file inventory (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/v3-file-inventory.yml'
+      - '.github/scripts/inventory_files.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory tracked files and references
+        run: python3 .github/scripts/inventory_files.py
