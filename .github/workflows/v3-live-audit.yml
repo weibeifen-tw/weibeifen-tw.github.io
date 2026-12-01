@@ -1,4 +1,4 @@
-name: V3 06-F live audit
+name: V3 final live audit
 on:
   workflow_dispatch:
   pull_request:
@@ -24,6 +24,24 @@ jobs:
           grep -q '/assets/toc/' audit/reader.js
           grep -q "url.pathname === '/assets/chapter-status.json') return" audit/sw.js
           wc -c audit/*
+      - name: Verify deployed public routes and retired resources
+        run: |
+          set -eu
+          for route in / /novel/shanhai/ /t/shanhai01/ /taiwan/ /era/ /literature/ /literature/indigenous/ /member/ /shelf/ /favorites/ /my-comments/ /auth/callback/ /offline/; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 45 "https://weibeifen.com$route" -o /tmp/wb-live-page.html
+            test -s /tmp/wb-live-page.html
+            grep -qi '<html' /tmp/wb-live-page.html
+            printf 'PASS public route %s\n' "$route"
+          done
+          for route in /assets/css/era.css /assets/css/taiwan.css /assets/css/literature.css /assets/comics/eigenstate-1.webp /assets/comics/eigenstate-2.webp /assets/comics/eigenstate-3.webp /assets/stories/eigenstate-xian.webp /assets/stories/eigenstate-qin.webp /assets/icons/favicon-48.png /manifest.webmanifest; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 45 "https://weibeifen.com$route" -o /tmp/wb-live-asset
+            test -s /tmp/wb-live-asset
+            printf 'PASS live asset %s\n' "$route"
+          done
+          for route in /login-test/ /assets/covers/duanqiao.svg /assets/covers/huaji.svg /assets/covers/pendi.svg /assets/covers/weigongkai.svg /assets/avatars/feng.svg /assets/stories/mizi-mu.webp; do
+            code="$(curl --silent --show-error --location --max-time 45 --output /dev/null --write-out '%{http_code}' "https://weibeifen.com$route")"
+            case "$code" in 404|410) printf 'PASS retired route %s (%s)\n' "$route" "$code";; *) echo "Unexpected $code for $route"; exit 1;; esac
+          done
       - name: Lighthouse three runs per device
         run: |
           set -eu
