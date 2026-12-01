@@ -266,3 +266,25 @@ jobs:
               assert any(name in s for s in texts), name
           print("PASS: five retired PNGs absent; five WebP replacements present and referenced")
           PY
+
+      - name: V3 D4/D5 retired image regression
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote
+          import html, re
+          root = Path("_site")
+          candidates = ["assets/avatars/"+n+".svg" for n in "feng ji jing jue kui linrain mizi-mu mizi-tang mizi-ting mizi-xi mizi-yuan shan tai ting xiao xiu yin ying".split()]
+          candidates += ["assets/stories/mizi-"+n+".webp" for n in "mu tang ting xi yuan".split()]
+          extensions = {".html",".js",".css",".json",".xml",".svg",".webmanifest"}
+          def read(p):
+              s = html.unescape(unquote(p.read_text(encoding="utf-8",errors="replace")))
+              return re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),s)
+          rendered = [(p,read(p)) for p in root.rglob("*") if p.is_file() and p.suffix.lower() in extensions]
+          for name in candidates:
+              p = Path(name)
+              assert not p.exists() and not (root/p).exists(), name
+              hits = [str(q) for q,s in rendered if p.name in s]
+              assert not hits, (name,hits)
+          print("PASS: 23 retired avatar/story files absent and unreferenced in rendered output")
+          PY
