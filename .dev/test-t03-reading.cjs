@@ -272,8 +272,9 @@ async function run() {
   check(reader.includes("window.WBReadingStore.write('read'") &&
     reader.includes("window.WBReadingStore.write('pos'"),
     'chapter completion and scroll position use scoped store');
-  const layout = read('_layouts/default.html');
-  check(layout.indexOf("reading-store.js") < layout.indexOf("/assets/app.js"),
+  const layout = read('_layouts/default.html').replace('{% include site-scripts.html %}', () => read('_includes/site-scripts.html'));
+  check(layout.includes("reading-store.js") && layout.includes("/assets/app.js") &&
+    layout.indexOf("reading-store.js") < layout.indexOf("/assets/app.js"),
     'reading-store is loaded ahead of app.js');
 
   console.log('T03 isolated mock tests: ' + passed + '/' + passed + ' passed.');
