@@ -243,12 +243,13 @@ jobs:
       - name: V3 共用模板拆分一致性驗證
         run: node .dev/test-v3-layout-components.cjs
 
-      - name: V3 D3 retired PNG regression
+      - name: V3 D7 integrated asset regression
         run: |
-          /tmp/wb-og-venv/bin/python - <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
-          from urllib.parse import unquote
-          import html
+          from urllib.parse import unquote, urlsplit
+          from html.parser import HTMLParser
+          import html, re, json
           root = Path("_site")
           old = [
               "assets/comics/作品頁第一張貼文圖。_窗邊低語：弦與沁.png",
@@ -257,34 +258,46 @@ jobs:
               "assets/stories/弦的角色限動_窗邊靜謐閱讀時光.png",
               "assets/stories/沁的角色限動_綁頭髮_紫色溶液與實驗室凝視.png",
           ]
-          texts = [html.unescape(unquote(p.read_text(encoding="utf-8", errors="replace"))) for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".html", ".js", ".css", ".json", ".xml", ".svg", ".webmanifest"}]
-          for name in old:
-              assert not Path(name).exists() and not (root/name).exists(), name
-              assert not any(Path(name).name in s for s in texts), name
-          for name in ["assets/comics/eigenstate-"+str(i)+".webp" for i in range(1,4)] + ["assets/stories/eigenstate-"+c+".webp" for c in ("xian","qin")]:
-              assert (root/name).is_file(), name
-              assert any(name in s for s in texts), name
-          print("PASS: five retired PNGs absent; five WebP replacements present and referenced")
-          PY
-
-      - name: V3 D4/D5 retired image regression
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from urllib.parse import unquote
-          import html, re
-          root = Path("_site")
-          candidates = ["assets/avatars/"+n+".svg" for n in "feng ji jing jue kui linrain mizi-mu mizi-tang mizi-ting mizi-xi mizi-yuan shan tai ting xiao xiu yin ying".split()]
-          candidates += ["assets/stories/mizi-"+n+".webp" for n in "mu tang ting xi yuan".split()]
+          old += ["assets/avatars/"+n+".svg" for n in "feng ji jing jue kui linrain mizi-mu mizi-tang mizi-ting mizi-xi mizi-yuan shan tai ting xiao xiu yin ying".split()]
+          old += ["assets/stories/mizi-"+n+".webp" for n in "mu tang ting xi yuan".split()]
+          old += ["assets/covers/"+n+".svg" for n in "duanqiao huaji pendi weigongkai".split()]
           extensions = {".html",".js",".css",".json",".xml",".svg",".webmanifest"}
           def read(p):
               s = html.unescape(unquote(p.read_text(encoding="utf-8",errors="replace")))
               return re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),s)
           rendered = [(p,read(p)) for p in root.rglob("*") if p.is_file() and p.suffix.lower() in extensions]
-          for name in candidates:
+          for name in old:
               p = Path(name)
               assert not p.exists() and not (root/p).exists(), name
               hits = [str(q) for q,s in rendered if p.name in s]
               assert not hits, (name,hits)
-          print("PASS: 23 retired avatar/story files absent and unreferenced in rendered output")
+          for name in ["assets/comics/eigenstate-"+str(i)+".webp" for i in range(1,4)] + ["assets/stories/eigenstate-"+c+".webp" for c in ("xian","qin")]:
+              assert (root/name).is_file(), name
+              assert any(name in s for _,s in rendered), name
+          for route, css in [("era","era"),("taiwan","taiwan"),("literature","literature")]:
+              name = "assets/css/"+css+".css"
+              assert (root/name).is_file(), name
+              assert name in read(root/route/"index.html"), route
+          class Media(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = set()
+              def handle_starttag(self,tag,attrs):
+                  for key,value in attrs:
+                      if key in {"src","data-src","data-home-src","href"} and value:
+                          path = unquote(urlsplit(value).path)
+                          if path.startswith(("/assets/avatars/","/assets/stories/","/assets/comics/","/assets/covers/","/assets/icons/")):
+                              self.paths.add(path.lstrip("/"))
+          parser = Media()
+          for p,s in rendered:
+              if p.suffix == ".html":
+                  parser.feed(s)
+          missing = [name for name in sorted(parser.paths) if not (root/name).is_file()]
+          assert not missing, missing
+          manifest = json.loads((root/"manifest.webmanifest").read_text())
+          for icon in manifest["icons"]:
+              assert (root/icon["src"].lstrip("/")).is_file(), icon
+          assert (root/"assets/icons/favicon-48.png").is_file(), "retain legacy public favicon"
+          print("PASS: 32 retired images absent and unreferenced; 5 replacements, route CSS, manifest and rendered media checked")
+          print("Rendered local media references:",len(parser.paths))
           PY
