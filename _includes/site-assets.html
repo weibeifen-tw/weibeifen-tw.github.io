@@ -8,7 +8,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {%- comment -%} V1.0 S05（Q20）：字型表不擋首次繪製（display=swap，先用系統字、字型到了再換） {%- endcomment %}
+{% if page.url == '/' %}
+{%- comment -%} V3.1: homepage only; give the randomized lead cover a head start, with bounded font fallback. {%- endcomment %}
+<script>
+(function(){
+  var started=false, timer, cover;
+  function start(){
+    if(started)return;
+    started=true;clearTimeout(timer);
+    if(cover){cover.removeEventListener('load',start);cover.removeEventListener('error',start);}
+    var link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap';
+    document.head.appendChild(link);
+  }
+  timer=setTimeout(start,2500);
+  document.addEventListener('DOMContentLoaded',function(){
+    if(started)return;
+    cover=document.querySelector('#ex-shelf .bk:first-child img[data-home-src]');
+    if(!cover||cover.complete){start();return;}
+    cover.addEventListener('load',start,{once:true});
+    cover.addEventListener('error',start,{once:true});
+    if(cover.complete)start();
+  },{once:true});
+})();
+</script>
+{% else %}
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{% if page.url == '/' %}600;700{% else %}400;600;700{% endif %}&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+{% endif %}
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{% if page.url == '/' %}600;700{% else %}400;600;700{% endif %}&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {% if page.url == '/member/' %}<link rel="stylesheet" href="{{ '/assets/css/member-profile.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}

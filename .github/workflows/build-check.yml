@@ -284,3 +284,39 @@ jobs:
           print("PASS: 32 retired images absent and unreferenced; 5 replacements, route CSS, manifest and rendered media checked")
           print("Rendered local media references:",len(parser.paths))
           PY
+
+      - name: V3.1 homepage font ordering regression
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const home=fs.readFileSync('_site/index.html','utf8');
+          const script=[...home.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(s=>s.includes('timer=setTimeout(start,2500)'));
+          assert.ok(script,'home font scheduling script missing');
+          assert.ok(!/<link[^>]*rel="preload"[^>]*fonts\.googleapis/.test(home),'home eagerly preloads font CSS');
+          assert.ok(/<noscript><link href="https:\/\/fonts\.googleapis/.test(home),'no-script fallback missing');
+          for(const p of ['member/index.html','novel/shanhai/index.html','t/shanhai01/index.html']){
+            const html=fs.readFileSync('_site/'+p,'utf8');
+            assert.ok(/<link[^>]*rel="preload"[^>]*fonts\.googleapis/.test(html),p);
+            assert.ok(!html.includes('timer=setTimeout(start,2500)'),p);
+          }
+          for(const mode of ['load','error','timeout','complete','absent','early-timeout']){
+            const calls=[],events={},listeners={};
+            let timer,cleared=false;
+            const cover={complete:mode==='complete',addEventListener:(n,f)=>listeners[n]=f,removeEventListener:(n)=>delete listeners[n]};
+            const document={head:{appendChild:l=>calls.push(l)},createElement:()=>({}),querySelector:()=>mode==='absent'?null:cover,addEventListener:(n,f)=>events[n]=f};
+            vm.runInNewContext(script,{document,setTimeout:(fn,ms)=>{assert.equal(ms,2500);timer=fn;return 1;},clearTimeout:()=>{cleared=true;}});
+            assert.equal(calls.length,0);
+            if(mode==='early-timeout')timer();
+            events.DOMContentLoaded();
+            if(['load','error','timeout'].includes(mode)){
+              assert.equal(calls.length,0);
+              if(mode==='timeout')timer();else listeners[mode]();
+            }
+            timer();
+            assert.equal(calls.length,1,mode);
+            assert.equal(calls[0].rel,'stylesheet');
+            assert.ok(calls[0].href.includes('Noto+Sans+TC')&&calls[0].href.includes('Noto+Serif+TC'));
+            assert.ok(cleared,mode);
+            console.log('PASS font scheduling:',mode);
+          }
+          JS
