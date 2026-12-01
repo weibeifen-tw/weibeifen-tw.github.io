@@ -1,52 +1,25 @@
 # 未備份
 
-畝 MU 的小說網站。網址：(https://weibeifen.com/)
+畝 MU 的原創小說網站：[weibeifen.com](https://weibeifen.com/)。
 
-## 新增一串貼文
+架構：GitHub Pages／Jekyll、原生 HTML／CSS／JavaScript、Supabase、PWA。
 
-在 `_posts/` 新增一個 `.md` 檔，檔名格式是 `年-月-日-英文名稱.md`，例如 `2026-11-20-first-phone.md`。
+## 維護入口
 
-內容照這個樣子寫：
+- [PROGRESS.md](PROGRESS.md)：最新開發進度與歷史紀錄。
+- [開發規範與六區索引](docs/ai/README.md)：依任務選讀。
+- [小說資料及發布](docs/ai/03-content.md)、[圖片資源](docs/ai/04-assets.md)、[測試與部署](docs/ai/06-test-deploy.md)。
 
-```
----
-layout: thread
-title: 第一支手機
-character: mo
-novel: yu
-teaser: |
-  發在動態牆上的那一則：這章的重點或一個細節。
+## 新增章節
 
-  可以有好幾段，每行前面空兩格。
-date: 2026-11-20 22:30:00 +0800
----
-整章的內容。
+在 `_posts/YYYY-MM-DD-<slug>.md` 建立章節，參考同作品現有格式（layout: thread、novel、character、chapter、title、date、teaser）。預設加上 `published: false`。章節日期是故事時間，不是公開日期；段落之間空一行，分隔符可使用單獨一行的 `***`。
 
-***
+只有經站長授權的章節可公開。立即發布使用 Actions 的「發布章節」輸入代號；定時發布只可依站長指定設定 `release_at`。舊「排程發章」僅手動執行，不再每天自動搬移章節。授權清單為 `.github/release/authorized.txt`，發布與建置流程均驗證。
 
-（用 *** 隔開的地方，會顯示成分段符號 · · ·）
-```
+## 新增角色與小說
 
-- `teaser` 是動態牆上顯示的那一則，整章內容會出現在角色的個人頁。
-- `date` 是貼文顯示的發文時間，可以設成故事裡的任何時間。
-- 章節裡想分段的地方，用單獨一行的 `***`。
-- 段落之間空一行。
+角色在 `_data/characters.yml`；頭像放 `assets/avatars/`，`avatar` 填檔名，無頭像時使用 `glyph`。作品在 `_data/novels.yml`，另需依現有作品結構核對作品頁、章節索引、封面、地圖／年代資料及發布授權。不得以固定章節數量限制作品。
 
-## 排程發章
+## 部署
 
-想讓章節晚點才上線：把章節檔放進 `.github/scheduled/上線日期/`，例如
-`.github/scheduled/2026-11-20/2026-11-20-yang11.md`。
-
-每天早上 8 點左右（台灣時間），日期到了的章節會自動搬進 `_posts/`，網站重建後就看得到。
-一個資料夾可以放好幾章；想一天發一章，就一天開一個資料夾。
-
-- 檔名和 `date` 照舊是故事裡的時間，但**不能晚於上線那天**，否則上線了也會被藏起來。
-- 臨時想提早發：到 GitHub 的 Actions →「排程發章」→ Run workflow（只會發日期已到的）。
-
-## 新增角色
-
-在 `_data/characters.yml` 加一段。頭貼圖檔放進 `assets/avatars/`，再把檔名填在 `avatar:`；沒有圖就刪掉那一行，會顯示 `glyph:` 那個字。
-
-## 新增小說
-
-在 `_data/novels.yml` 加一段，首頁上方就會多一個篩選按鈕。
+先建立開發分支與 PR，通過必要建置及安全驗證，再合併 main。合併與正式部署成功是不同狀態，需分別確認。勿直接修改正式 Supabase 或降低安全門檻。
