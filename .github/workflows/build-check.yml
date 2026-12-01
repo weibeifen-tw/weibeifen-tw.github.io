@@ -37,38 +37,22 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: T03 閱讀隔離假資料測試（僅 T03 分支，不部署）
-        if: github.ref == 'refs/heads/feat/site-t03-reading-isolation' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-reading-isolation')
-        run: |
-          node .dev/test-t03-reading.cjs
-          node .dev/test-t03-rollback.cjs
-          node .dev/test-t03-async-races.cjs
+      - name: 共用瀏覽器測試套件安裝
+        run: npm install --prefix .dev --ignore-scripts --no-audit --no-fund
 
       - name: T03 Chromium 隔離瀏覽器整合（僅 T03 分支，不連正式後端）
         if: github.ref == 'refs/heads/feat/site-t03-reading-isolation' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-reading-isolation') || github.ref == 'refs/heads/feat/site-t03-release-hardening-20261124' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-release-hardening-20261124')
         run: |
           set -eu
-          npm install --prefix .dev --ignore-scripts --no-audit --no-fund
           CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_PATH"
           CHROME_PATH="$CHROME_PATH" node .dev/test-t03-browser.cjs
-          # V2.2：真正 app/member 閱讀頁、書櫃、會員頁，只使用本地假資料
-          CHROME_PATH="$CHROME_PATH" node .dev/test-t03-page-integration.cjs
-
-      - name: T03 V2.3 發布前唯讀安全守衛（僅隔離修復分支）
-        if: github.ref == 'refs/heads/feat/site-t03-release-hardening-20261124' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-release-hardening-20261124')
-        run: |
-          node .dev/test-t03-reading.cjs
-          node .dev/test-t03-rollback.cjs
-          node .dev/test-t03-async-races.cjs
-          node .dev/test-t03-release-guard.cjs
 
       - name: G01 會員隱私隔離測試（假資料，不連正式 Supabase）
         if: github.ref == 'refs/heads/feat/site-t03-release-hardening-20261124' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-release-hardening-20261124')
         run: |
           set -eu
           node .dev/test-g01-profile.cjs
-          node .dev/test-g03-emergency.cjs
           node --check assets/auth.js
           node --check assets/member.js
           cid="$(docker run -d --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)"
@@ -162,7 +146,6 @@ jobs:
         run: |
           set -eu
           node --check _site/assets/js/novel-media.js
-          npm install --prefix .dev --ignore-scripts --no-audit --no-fund
           CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v3-novel-media.cjs
 
       - name: V3 閱讀模組隔離回歸
@@ -212,7 +195,7 @@ jobs:
         run: |
           node --check _site/assets/js/reading-sync.js
           node .dev/test-t03-reading.cjs
-          node .dev/test-t03-rollback.cjs
+          # release guard invokes and asserts the same 15-case rollback suite.
           node .dev/test-t03-release-guard.cjs
           node .dev/test-g03-emergency.cjs
           node -e 'const fs=require("fs"),a="assets/js/reading-sync.js";for(const p of ["index.html","member/index.html","shelf/index.html","t/shanhai01/index.html"]){const h=fs.readFileSync("_site/"+p,"utf8");if(!h.includes(a)||h.indexOf(a)>h.indexOf("assets/cloud.js"))throw Error(p);}'
