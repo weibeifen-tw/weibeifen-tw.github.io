@@ -8,3 +8,8 @@
 - `_data/literature.yml`＋`_literature/`：未備份研究所六大專區與文章（選填 series／volume／chapter_no／piece／version／revisions）；`.github/scripts/validate_literature.rb` 驗證欄位。
 - 原住民族專書的規劃篇目不得當成已完成或自行撰寫；只有已核准文章可進 repo。
 - 原住民族專書：`literature-indigenous.html`、`_data/indigenous_book.yml`、`_data/evidence/`、`_lit_versions/`、`_data/withdrawn.yml`；設計與流程見 `docs/research/indigenous-design.md`、`.github/approver/README.md`。
+
+## 現行發布制度（V3.0）
+- 新章節預設 `published: false`；只有站長授權才可公開，授權清單 `.github/release/authorized.txt`。
+- 故事日期不限制公開；指定 `release_at` 必須有站長授權。立即發布用 `release-chapters.yml`，舊 `schedule-chapters.yml` 只能手動執行。
+- 章節索引由 `.github/scripts/sync_novel_toc.rb` 管理；`--check .` 驗證一致性。`audit_publication.rb` 及 `validate_release.rb` 驗證上架與授權；不得降低驗證標準。
