@@ -267,31 +267,24 @@ jobs:
           print("PASS: five retired PNGs absent; five WebP replacements present and referenced")
           PY
 
-      - name: V3 D4 avatar and D5 story candidate audit
+      - name: V3 D4/D5 retired image regression
         run: |
           python3 - <<'PY'
           from pathlib import Path
           from urllib.parse import unquote
-          import html, subprocess, re
+          import html, re
           root = Path("_site")
-          tracked = [Path(s) for s in subprocess.check_output(["git","ls-files","-z"]).decode().split("\0") if s]
-          extensions = {".html",".js",".css",".json",".xml",".svg",".webmanifest",".yml",".yaml",".md",".markdown",".rb",".cjs",".mjs",".txt"}
+          candidates = ["assets/avatars/"+n+".svg" for n in "feng ji jing jue kui linrain mizi-mu mizi-tang mizi-ting mizi-xi mizi-yuan shan tai ting xiao xiu yin ying".split()]
+          candidates += ["assets/stories/mizi-"+n+".webp" for n in "mu tang ting xi yuan".split()]
+          extensions = {".html",".js",".css",".json",".xml",".svg",".webmanifest"}
           def read(p):
               s = html.unescape(unquote(p.read_text(encoding="utf-8",errors="replace")))
               return re.sub(r'\\u([0-9a-fA-F]{4})',lambda m:chr(int(m.group(1),16)),s)
-          source = [(p,read(p)) for p in tracked if p.suffix.lower() in extensions and not str(p).startswith(".github/")]
           rendered = [(p,read(p)) for p in root.rglob("*") if p.is_file() and p.suffix.lower() in extensions]
-          candidates = ["assets/avatars/"+n+".svg" for n in "feng ji jing jue kui linrain mizi-mu mizi-tang mizi-ting mizi-xi mizi-yuan shan tai ting xiao xiu yin ying".split()]
-          candidates += ["assets/stories/mizi-"+n+".webp" for n in "mu tang ting xi yuan".split()]
           for name in candidates:
-              p=Path(name)
-              if not p.is_file():
-                  print("ABSENT",name)
-                  continue
-              # Check exact filenames, paths, and possible extension-free dynamic identifiers.
-              pattern=re.compile(r'(?<![\w-])'+re.escape(p.stem)+r'(?![\w-])')
-              direct=[str(q) for q,s in source if q!=p and p.name in s]
-              built=[str(q) for q,s in rendered if q!=root/p and p.name in s]
-              dynamic=[str(q) for q,s in source if q!=p and str(q).startswith(("_data/","_includes/","_layouts/","assets/")) and q.suffix!=".svg" and pattern.search(s)]
-              print("CANDIDATE",name,"SOURCE",len(direct),direct[:8],"BUILT",len(built),built[:8],"DYNAMIC_ID",len(dynamic),dynamic[:8])
+              p = Path(name)
+              assert not p.exists() and not (root/p).exists(), name
+              hits = [str(q) for q,s in rendered if p.name in s]
+              assert not hits, (name,hits)
+          print("PASS: 23 retired avatar/story files absent and unreferenced in rendered output")
           PY
