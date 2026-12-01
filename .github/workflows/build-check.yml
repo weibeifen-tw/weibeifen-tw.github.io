@@ -242,3 +242,35 @@ jobs:
 
       - name: V3 共用模板拆分一致性驗證
         run: node .dev/test-v3-layout-components.cjs
+
+      - name: V3 D3 original PNG audit (read-only)
+        run: |
+          /tmp/wb-og-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          from urllib.parse import unquote
+          import html
+          pairs = [
+              ("assets/comics/作品頁第一張貼文圖。_窗邊低語：弦與沁.png", "assets/comics/eigenstate-1.webp"),
+              ("assets/comics/作品頁第二張貼文圖_書桌燈下的溫柔依偎.png", "assets/comics/eigenstate-2.webp"),
+              ("assets/comics/作品頁第三張貼文圖_夜幕下的溫柔相吻.png", "assets/comics/eigenstate-3.webp"),
+              ("assets/stories/弦的角色限動_窗邊靜謐閱讀時光.png", "assets/stories/eigenstate-xian.webp"),
+              ("assets/stories/沁的角色限動_綁頭髮_紫色溶液與實驗室凝視.png", "assets/stories/eigenstate-qin.webp"),
+          ]
+          root = Path("_site")
+          texts = [(p, html.unescape(unquote(p.read_text(encoding="utf-8", errors="replace")))) for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".html", ".js", ".css", ".json", ".xml", ".svg", ".webmanifest"}]
+          for old, new in pairs:
+              with Image.open(old) as a, Image.open(new) as b:
+                  assert b.format == "WEBP", new
+                  assert abs(a.width/a.height - b.width/b.height) < .02, (old, a.size, b.size)
+                  diff = ImageChops.difference(a.convert("RGB").resize((128,128)), b.convert("RGB").resize((128,128)))
+                  mean = sum(ImageStat.Stat(diff).mean)/3
+                  print(old, "=>", new, "mean pixel difference:", mean)
+                  assert mean < 12, (old, new, mean)
+              assert (root/new).is_file(), new
+              hits = [str(p) for p,s in texts if Path(old).name in s]
+              assert not hits, (old, hits)
+              refs = [str(p) for p,s in texts if new in s or Path(new).name in s]
+              assert refs, (new, "no rendered references")
+              print("PASS", new, "rendered references:", len(refs))
+          PY
