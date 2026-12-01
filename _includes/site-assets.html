@@ -1,0 +1,33 @@
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f7f6f3">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="未備份">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{%- comment -%} V1.0 S05（Q20）：字型表不擋首次繪製（display=swap，先用系統字、字型到了再換） {%- endcomment %}
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{% if page.url == '/' %}600;700{% else %}400;600;700{% endif %}&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{% if page.url == '/' %}600;700{% else %}400;600;700{% endif %}&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if page.url == '/member/' %}<link rel="stylesheet" href="{{ '/assets/css/member-profile.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
+{% assign media_prefix = page.url | slice: 0, 7 %}{% if media_prefix == '/novel/' %}<link rel="stylesheet" href="{{ '/assets/css/novel-media.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
+{% if page.layout == 'thread' %}<link rel="stylesheet" href="{{ '/assets/css/novel-reading.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
+{% if page.url == '/' or page.url == '/literature/indigenous/' %}<link rel="stylesheet" href="{{ '/assets/css/bookshelf.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
+{%- comment -%} V1.0 S12（LCP）：作品頁第一張漫畫在 head 就開始下載（原圖，不降畫質） {%- endcomment -%}
+{%- if page.url contains '/novel/' -%}{%- assign lcp_id = page.url | remove_first: '/novel/' | remove: '/' -%}{%- capture lcp_p -%}/assets/comics/{{ lcp_id }}-1.webp{%- endcapture -%}{%- assign lcp_f = site.static_files | where: "path", lcp_p | first -%}{%- if lcp_f %}
+<link rel="preload" as="image" href="{{ lcp_p | relative_url }}" fetchpriority="high">
+{%- endif -%}{%- endif %}
+{%- comment -%} V1.0 S04（Q11、Q15）：頁面專用樣式只在該頁載入 {%- endcomment -%}
+{%- assign pcss = page.page_css -%}{%- if page.collection == 'literature' or page.collection == 'lit_versions' -%}{%- assign pcss = 'literature' -%}{%- endif -%}
+{%- if pcss %}
+<link rel="stylesheet" href="{{ '/assets/css/' | append: pcss | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{%- endif %}
+<script>try{var d=document.documentElement;d.dataset.fs=localStorage.getItem('wb:fs')||'m';d.dataset.theme=localStorage.getItem('wb:theme')||'day';}catch(e){}</script>
+{%- if page.collection == 'literature' or page.collection == 'lit_versions' %}<script>try{document.documentElement.dataset.lfs=localStorage.getItem('wb:lfs')||'m';}catch(e){}</script>{% endif %}
+  <script data-goatcounter="https://sierra2121.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <meta name="robots" content="noai, noimageai{% if page.noindex %}, noindex, nofollow{% endif %}">
+  <script>(function(){try{var q=new URLSearchParams(location.search).get('copy');if(q==='on')localStorage.setItem('wb-copy','1');if(q==='off')localStorage.removeItem('wb-copy');if(localStorage.getItem('wb-copy')==='1')document.documentElement.classList.add('can-copy');}catch(e){}})();</script>
+  <style>html:not(.can-copy) body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+{% unless page.url == '/' %}<link rel="stylesheet" href="{{ '/assets/css/page-nav.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endunless %}
