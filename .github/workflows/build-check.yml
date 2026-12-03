@@ -194,6 +194,11 @@ jobs:
       - name: V3 會員留言紀錄模組與隔離驗證
         run: node .dev/test-v3-member-comments.cjs
 
+      - name: R08 工程七項互動工具瀏覽器驗收
+        run: |
+          node --check _site/assets/js/engineering-tools.js
+          CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-r08-tools.cjs
+
       - name: 獨立會員收藏、留言與研究書櫃瀏覽器回歸（隔離假資料）
         run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-member-collections-browser.cjs
 
