@@ -5,9 +5,9 @@
 //   4. 歷史版本：與現行版比較（段落 LCS＋段內字元 LCS，在瀏覽器計算）
 (function () {
   // 1. 目錄
-  var toc = document.querySelector('.lit-toc');
+  var toc = document.querySelector('.r-toc[data-static-toc]');
   if (toc) toc.open = false;
-  if (toc) toc.addEventListener('click', function (e) { if (e.target.closest('a') && window.matchMedia && matchMedia('(max-width:767px)').matches) toc.open = false; });
+  if (toc) toc.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"]') && window.matchMedia && matchMedia('(max-width:767px)').matches) toc.open = false; });
 
   var refs=document.querySelector('.research-refs');
   if(refs){
