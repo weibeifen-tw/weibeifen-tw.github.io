@@ -11,7 +11,7 @@ volumes:
     title: "電腦輔助設計與製造"
     summary: "SolidWorks、CAD、CAM、模型設計"
     cover: /assets/covers/engineering-v02.svg
-    articles: []
+    articles: [cad001, cad002, cad003, cad004, cad005, cad006, cad007, cad008, cam001, cam002, cam003, cam004, cam005, cam006]
   - "no": 3
     title: "機械原理與加工"
     summary: "機械元件、材料、切削、加工"
