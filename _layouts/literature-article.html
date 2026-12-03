@@ -31,17 +31,18 @@ page_js: lit-research
 {%- endcomment -%}
 {%- assign h2parts = content | split: '<h2 id="' -%}
 {% assign eng_volume = nil %}
+{% assign eng_slug = page.url | split: '/' | last %}
 {% assign eng_seq = '' | split: ',' %}
 {% assign eng_rank = 0 %}
 {% assign category = site.data.literature.categories | where: 'name', page.category | first %}
 {% assign back_url = '/literature/' | append: category.key | append: '/' %}
 {% if page.category == '工程技術' %}
   {% for v in site.data.engineering_book.volumes %}
-    {% if v.articles contains page.slug %}
+    {% if v.articles contains eng_slug %}
       {% assign eng_volume = v %}
       {% assign back_url = '/literature/engineering/v0' | append: v.no | append: '/' %}
       {% for slug in v.articles %}
-        {% assign a = site.literature | where: 'slug', slug | where: 'category', '工程技術' | first %}
+        {% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}
         {% if a %}{% assign eng_seq = eng_seq | push: a %}{% if a.url == page.url %}{% assign eng_rank = eng_seq.size %}{% endif %}{% endif %}
       {% endfor %}
       {% break %}
