@@ -36,5 +36,8 @@ sitemap: false
 {%- for research_volume in site.data.indigenous_book.volumes -%}
 {%- if arts.size > 0 or forloop.first == false -%},{%- endif -%}
 {"t":{{ research_volume.title | jsonify }},"s":"臺灣原住民族歷史・卷冊目錄","u":{{ '/literature/indigenous/v0' | append: forloop.index | append: '/' | prepend: B | jsonify }},"k":{{ research_volume.title | append: ' 臺灣原住民族歷史 研究典藏 第' | append: forloop.index | append: '卷' | jsonify }}}
+{%- endfor -%}
+{%- for engineering_volume in site.data.engineering_book.volumes -%}
+,{"t":{{ engineering_volume.title | jsonify }},"s":{{ engineering_volume.summary | append: '・機電整合卷冊目錄' | jsonify }},"u":{{ '/literature/engineering/v0' | append: engineering_volume.no | append: '/' | prepend: B | jsonify }},"k":{{ engineering_volume.title | append: ' ' | append: engineering_volume.summary | append: ' 機電整合 工程技術 第' | append: engineering_volume.no | append: '冊' | jsonify }}}
 {%- endfor -%}]}
 
