@@ -13,8 +13,8 @@
 {% if page.url == '/member/' %}<script src="{{ '/assets/js/member-profile.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {%- comment -%} Member/admin already include the full auth setup before their dependent scripts. {%- endcomment -%}
 {% unless page.url == '/member/' or page.url == '/admin/' %}{% include auth-config.html lazy=true %}{% endunless %}
-{% if page.url == '/member/' %}<script src="{{ '/assets/js/member-favorites.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
-{% if page.url == '/member/' %}<script src="{{ '/assets/js/member-comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
+{% if page.url == '/member/' or page.url == '/favorites/' %}<script src="{{ '/assets/js/member-favorites.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
+{% if page.url == '/member/' or page.url == '/my-comments/' %}<script src="{{ '/assets/js/member-comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 <script src="{{ '/assets/js/comment-notices.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script src="{{ '/assets/js/reading-sync.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script src="{{ '/assets/cloud.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
