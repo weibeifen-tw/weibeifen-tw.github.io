@@ -94,7 +94,7 @@ page_js: lit-research
   {%- endif %}
   {%- if page.description and page.description != '' %}<p class="lit-summary">{{ page.description | escape }}</p>{% endif %}
   <div class="lit-body{% if page.series_key == 'indigenous-history' %} wb-reader-text{% endif %}">
-{{ content }}
+{% if eng_volume %}{{ content | replace: '<table', '<div class="eng-table-scroll" role="region" aria-label="資料表格（可橫向滑動）" tabindex="0"><table' | replace: '</table>', '</table></div>' }}{% else %}{{ content }}{% endif %}
   </div>
   {%- if page.references and page.references.size > 0 %}
   <section class="lit-sec lit-refs">
