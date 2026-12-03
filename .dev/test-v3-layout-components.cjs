@@ -4,6 +4,12 @@ const baseline='2d213a3675e27e9f0df42eb2d463b9102af8b3dd';
 const original=cp.execFileSync('git',['show',baseline+':_layouts/default.html'],{encoding:'utf8'});
 const names=['site-seo','site-assets','site-header','site-drawer','site-data','site-scripts','site-pwa'];
 let reconstructed=fs.readFileSync('_layouts/default.html','utf8');
+const at=(rev,file)=>cp.execFileSync('git',['show',rev+':'+file],{encoding:'utf8'});
+// V1.4 reviewed deltas, pinned to immutable commits; unrelated bytes remain protected.
+const v14base='293eb2e491056de29a2b826a466b1aead4810afd';
+const v14default='2a0db15cd1cf1aab77ae0a4d7b7bb51fa5b2a69b';
+assert.equal(reconstructed,at(v14default,'_layouts/default.html'),'V1.4 default layout exact reviewed delta');
+reconstructed=at(v14base,'_layouts/default.html');
 for(const name of names){
  const marker='{% include '+name+'.html %}';
  assert.equal(reconstructed.split(marker).length,2,name+' must be included once');
@@ -14,13 +20,17 @@ for(const name of names){
   const before=cp.execFileSync('git',['show','10755d236f16a5595ac29e7dbd15f30b9f833883:_includes/site-assets.html'],{encoding:'utf8'});
   const approved=cp.execFileSync('git',['show','bf1f91e00875c22366c488dc10e642981078eb98:_includes/site-assets.html'],{encoding:'utf8'});
   assert.notEqual(approved,before,'approved font change must exist');
-  assert.equal(part,approved,'site-assets must match the reviewed V3.1 font change exactly');
+  assert.equal(part,at('de513648052ca1deb7d0a6b183e2cadf930a3716','_includes/site-assets.html'),'V1.4 assets exact reviewed delta');
   part=before;
+ }
+ if(name==='site-header'){
+  assert.equal(part,at('0cb59fb13d1914a6eaad9a294b73decb88a44310','_includes/site-header.html'),'V1.4 header exact reviewed delta');
+  part=at(v14base,'_includes/site-header.html');
  }
  reconstructed=reconstructed.replace(marker+'\n',()=>part);
 }
 assert.equal(reconstructed,original,'reassembled template must match original exactly');
-console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1 font delta');
+console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1 and V1.4 deltas');
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
  for(const marker of ['<header class="top">','id="drawer"','id="chars"','id="novels"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
