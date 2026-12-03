@@ -21,3 +21,13 @@ function choose(k,reset=false){cancelAnimationFrame(frame);const start=current.s
 buttons.forEach(b=>b.setAttribute('aria-pressed',String(!reset&&b.dataset.stepView===k)));root.querySelectorAll('[data-step-panel]').forEach(p=>{p.setAttribute('stroke',!reset&&p.dataset.stepPanel===k?'#b45309':'#30465b');p.setAttribute('stroke-width',!reset&&p.dataset.stepPanel===k?'2.5':'1.5');});root.querySelector('[data-step-label]').textContent=reset?'立體零件':{front:'正面觀察',top:'上方觀察',right:'右側觀察'}[k];root.querySelector('[data-step-description]').textContent=reset?'選擇觀察方向，對照下方三視圖。':desc[k];}
 buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.stepView)));root.querySelector('[data-step-reset]').addEventListener('click',()=>choose('front',true));choose('front',true);
 })();
+
+(function(){
+'use strict';
+const root=document.querySelector('[data-miter-demo]');if(!root)return;
+const prev=root.querySelector('[data-miter-prev]'),next=root.querySelector('[data-miter-next]'),reset=root.querySelector('[data-miter-reset]'),status=root.querySelector('[data-miter-status]');
+const descriptions=['先畫前視圖與俯視圖，左右對齊。','在俯視圖右方、右側視圖上方畫45°輔助線。','把俯視圖的前後兩條邊水平延伸至45°線。','從交點向下投影，再由前視圖水平轉移高度。','完成右側視圖：深30 mm、高40 mm。深度沒有改變，只是換了方向。'];
+let step=1;
+function render(){root.querySelectorAll('[data-miter-stage]').forEach(g=>{const n=Number(g.dataset.miterStage);g.style.display=n<=step?'':'none';if(n===step&&typeof g.animate==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)g.animate([{opacity:0},{opacity:1}],{duration:300});});prev.disabled=step===1;next.disabled=step===5;status.textContent='步驟'+step+'／5：'+descriptions[step-1];}
+prev.addEventListener('click',()=>{step=Math.max(1,step-1);render();});next.addEventListener('click',()=>{step=Math.min(5,step+1);render();});reset.addEventListener('click',()=>{step=1;render();});render();
+})();
