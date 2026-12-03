@@ -16,7 +16,7 @@ volumes:
     title: "機械原理與加工"
     summary: "機械元件、材料、切削、加工"
     cover: /assets/covers/engineering-v03.svg
-    articles: []
+    articles: [me001, me002, me003]
   - "no": 4
     title: "電工原理與電力"
     summary: "電壓、電流、電路、電力系統"
