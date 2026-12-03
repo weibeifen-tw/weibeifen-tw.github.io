@@ -27,10 +27,20 @@ for(const name of names){
   assert.equal(part,at('0cb59fb13d1914a6eaad9a294b73decb88a44310','_includes/site-header.html'),'V1.4 header exact reviewed delta');
   part=at(v14base,'_includes/site-header.html');
  }
+ if(name==='site-scripts'){
+  // Member collections: only the two reviewed route guards may differ.
+  const before=at(v14base,'_includes/site-scripts.html');
+  const expected=before
+   .replace("{% if page.url == '/member/' %}<script src=\"{{ '/assets/js/member-favorites.js'","{% if page.url == '/member/' or page.url == '/favorites/' %}<script src=\"{{ '/assets/js/member-favorites.js'")
+   .replace("{% if page.url == '/member/' %}<script src=\"{{ '/assets/js/member-comments.js'","{% if page.url == '/member/' or page.url == '/my-comments/' %}<script src=\"{{ '/assets/js/member-comments.js'");
+  assert.notEqual(expected,before,'reviewed collection route changes must exist');
+  assert.equal(part,expected,'collection route guards exact reviewed delta');
+  part=before;
+ }
  reconstructed=reconstructed.replace(marker+'\n',()=>part);
 }
 assert.equal(reconstructed,original,'reassembled template must match original exactly');
-console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1 and V1.4 deltas');
+console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1, V1.4 and collection route deltas');
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
  for(const marker of ['<header class="top">','id="drawer"','id="chars"','id="novels"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
