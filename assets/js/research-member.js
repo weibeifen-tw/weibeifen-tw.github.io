@@ -26,7 +26,7 @@ var rec=store.listLast()[r.id],last=rec&&resolve(rec.url);if(n.state==='unknown'
 if(last&&last.kind==='article'&&last.id===r.id){start.href=last.path;start.textContent='繼續閱讀';}else if(all.length){start.href=all[0];start.textContent='開始閱讀';}else{start.removeAttribute('href');start.textContent='籌備中';return;}start.removeAttribute('aria-disabled');}
 paint();store.onChange(paint);
 }
-if(!r||r.kind!=='article'||!store||!body)return;
+if(!r||r.kind!=='article'||r.track===false||!store||!body)return;
 var path=location.pathname, owner=store.identity(), timer, active=true;
 function current(){var n=store.identity();return active&&n.version===owner.version&&n.state===owner.state&&n.uid===owner.uid;}
 function record(){if(!current())return;store.write('last',r.id,JSON.stringify({url:path,no:String(r.rank),title:r.title,t:Date.now()}));}
