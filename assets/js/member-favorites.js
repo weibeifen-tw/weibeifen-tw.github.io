@@ -51,7 +51,7 @@
         it.appendChild(del);
         return it;
       }
-      var researchMarks=rows.filter(function(r){return /^(?:indigenous-v0[1-7]|r-[a-f0-9]{38})$/.test(r.novel);});
+      var researchMarks=rows.filter(function(r){return /^(?:indigenous-v0[1-7]|engineering-v0[1-8]|r-[a-f0-9]{38})$/.test(r.novel);});
       if(mode==='research'){
         var volumes=researchMarks.filter(function(r){var rr=researchRow(r.path);return rr&&rr.id===r.novel&&rr.kind==='volume';});
         var articles=researchMarks.filter(function(r){return volumes.indexOf(r)<0;});
@@ -61,10 +61,10 @@
         pane.appendChild(el('h3','fav-h','文章收藏'));
         if(!articles.length)pane.appendChild(el('p',null,'尚無文章收藏。'));
         var rg=Object.create(null);articles.forEach(function(r){(rg[r.novel]||(rg[r.novel]=[])).push(r);});
-        Object.keys(rg).forEach(function(id){var v=researchRow('/literature/indigenous/v0'+id.slice(-1)+'/'),d=el('details','fav-group'),sm=el('summary',null,v?v.title:((researchRow(rg[id][0].path)||{}).title||rg[id][0].title||id));sm.appendChild(el('small',null,rg[id].length+' 篇'));d.appendChild(sm);rg[id].sort(function(a,b){var x=researchRow(a.path),y=researchRow(b.path);return (x&&x.rank||0)-(y&&y.rank||0);});rg[id].forEach(function(r){var rr=researchRow(r.path);d.appendChild(item(r,rr&&rr.id===id?(rr.no?'第 '+rr.no+' 篇・':'')+rr.title:(r.title||'原文章'),null,false));});pane.appendChild(d);});
+        Object.keys(rg).forEach(function(id){var v=/^engineering-v0[1-8]$/.test(id)?researchRow('/literature/engineering/v0'+id.slice(-1)+'/'):/^indigenous-v0[1-7]$/.test(id)?researchRow('/literature/indigenous/v0'+id.slice(-1)+'/'):null,d=el('details','fav-group'),sm=el('summary',null,v?v.title:((researchRow(rg[id][0].path)||{}).title||rg[id][0].title||id));sm.appendChild(el('small',null,rg[id].length+' 篇'));d.appendChild(sm);rg[id].sort(function(a,b){var x=researchRow(a.path),y=researchRow(b.path);return (x&&x.rank||0)-(y&&y.rank||0);});rg[id].forEach(function(r){var rr=researchRow(r.path);d.appendChild(item(r,rr&&rr.id===id?(rr.no?'第 '+rr.no+' 篇・':'')+rr.title:(r.title||'原文章'),null,false));});pane.appendChild(d);});
         return;
       }
-      var whole = rows.filter(function (r) { return r.path === '' && !/^(?:indigenous-v0[1-7]|r-[a-f0-9]{38})$/.test(r.novel); });
+      var whole = rows.filter(function (r) { return r.path === '' && !/^(?:indigenous-v0[1-7]|engineering-v0[1-8]|r-[a-f0-9]{38})$/.test(r.novel); });
       if (whole.length) {
         pane.appendChild(el('h3', 'fav-h', '作品收藏'));
         whole.forEach(function (r) {
@@ -73,7 +73,7 @@
         });
       }
       if(!whole.length){pane.appendChild(el('h3','fav-h','作品收藏'));pane.appendChild(el('p',null,'尚無作品收藏。'));}
-      var marks = rows.filter(function (r) { return r.path !== '' && !/^(?:indigenous-v0[1-7]|r-[a-f0-9]{38})$/.test(r.novel); }), groups = Object.create(null), order = [];
+      var marks = rows.filter(function (r) { return r.path !== '' && !/^(?:indigenous-v0[1-7]|engineering-v0[1-8]|r-[a-f0-9]{38})$/.test(r.novel); }), groups = Object.create(null), order = [];
       marks.forEach(function (r) {
         var result = guardedChapter(index, r.path);
         // 舊作品 ID 保留在資料庫；公開章節可依索引顯示目前正確的歸屬。
