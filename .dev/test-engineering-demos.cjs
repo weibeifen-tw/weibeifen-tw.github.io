@@ -50,4 +50,47 @@ async function verify(page,id,origin,motion){
  if(id==='si002')await demo('station',async({q,click,read,waitText,attr})=>{for(let i=2;i<=7;i++){await click('next');await read('status',new RegExp('^'+i+'／7'));if(i===4)await read('io',/馬達 OFF；.*伸出命令 ON/);if(i===7)await read('io',/縮回確認 ON/);}await read('count',/完成 1 件/);await click('next');await read('status',/^1／7/);await click('reset');await read('count',/完成 0 件/);await click('play');await waitText('status','2／7');if(motion==='no-preference'){await attr('play','aria-pressed','true');await click('play');await attr('play','aria-pressed','false');}await click('reset');await read('status',/^1／7/);});
  return count;
 }
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+
+async function verifyTouchGestures(page,origin){
+ const cdp=await page.context().newCDPSession(page);
+ async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
+ async function point(locator,fraction=.5){await locator.scrollIntoViewIfNeeded();const b=await locator.boundingBox();assert.ok(b);return {x:b.x+b.width*fraction,y:b.y+b.height/2};}
+ try{
+  await page.goto(origin+'/literature/ed005/');
+  const slider=page.locator('[data-plane-range]');
+  const a=await point(slider,.2),b=await point(slider,.8);
+  await gesture('touchStart',[a]);const start=Number(await slider.inputValue());
+  for(let i=1;i<=8;i++)await gesture('touchMove',[{x:a.x+(b.x-a.x)*i/8,y:a.y}]);
+  await gesture('touchEnd');const end=Number(await slider.inputValue());assert.ok(end>start+20,'touch slider did not move '+start+' to '+end);
+  assert.equal(await page.locator('[data-plane-angle]').textContent(),end+'°');
+  await page.locator('[data-plane-set="0"]').last().tap();assert.equal(await slider.inputValue(),'0');
+  await page.goto(origin+'/literature/wp005/');
+  const hold=page.locator('[data-contact-hold]'),status=page.locator('[data-contact-status]');
+  const h=await point(hold);
+  await gesture('touchStart',[h]);assert.match(await status.textContent(),/^按下/);
+  await gesture('touchEnd');assert.match(await status.textContent(),/^未按下/);
+  await gesture('touchStart',[await point(hold)]);assert.match(await status.textContent(),/^按下/);
+  await gesture('touchCancel');assert.match(await status.textContent(),/^未按下/);
+  await page.goto(origin+'/literature/ed001/');
+  await page.locator('.fs [data-fs="l"]').tap();
+  const table=page.locator('.eng-table-scroll').first();
+  const size=await table.evaluate(e=>({w:e.clientWidth,s:e.scrollWidth}));
+  if(size.s>size.w+2){
+   const from=await point(table,.85),to=await point(table,.2);
+   await gesture('touchStart',[from]);
+   for(let i=1;i<=10;i++){await gesture('touchMove',[{x:from.x+(to.x-from.x)*i/10,y:from.y}]);await page.waitForTimeout(20);}
+   await gesture('touchEnd');await page.waitForFunction(()=>document.querySelector('.eng-table-scroll').scrollLeft>0);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'table swipe page overflow');
+  }
+  await page.locator('.fs [data-fs="m"]').tap();
+  await page.goto(origin+'/literature/si002/');
+  await page.locator('.eng-article-nav .r-next').tap();await page.waitForURL('**/literature/si003/');
+  await page.locator('.eng-article-nav .r-prev').tap();await page.waitForURL('**/literature/si002/');
+  await page.locator('.wb-reader-back').tap();await page.waitForURL('**/literature/engineering/v08/');
+  assert.match(await page.locator('.ind-start').textContent(),/繼續閱讀・第 2 篇/);
+  await page.locator('.ind-start').tap();await page.waitForURL('**/literature/si002/');
+ }finally{await cdp.detach();}
+ console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
+}
+
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
