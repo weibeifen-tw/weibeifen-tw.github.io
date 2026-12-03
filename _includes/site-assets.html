@@ -51,8 +51,8 @@
 {%- if pcss %}
 <link rel="stylesheet" href="{{ '/assets/css/' | append: pcss | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {%- endif %}
-<script>try{var d=document.documentElement;d.dataset.fs=localStorage.getItem('wb:fs')||'m';d.dataset.theme=localStorage.getItem('wb:theme')||'day';}catch(e){}</script>
-{%- if page.collection == 'literature' or page.collection == 'lit_versions' %}<script>try{document.documentElement.dataset.lfs=localStorage.getItem('wb:lfs')||'m';}catch(e){}</script>{% endif %}
+<script>try{var d=document.documentElement;var f=localStorage.getItem('wb:fs');if(!/^[sml]$/.test(f||'')){f=localStorage.getItem('wb:lfs');f=f==='xl'?'l':/^[sml]$/.test(f||'')?f:'m';}d.dataset.fs=f;d.dataset.theme=localStorage.getItem('wb:theme')||'day';}catch(e){}</script>
+
   <script data-goatcounter="https://sierra2121.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <meta name="robots" content="noai, noimageai{% if page.noindex %}, noindex, nofollow{% endif %}">
   <script>(function(){try{var q=new URLSearchParams(location.search).get('copy');if(q==='on')localStorage.setItem('wb-copy','1');if(q==='off')localStorage.removeItem('wb-copy');if(localStorage.getItem('wb-copy')==='1')document.documentElement.classList.add('can-copy');}catch(e){}})();</script>
