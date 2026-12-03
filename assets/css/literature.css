@@ -49,12 +49,10 @@
 .lit-share{display:flex;align-items:center;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .lit-share-btn{padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .lit-share-msg{font-size:13px;color:var(--sub)}
-html[data-lfs="s"] .lit-body:not(.wb-reader-text){font-size:15px}
-html[data-lfs="m"] .lit-body:not(.wb-reader-text){font-size:16px}
-html[data-lfs="l"] .lit-body:not(.wb-reader-text){font-size:18px}
-html[data-lfs="xl"] .lit-body:not(.wb-reader-text){font-size:21px}
-html[data-lfs="l"] .lit-summary{font-size:16px}
-html[data-lfs="xl"] .lit-summary{font-size:18px}
+html[data-fs="s"] .lit-body:not(.wb-reader-text){font-size:15px}
+html[data-fs="m"] .lit-body:not(.wb-reader-text){font-size:16px}
+html[data-fs="l"] .lit-body:not(.wb-reader-text){font-size:18px}
+html[data-fs="l"] .lit-summary{font-size:16px}
 body.lit-reading .lit-article{background:var(--card)}
 body.lit-reading .lit-body details.spoiler,body.lit-reading .lit-toc{border-color:var(--line)}
 @media (max-width:480px){.lit-reading .r-tools{gap:6px}}
