@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../_site'),asset='assets/js/member-comments.js';
-for(const f of ['index.html','shelf/index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html']){
-const h=fs.readFileSync(path.join(root,f),'utf8');assert.equal(h.includes(asset),f==='member/index.html',f);if(f==='member/index.html')assert.ok(h.indexOf(asset)<h.indexOf('assets/cloud.js'));
+for(const f of ['index.html','shelf/index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','favorites/index.html','my-comments/index.html']){
+const h=fs.readFileSync(path.join(root,f),'utf8');assert.equal(h.includes(asset),(f==='member/index.html'||f==='my-comments/index.html'),f);if((f==='member/index.html'||f==='my-comments/index.html'))assert.ok(h.indexOf(asset)<h.indexOf('assets/cloud.js'));
 }
 const window={};vm.runInNewContext(fs.readFileSync(path.join(root,asset),'utf8'),{window});
 let version=1,uid='fake-A',resolve,painted=0;const list={set textContent(v){painted++},appendChild(){painted++}},box={hidden:true};
