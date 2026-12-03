@@ -28,5 +28,5 @@ assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),the
 await page.goto(origin+'/');assert.equal(await page.locator('script[src*="engineering-tools.js"]').count(),0);
 assert.deepEqual(errors,[]);await ctx.close();console.log('PASS R08 seven tools '+width+' '+theme);
 }
-const nojs=await browser.newContext({javaScriptEnabled:false});const p=await nojs.newPage();await p.goto(origin+'/literature/el003/');assert.equal(await p.locator('.et-fallback').isVisible(),true);await nojs.close();
+const nojs=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});await nojs.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const p=await nojs.newPage();await p.goto(origin+'/literature/el003/');assert.equal(await p.locator('.et-fallback').isVisible(),true);await nojs.close();
 }finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
