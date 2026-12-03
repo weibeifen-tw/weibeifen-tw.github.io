@@ -36,7 +36,7 @@ volumes:
     title: "PLC 與自動控制"
     summary: "階梯圖、感測器、控制邏輯"
     cover: /assets/covers/engineering-v07.svg
-    articles: []
+    articles: [plc001, plc002, plc003, plc004]
   - "no": 8
     title: "機電系統整合"
     summary: "機構、電控、系統除錯與實務應用"
