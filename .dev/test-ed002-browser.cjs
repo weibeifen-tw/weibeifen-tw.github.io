@@ -84,11 +84,12 @@ async function verifyMedia(page,selector,id,altRequired=false){
   const data=await img.evaluate(async e=>{
    await e.decode();
    const r=e.getBoundingClientRect();
-   return {src:e.currentSrc,alt:e.getAttribute('alt'),naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth};
+   const shelf=e.closest('.ind-shelf'),sr=shelf&&shelf.getBoundingClientRect();
+   return {src:e.currentSrc,alt:e.getAttribute('alt'),naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth,shelf:shelf?{left:sr.left,right:sr.right,width:shelf.clientWidth,scrollWidth:shelf.scrollWidth,overflow:getComputedStyle(shelf).overflowX}:null};
   });
   assert.ok(data.naturalWidth>0&&data.naturalHeight>0&&data.width>0&&data.height>0,id+' invalid image '+JSON.stringify(data));
   assert.ok(data.src.startsWith(new URL('/assets/',page.url()).href),id+' non-local image '+data.src);
-  assert.ok(data.left>=-2&&data.right<=data.viewport+2,id+' image outside page '+JSON.stringify(data));
+  if(data.shelf){const sh=data.shelf;assert.ok(sh.left>=-2&&sh.right<=data.viewport+2&&data.width<=sh.width+2,id+' shelf bounds '+JSON.stringify(data));if(data.left<sh.left-2||data.right>sh.right+2)assert.ok(sh.scrollWidth>sh.width&&['auto','scroll'].includes(sh.overflow)&&data.right>sh.left&&data.left<sh.right,id+' shelf image not reachable '+JSON.stringify(data));}else assert.ok(data.left>=-2&&data.right<=data.viewport+2,id+' image outside page '+JSON.stringify(data));
   if(altRequired)assert.ok(data.alt&&data.alt.trim(),id+' missing alt '+data.src);
  }
  return n;
