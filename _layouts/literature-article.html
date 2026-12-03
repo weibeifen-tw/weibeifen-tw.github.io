@@ -25,7 +25,7 @@ page_js: lit-research
                       正文用 <sup class="cite"><a href="#ref-1">[1]</a></sup> 引用第 1 筆
   作者固定是畝 MU（_config.yml 預設）。
   發布前請跑：python3 .github/scripts/validate_literature.py（build-check 也會自動跑）。
-  閱讀設定：夜間模式和章節頁共用（wb:theme）；字級小／中／大／特大，存在 wb:lfs，不影響章節頁。
+  閱讀設定：夜間模式和章節頁共用（wb:theme）；字級小／中／大，與章節頁共用 wb:fs。
   劇透段落：<details class="spoiler" markdown="1"><summary>劇透提醒：……</summary> …… </details>，預設收合。
   個人觀點段落：<div class="opinion" markdown="1"> …… </div>，頁面會標示「個人觀點」。
 {%- endcomment -%}
@@ -190,15 +190,6 @@ page_js: lit-research
 </article>
 <script>
 (function () {
-  var d = document.documentElement;
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  // 字級：小／中／大／特大（只在文學文章）
-  var fb = document.querySelectorAll('.lfs button');
-  if (!d.dataset.lfs) d.dataset.lfs = 'm';
-  fb.forEach(function (b) {
-    b.setAttribute('aria-pressed', d.dataset.lfs === b.dataset.lfs);
-    b.onclick = function () { d.dataset.lfs = b.dataset.lfs; save('wb:lfs', b.dataset.lfs); fb.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); };
-  });
   var share = document.querySelector('.lit-share-btn');
   if (share) share.onclick = async function () {
     var url = {{ page.url | absolute_url | jsonify }};
