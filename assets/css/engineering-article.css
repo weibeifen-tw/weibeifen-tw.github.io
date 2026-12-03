@@ -1,0 +1,13 @@
+/* 工程技術文章專用，不影響其他研究文章 */
+.eng-figure,.eng-demo{margin:1.4em 0;padding:12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.eng-figure img{display:block;width:100%;max-width:540px;margin:auto;height:auto;border-radius:5px}
+.eng-figure figcaption{font-size:.82em;color:var(--sub);line-height:1.6;margin-top:10px}
+.eng-demo svg{display:block;max-width:540px;margin:12px auto}
+.eng-controls{display:flex;gap:8px;flex-wrap:wrap}
+.eng-controls button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:5px 14px;cursor:pointer}
+.eng-controls button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.eng-controls button:focus-visible{outline:2px solid #6385a5;outline-offset:3px}
+.lit-body:has(.eng-demo) details{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.lit-body:has(.eng-demo) details summary{cursor:pointer}
+.lit-body:has(.eng-demo) table{width:100%;font-size:.9em;overflow-wrap:anywhere;border-collapse:collapse}
+.lit-body:has(.eng-demo) td,.lit-body:has(.eng-demo) th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
