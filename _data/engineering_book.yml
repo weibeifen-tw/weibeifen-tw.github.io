@@ -1,0 +1,44 @@
+series_key: engineering
+title: 機電整合
+intro: 從基礎工程知識出發，逐步理解製圖、機械、電力、控制及系統整合之間的關係。
+volumes:
+  - no: 1
+    title: "工程圖學與製圖"
+    summary: "三視圖、線條、剖視、公差、組合圖"
+    cover: /assets/covers/engineering-v01.svg
+    articles: [ed002]
+  - no: 2
+    title: "電腦輔助設計與製造"
+    summary: "SolidWorks、CAD、CAM、模型設計"
+    cover: /assets/covers/engineering-v02.svg
+    articles: []
+  - no: 3
+    title: "機械原理與加工"
+    summary: "機械元件、材料、切削、加工"
+    cover: /assets/covers/engineering-v03.svg
+    articles: []
+  - no: 4
+    title: "電工原理與電力"
+    summary: "電壓、電流、電路、電力系統"
+    cover: /assets/covers/engineering-v04.svg
+    articles: []
+  - no: 5
+    title: "工業配線與配盤"
+    summary: "配管、配線、控制盤、電氣元件"
+    cover: /assets/covers/engineering-v05.svg
+    articles: []
+  - no: 6
+    title: "氣液壓與傳動"
+    summary: "氣壓、液壓、閥件、致動器"
+    cover: /assets/covers/engineering-v06.svg
+    articles: []
+  - no: 7
+    title: "PLC 與自動控制"
+    summary: "階梯圖、感測器、控制邏輯"
+    cover: /assets/covers/engineering-v07.svg
+    articles: []
+  - no: 8
+    title: "機電系統整合"
+    summary: "機構、電控、系統除錯與實務應用"
+    cover: /assets/covers/engineering-v08.svg
+    articles: []
