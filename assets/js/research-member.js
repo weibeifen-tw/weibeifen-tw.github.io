@@ -16,7 +16,7 @@ if(store){
   }
   paintCatalog();store.onChange(paintCatalog);addEventListener('pageshow',paintCatalog);
 }
-if(r&&r.kind==='volume'&&store){
+if(r&&r.kind==='volume'&&r.track!==false&&store){
 var progress=document.querySelector('.ind-reading-progress');
 function paint(){var n=store.identity(),c=completion(r.id,store);if(progress)progress.textContent=n.state==='unknown'?'正在確認閱讀紀錄…':c.total?'已讀 '+c.done+' / '+c.total+' 篇（'+Math.round(c.done/c.total*100)+'%）':'尚無公開文章';
 var bar=document.querySelector('.wb-volume-progress');if(bar){bar.value=n.state==='unknown'||!c.total?0:Math.round(c.done/c.total*100);}
@@ -26,7 +26,7 @@ var rec=store.listLast()[r.id],last=rec&&resolve(rec.url);if(n.state==='unknown'
 if(last&&last.kind==='article'&&last.id===r.id){start.href=last.path;start.textContent='繼續閱讀';}else if(all.length){start.href=all[0];start.textContent='開始閱讀';}else{start.removeAttribute('href');start.textContent='籌備中';return;}start.removeAttribute('aria-disabled');}
 paint();store.onChange(paint);
 }
-if(!r||r.kind!=='article'||!store||!body)return;
+if(!r||r.kind!=='article'||r.track===false||!store||!body)return;
 var path=location.pathname, owner=store.identity(), timer, active=true;
 function current(){var n=store.identity();return active&&n.version===owner.version&&n.state===owner.state&&n.uid===owner.uid;}
 function record(){if(!current())return;store.write('last',r.id,JSON.stringify({url:path,no:String(r.rank),title:r.title,t:Date.now()}));}

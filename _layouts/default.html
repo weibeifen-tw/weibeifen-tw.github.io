@@ -10,7 +10,7 @@
 {% include site-header.html %}
 {% include site-drawer.html %}
 <main class="wrap">
-{% unless page.url == "/" or page.layout == "thread" or page.collection == "literature" or page.url == "/literature/indigenous/" or page.layout == "indigenous-volume" %}{% include page-nav.html %}{% endunless %}
+{% unless page.url == "/" or page.layout == "thread" or page.collection == "literature" or page.url == "/literature/indigenous/" or page.url == '/literature/engineering/' or page.layout == "indigenous-volume" or page.layout == "engineering-volume" %}{% include page-nav.html %}{% endunless %}
 {{ content }}
 </main>
 <footer class="foot"><p>© 畝 MU 版權所有・<a href="{{ '/privacy/' | relative_url }}">隱私權政策</a></p><p><a href="https://portaly.cc/weibeifen/support" target="_blank" rel="noopener">贊助 → 請MU吃糖果</a></p></footer>

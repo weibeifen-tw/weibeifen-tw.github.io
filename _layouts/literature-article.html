@@ -25,18 +25,41 @@ page_js: lit-research
                       正文用 <sup class="cite"><a href="#ref-1">[1]</a></sup> 引用第 1 筆
   作者固定是畝 MU（_config.yml 預設）。
   發布前請跑：python3 .github/scripts/validate_literature.py（build-check 也會自動跑）。
-  閱讀設定：夜間模式和章節頁共用（wb:theme）；字級小／中／大／特大，存在 wb:lfs，不影響章節頁。
+  閱讀設定：夜間模式和章節頁共用（wb:theme）；字級小／中／大，與章節頁共用 wb:fs。
   劇透段落：<details class="spoiler" markdown="1"><summary>劇透提醒：……</summary> …… </details>，預設收合。
   個人觀點段落：<div class="opinion" markdown="1"> …… </div>，頁面會標示「個人觀點」。
 {%- endcomment -%}
 {%- assign h2parts = content | split: '<h2 id="' -%}
+{% assign eng_volume = nil %}
+{% assign eng_slug = page.url | split: '/' | last %}
+{% assign eng_seq = '' | split: ',' %}
+{% assign eng_rank = 0 %}
+{% assign category = site.data.literature.categories | where: 'name', page.category | first %}
+{% assign back_url = '/literature/' | append: category.key | append: '/' %}
+{% if page.category == '工程技術' %}
+  {% for v in site.data.engineering_book.volumes %}
+    {% if v.articles contains eng_slug %}
+      {% assign eng_volume = v %}
+      {% assign back_url = '/literature/engineering/v0' | append: v.no | append: '/' %}
+      {% for slug in v.articles %}
+        {% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}
+        {% if a %}{% assign eng_seq = eng_seq | push: a %}{% if a.url == page.url %}{% assign eng_rank = eng_seq.size %}{% endif %}{% endif %}
+      {% endfor %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% elsif page.series_key == 'indigenous-history' %}
+  {% assign back_url = '/literature/indigenous/v0' | append: page.volume_no | append: '/' %}
+{% endif %}
 <article class="lit-article page-box">
   {% if page.series_key == 'indigenous-history' %}
   <details class="r-toc" data-static-toc><summary>目錄</summary><div class="r-toc-list chapters">{% include research-volume-toc.html volume=page.volume_no %}</div></details>
-  {% elsif h2parts.size > 1 %}
-  <details class="lit-toc">
-    <summary class="lit-toc-h">目錄</summary>
-    <nav aria-label="本篇段落" data-toc-panel="article">
+  {% elsif h2parts.size > 1 or eng_volume %}
+  <details class="r-toc" data-static-toc>
+    <summary>目錄</summary>
+    <div class="r-toc-list">
+    {% if eng_volume %}<nav aria-label="卷冊篇章"><h3 class="grp">卷冊篇章</h3><ol>{% for a in eng_seq %}<li><a href="{{ a.url | relative_url }}"{% if a.url == page.url %} aria-current="page"{% endif %}>{{ a.title | escape }}</a></li>{% endfor %}</ol></nav>{% endif %}
+    <nav aria-label="本篇段落" data-toc-panel="article"><h3 class="grp">本篇段落</h3>
     {% if h2parts.size > 1 %}<ol>
     {% for part in h2parts offset: 1 %}
       {% assign hid = part | split: '"' | first %}
@@ -44,28 +67,28 @@ page_js: lit-research
       <li><a href="#{{ hid | escape }}">{{ htxt | escape }}</a></li>
     {% endfor %}
     </ol>{% else %}<p>本篇無分節標題。</p>{% endif %}
-    </nav>
+    </nav></div>
   </details>
   {% endif %}
 
   {%- if page.series_key == site.data.indigenous_book.series_key %}
   {%- assign vi = page.volume_no | minus: 1 %}
   <p class="ind-pos"><a class="wb-reader-back" data-fixed-back aria-label="返回卷冊" href="{{ '/literature/indigenous/v0' | append: page.volume_no | append: '/' | relative_url }}">‹</a> 第{{ "一二三四五六七" | slice: vi }}卷・{{ page.chapter_no }}.{{ page.piece }}</p>
+  {%- elsif eng_volume %}
+  {%- assign vi = eng_volume.no | minus: 1 %}
+  <p class="ind-pos"><a class="wb-reader-back" data-fixed-back aria-label="返回卷冊" href="{{ back_url | relative_url }}">‹</a> 第{{ '一二三四五六七八' | slice: vi }}冊・第 {{ eng_rank }} 篇</p>
   {%- else %}
-  <p class="wb-literature-position"><a class="wb-reader-back" aria-label="返回研究所" href="{{ '/literature/' | relative_url }}">‹</a> 未備份研究所</p>
+  <p class="wb-literature-position"><a class="wb-reader-back" aria-label="返回研究專區" href="{{ back_url | relative_url }}">‹</a> {{ category.name | escape }}</p>
   {%- endif %}
   <h1 class="lit-title">{{ page.title | escape }}</h1>
   <p class="lit-meta">
     <a class="lit-author" href="{{ '/about/' | relative_url }}">{{ page.author | default: site.author }}</a>
     <span>・</span><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y-%m-%d' }}</time>
-    {%- if page.updated %}<span>・</span><span class="lit-upd">最後更新 <time datetime="{{ page.updated | date: '%Y-%m-%d' }}">{{ page.updated | date: '%Y-%m-%d' }}</time></span>{% endif %}
-    {%- if page.series_key == 'indigenous-history' and page.version %}<span>・</span><button type="button" class="research-version-toggle" aria-expanded="false" aria-controls="research-version-log">{{ page.version | escape }} ▾</button>{% elsif page.category %}<span>・</span><a class="lit-cat" href="{{ '/literature/' | relative_url }}?cat={{ page.category | url_encode }}">{{ page.category | escape }}</a>{% endif %}
+    
+    {%- if page.version %}<span>・</span><button type="button" class="research-version-toggle" aria-expanded="false" aria-controls="research-version-log">{{ page.version | escape }} ▾</button>{% elsif page.category %}<span>・</span><a class="lit-cat" href="{{ back_url | relative_url }}">{{ page.category | escape }}</a>{% endif %}
     {%- if page.article_type == 'knowledge' and page.series_key != 'indigenous-history' %}<span class="lit-kind">知識文章</span>{% elsif page.article_type == 'opinion' %}<span class="lit-kind">個人觀點</span>{% endif %}
   </p>
-  {% if page.series_key == 'indigenous-history' and page.version %}<section class="research-version-log lit-revs" id="research-version-log" hidden><h2 class="lit-h">修訂紀錄</h2><ol>{% for r in page.revisions %}<li><time datetime="{{ r.date | date: '%Y-%m-%d' }}">{{ r.date | date: '%Y-%m-%d' }}</time><b>{{ r.version | escape }}</b>{{ r.note | escape }}</li>{% endfor %}</ol>{% assign top_versions = site.lit_versions | where: 'article', page.slug | sort: 'date' | reverse %}{% if top_versions.size > 0 %}<h3>歷史版本</h3><ul>{% for v in top_versions %}<li><a href="{{ v.url | relative_url }}">{{ v.version | escape }}</a> <a href="{{ v.url | relative_url }}#compare">與現行版比較</a></li>{% endfor %}</ul>{% endif %}</section>{% endif %}
-  <ul class="nv-tags lit-tags">
-    {%- for t in page.tags %}<li><a href="{{ '/literature/' | relative_url }}?tag={{ t | url_encode }}">#{{ t | escape }}</a></li>{% endfor -%}
-  </ul>
+  {% if page.version %}<section class="research-version-log lit-revs" id="research-version-log" hidden><h2 class="lit-h">修訂紀錄</h2><ol>{% if page.revisions.size == 0 or page.revisions == nil %}<li><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y-%m-%d' }}</time><b>{{ page.version | escape }}</b>首次公開</li>{% endif %}{% for r in page.revisions %}<li><time datetime="{{ r.date | date: '%Y-%m-%d' }}">{{ r.date | date: '%Y-%m-%d' }}</time><b>{{ r.version | escape }}</b>{{ r.note | escape }}</li>{% endfor %}</ol>{% assign top_versions = site.lit_versions | where: 'article', page.slug | sort: 'date' | reverse %}{% if top_versions.size > 0 %}<h3>歷史版本</h3><ul>{% for v in top_versions %}<li><a href="{{ v.url | relative_url }}">{{ v.version | escape }}</a> <a href="{{ v.url | relative_url }}#compare">與現行版比較</a></li>{% endfor %}</ul>{% endif %}</section>{% endif %}
   {%- if page.cover %}
   <img class="lit-cover" src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" decoding="async">
   {%- endif %}
@@ -75,19 +98,16 @@ page_js: lit-research
   </div>
   {%- if page.references and page.references.size > 0 %}
   <section class="lit-sec lit-refs">
-    {% if page.series_key == 'indigenous-history' %}<details class="research-refs"><summary>參考資料（{{ page.references.size }}）</summary>{% else %}<h2 class="lit-h">參考資料</h2>{% endif %}
+    <details class="research-refs"><summary>參考資料（{{ page.references.size }}）</summary>
     <ol>
     {%- for r in page.references -%}
       <li id="ref-{{ forloop.index }}">{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title | escape }}</a>{% else %}{{ r.title | escape }}{% endif %}{% if r.publisher %}<span class="lit-pub">，{{ r.publisher | escape }}</span>{% endif %}</li>
     {%- endfor -%}
     </ol>
-    {% if page.series_key == 'indigenous-history' %}</details>{% endif %}
+    </details>
   </section>
   {%- endif %}
-  {% if page.series_key == 'indigenous-history' %}
   {% if page.research_limits %}<section class="lit-sec research-limits"><h2 class="lit-h">本篇研究限制</h2><p>{{ page.research_limits | escape }}</p></section>{% endif %}
-
-  {% endif %}
   {%- comment -%} 原住民族專區 DEV-03：研究證據（現行卡片；L3 撤回不顯示）。無 JS 也能讀；有 JS 時點正文的證據標記開面板（手機底部、電腦側邊） {%- endcomment -%}
   {%- assign evcards = site.data.evidence[page.article_id] -%}
   {%- if page.article_id and evcards.size > 0 %}
@@ -108,14 +128,14 @@ page_js: lit-research
   {%- endif %}
   {%- comment -%} 歷史版本（Q05 B：公開；只存完整正文） {%- endcomment -%}
   {%- assign vers = site.lit_versions | where: "article", page.slug | sort: "date" | reverse -%}
-  {%- if vers.size > 0 and page.series_key != 'indigenous-history' %}
+  {%- if vers.size > 0 and page.version == nil %}
   <section class="lit-sec lit-vers">
     <h2 class="lit-h">歷史版本</h2>
     <ul>{%- for v in vers -%}<li><a href="{{ v.url | relative_url }}">{{ v.version | escape }}</a><time datetime="{{ v.date | date: '%Y-%m-%d' }}">{{ v.date | date: '%Y-%m-%d' }}</time><a class="lit-diff-link" href="{{ v.url | relative_url }}#compare">與現行版比較</a></li>{%- endfor -%}</ul>
   </section>
   {%- endif %}
   {%- comment -%} V1.0 S08（Q61、Q64、Q65）：修訂紀錄、大型系列卷／章摺疊目錄、上一篇／下一篇。欄位都選填；沒有就不顯示 {%- endcomment -%}
-  {%- if page.revisions and page.revisions.size > 0 and page.series_key != 'indigenous-history' %}
+  {%- if page.revisions and page.revisions.size > 0 and page.version == nil %}
   <section class="lit-sec lit-revs">
     <h2 class="lit-h">修訂紀錄{% if page.version %}<small>目前版本 {{ page.version | escape }}</small>{% endif %}</h2>
     {%- capture visible_revisions -%}
@@ -130,6 +150,8 @@ page_js: lit-research
   {%- endif %}
   {%- if page.series_key == 'indigenous-history' -%}
   {%- assign seq = site.literature | where: "series_key", page.series_key | where: "volume_no", page.volume_no | sort: "article_id" -%}
+  {%- elsif eng_volume -%}
+  {%- assign seq = eng_seq -%}
   {%- elsif page.series %}
   {%- assign sarts = site.literature | where: "series", page.series | sort: "date" -%}
   {%- assign sarts = sarts | sort: "piece" | sort: "chapter_no" | sort: "volume" -%}
@@ -157,17 +179,11 @@ page_js: lit-research
   {%- endif %}
   {%- assign lpv = nil -%}{%- assign lnx = nil -%}{%- assign lhit = false -%}
   {%- for a in seq -%}{%- if lhit -%}{%- assign lnx = a -%}{%- break -%}{%- endif -%}{%- if a.url == page.url -%}{%- assign lhit = true -%}{%- else -%}{%- assign lpv = a -%}{%- endif -%}{%- endfor -%}
-  {%- if page.series_key == 'indigenous-history' %}
+  <div class="r-end" aria-hidden="true"><span></span><span></span><span></span></div>
   <nav class="r-nav" aria-label="上一篇、下一篇">
   {% if lpv %}<a class="r-prev" href="{{ lpv.url | relative_url }}"><small>← 上一篇</small><span>{{ lpv.title | escape }}</span></a>{% else %}<span class="r-prev off"><small>← 上一篇</small><span>這是第一篇</span></span>{% endif %}
-  {% if lnx %}<a class="r-next" href="{{ lnx.url | relative_url }}"><small>下一篇 →</small><span>{{ lnx.title | escape }}</span></a>{% else %}<a class="r-next" href="{{ '/literature/indigenous/v0' | append: page.volume_no | append: '/' | relative_url }}"><small>目前最後一篇</small><span>返回卷冊 →</span></a>{% endif %}
+  {% if lnx %}<a class="r-next" href="{{ lnx.url | relative_url }}"><small>下一篇 →</small><span>{{ lnx.title | escape }}</span></a>{% else %}<a class="r-next" href="{{ back_url | relative_url }}"><small>目前最後一篇</small><span>{% if eng_volume or page.series_key == 'indigenous-history' %}返回卷冊{% else %}返回研究專區{% endif %} →</span></a>{% endif %}
   </nav>
-  {%- elsif lpv or lnx %}
-  <nav class="lit-pn" aria-label="上一篇、下一篇">
-    {%- if lpv %}<a class="lit-prev" href="{{ lpv.url | relative_url }}"><small>← 上一篇</small><span>{{ lpv.title | escape }}</span></a>{% else %}<span></span>{% endif -%}
-    {%- if lnx %}<a class="lit-next" href="{{ lnx.url | relative_url }}"><small>下一篇 →</small><span>{{ lnx.title | escape }}</span></a>{% endif -%}
-  </nav>
-  {%- endif %}
   {%- capture rel_novels -%}
   {%- for nid in page.related_novels -%}{%- assign n = site.data.novels[nid] -%}{%- if n -%}
     {%- assign col = '#6b665c' -%}{%- for ch in site.data.characters -%}{%- if ch[1].novel == nid or ch[1].also contains nid -%}{%- assign col = ch[1].color -%}{%- break -%}{%- endif -%}{%- endfor -%}
@@ -185,28 +201,5 @@ page_js: lit-research
   {%- if rel_arts != '' %}
   <section class="lit-sec"><h2 class="lit-h">相關文章</h2><ul class="lit-rel">{{ rel_arts }}</ul></section>
   {%- endif %}
-  {% if page.series_key == site.data.indigenous_book.series_key %}<div class="research-actions r-acts">{% capture research_url %}{{ page.url | relative_url }}{% endcapture %}{% include actions.html key=page.url url=research_url notalk=true cmt=true norepost=true %}</div>{% endif %}
-  {% unless page.series_key == site.data.indigenous_book.series_key %}<div class="lit-share"><button type="button" class="lit-share-btn" data-act="share" aria-label="分享"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg></button><span class="lit-share-msg" aria-live="polite"></span></div>{% endunless %}
+  <div class="research-actions r-acts">{% capture research_url %}{{ page.url | relative_url }}{% endcapture %}{% include actions.html key=page.url url=research_url notalk=true cmt=true norepost=true %}</div>
 </article>
-<script>
-(function () {
-  var d = document.documentElement;
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  // 字級：小／中／大／特大（只在文學文章）
-  var fb = document.querySelectorAll('.lfs button');
-  if (!d.dataset.lfs) d.dataset.lfs = 'm';
-  fb.forEach(function (b) {
-    b.setAttribute('aria-pressed', d.dataset.lfs === b.dataset.lfs);
-    b.onclick = function () { d.dataset.lfs = b.dataset.lfs; save('wb:lfs', b.dataset.lfs); fb.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); };
-  });
-  var share = document.querySelector('.lit-share-btn');
-  if (share) share.onclick = async function () {
-    var url = {{ page.url | absolute_url | jsonify }};
-    var msg = document.querySelector('.lit-share-msg');
-    try {
-      if (navigator.share) { await navigator.share({title:document.title,url:url}); return; }
-      await navigator.clipboard.writeText(url); msg.textContent='已複製連結';
-    } catch(e) { if(e.name!=='AbortError') prompt('複製這個連結：',url); }
-  };
-})();
-</script>
