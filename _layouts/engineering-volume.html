@@ -5,7 +5,7 @@ layout: default
 {% assign volume_index = page.volume_no | minus: 1 %}
 {% assign v = book.volumes[volume_index] %}
 {% assign arts = '' | split: ',' %}
-{% for slug in v.articles %}{% assign a = site.literature | where: 'slug', slug | where: 'category', '工程技術' | first %}{% if a %}{% assign arts = arts | push: a %}{% endif %}{% endfor %}
+{% for slug in v.articles %}{% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}{% if a %}{% assign arts = arts | push: a %}{% endif %}{% endfor %}
 <section class="lit-list page-box ind-book ind-volume-page">
 <p class="ind-volume-crumb"><a class="wb-reader-back ind-title-back" data-fixed-back href="{{ '/literature/engineering/' | relative_url }}" aria-label="返回研究典藏"><span aria-hidden="true">〈</span> 返回研究典藏</a></p>
 <div class="ind-volume-head"><div class="nv-post ind-cover"><div class="ip-one"><img src="{{ v.cover | relative_url }}" width="600" height="800" alt="{{ v.title | escape }}"></div></div>
