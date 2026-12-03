@@ -21,12 +21,12 @@ volumes:
     title: "電工原理與電力"
     summary: "電壓、電流、電路、電力系統"
     cover: /assets/covers/engineering-v04.svg
-    articles: []
+    articles: [el001, el002, el003]
   - "no": 5
     title: "工業配線與配盤"
     summary: "配管、配線、控制盤、電氣元件"
     cover: /assets/covers/engineering-v05.svg
-    articles: []
+    articles: [wp001, wp002, wp003, wp004, wp005]
   - "no": 6
     title: "氣液壓與傳動"
     summary: "氣壓、液壓、閥件、致動器"
