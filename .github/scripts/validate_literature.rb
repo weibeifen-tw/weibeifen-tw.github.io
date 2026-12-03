@@ -12,7 +12,7 @@ DIR = File.join(ROOT, '_literature')
 SITE_NAME = '未備份'
 AUTHOR = '畝 MU'
 TYPES = %w[knowledge opinion].freeze
-KNOWN = %w[title date updated category tags article_type description author cover cover_alt
+KNOWN = %w[title date updated category tags article_type description author cover cover_alt thumbnail
            related_novels related_articles references seo_title seo_desc layout published permalink
            article_id version keywords series volume chapter_no piece revisions
            series_key volume_no body_sha256 approved_tag].freeze
@@ -156,6 +156,14 @@ files.each do |path|
       err.(rel, "封面圖片格式請用 webp／jpg／png：#{c}") unless c.match?(/\.(webp|jpe?g|png)\z/i)
     end
     err.(rel, '有封面就要寫 cover_alt（替代文字）') if blank?(fm['cover_alt'])
+  end
+
+  # 文章列表縮圖：只接受站內已存在的圖檔。
+  if fm.key?('thumbnail')
+    t = fm['thumbnail']
+    unless t.is_a?(String) && t.match?(%r{\A/assets/[a-zA-Z0-9_/-]+\.(svg|webp|jpe?g|png)\z}) && File.file?(File.join(ROOT, t.delete_prefix('/')))
+      err.(rel, 'thumbnail 必須是站內已存在的圖片')
+    end
   end
 
   # 參考資料
