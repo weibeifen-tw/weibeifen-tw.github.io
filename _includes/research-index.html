@@ -7,6 +7,8 @@
 {%- for research_article in site.literature -%}
 {%- if research_article.series_key == 'indigenous-history' -%}
 ,{{ research_article.url | jsonify }}:{"id":{{ 'indigenous-v0' | append: research_article.volume_no | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","no":{{ research_article.chapter_no | append: '.' | append: research_article.piece | jsonify }},"rank":{{ research_article.chapter_no | times: 100 | plus: research_article.piece }}}
+{%- else -%}
+,{{ research_article.url | jsonify }}:{"id":{{ 'research-' | append: research_article.slug | sha1 | prepend: 'r-' | truncate: 40, '' | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","rank":1,"track":false}
 {%- endif -%}
 {%- endfor -%}
 }</script>
