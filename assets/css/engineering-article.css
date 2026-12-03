@@ -21,3 +21,15 @@
 .lit-body:has(.eng-figure) details summary,.lit-body:has(.eng-demo) details summary{cursor:pointer;font-weight:600}
 .lit-body:has(.eng-figure) details[open] p,.lit-body:has(.eng-demo) details[open] p{margin:.6em 0 0;padding:.6em 0 0;border-top:1px solid var(--line)}
 @media(max-width:600px){.lit-body .eng-table-scroll table{min-width:18em}}
+
+/* R08 teaching controls: local article-only UI, no new global navigation. */
+.eng-tool{border:1px solid var(--line);border-radius:10px;padding:12px;margin:1.4em 0;min-width:0;overflow-wrap:anywhere}
+.eng-tool .et-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.eng-tool label{display:grid;gap:4px;font-size:.9em;min-width:0}
+.eng-tool input,.eng-tool select,.eng-tool button{box-sizing:border-box;max-width:100%;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+.eng-tool button{cursor:pointer;font-weight:600}
+.eng-tool button:focus-visible,.eng-tool input:focus-visible,.eng-tool select:focus-visible{outline:2px solid #6385a5;outline-offset:2px}
+.eng-tool .et-output{white-space:pre-line;font-size:.9em;line-height:1.7;border:1px solid var(--line);border-radius:6px;padding:10px}
+.eng-tool .et-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.eng-tool .et-quiz-img{display:block;max-width:100%;height:auto;margin:auto}
+.eng-tool .et-fallback[hidden]{display:none!important}
