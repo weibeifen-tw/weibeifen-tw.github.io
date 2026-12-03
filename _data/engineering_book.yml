@@ -41,4 +41,4 @@ volumes:
     title: "機電系統整合"
     summary: "機構、電控、系統除錯與實務應用"
     cover: /assets/covers/engineering-v08.svg
-    articles: []
+    articles: [si001, si002, si003, si004, si005, si006, si007, si008]
