@@ -7,7 +7,17 @@
 .eng-controls button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:5px 14px;cursor:pointer}
 .eng-controls button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .eng-controls button:focus-visible{outline:2px solid #6385a5;outline-offset:3px}
-.lit-body:has(.eng-demo) details{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.lit-body:has(.eng-demo) details summary{cursor:pointer}
-.lit-body:has(.eng-demo) table{width:100%;font-size:.9em;overflow-wrap:anywhere;border-collapse:collapse}
-.lit-body:has(.eng-demo) td,.lit-body:has(.eng-demo) th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+
+/* All engineering articles, including static articles without an interactive demo. */
+.lit-body:has(.eng-figure),.lit-body:has(.eng-demo){min-width:0;max-width:100%}
+.lit-body:has(.eng-figure) .eng-table-scroll,.lit-body:has(.eng-demo) .eng-table-scroll{display:block;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;margin:1.2em 0;border:1px solid var(--line);border-radius:8px}
+.eng-table-scroll:focus-visible{outline:2px solid #6385a5;outline-offset:2px}
+.lit-body .eng-table-scroll table{display:table;width:100%;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse;font-size:.9em;line-height:1.65;margin:0;overflow:visible}
+.lit-body .eng-table-scroll th,.lit-body .eng-table-scroll td{padding:.55em .7em;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);word-break:normal;overflow-wrap:break-word;min-width:6em}
+.lit-body .eng-table-scroll th{background:var(--line);font-weight:650}
+.lit-body .eng-table-scroll tr:last-child td{border-bottom:0}
+.lit-body .eng-table-scroll th:last-child,.lit-body .eng-table-scroll td:last-child{border-right:0}
+.lit-body:has(.eng-figure) details,.lit-body:has(.eng-demo) details{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.lit-body:has(.eng-figure) details summary,.lit-body:has(.eng-demo) details summary{cursor:pointer;font-weight:600}
+.lit-body:has(.eng-figure) details[open] p,.lit-body:has(.eng-demo) details[open] p{margin:.6em 0 0;padding:.6em 0 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.lit-body .eng-table-scroll table{min-width:18em}}
