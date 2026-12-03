@@ -6,7 +6,7 @@ volumes:
     title: "工程圖學與製圖"
     summary: "三視圖、線條、剖視、公差、組合圖"
     cover: /assets/covers/engineering-v01.svg
-    articles: [ed002]
+    articles: [ed001, ed002, ed003, ed004, ed005, ed006, ed007, ed008, ed009]
   - "no": 2
     title: "電腦輔助設計與製造"
     summary: "SolidWorks、CAD、CAM、模型設計"
