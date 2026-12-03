@@ -180,7 +180,7 @@ page_js: lit-research
   {%- assign lpv = nil -%}{%- assign lnx = nil -%}{%- assign lhit = false -%}
   {%- for a in seq -%}{%- if lhit -%}{%- assign lnx = a -%}{%- break -%}{%- endif -%}{%- if a.url == page.url -%}{%- assign lhit = true -%}{%- else -%}{%- assign lpv = a -%}{%- endif -%}{%- endfor -%}
   <div class="r-end" aria-hidden="true"><span></span><span></span><span></span></div>
-  <nav class="r-nav" aria-label="上一篇、下一篇">
+  <nav class="r-nav{% if eng_volume %} eng-article-nav{% endif %}" aria-label="上一篇、下一篇">
   {% if lpv %}<a class="r-prev" href="{{ lpv.url | relative_url }}"><small>← 上一篇</small><span>{{ lpv.title | escape }}</span></a>{% else %}<span class="r-prev off"><small>← 上一篇</small><span>這是第一篇</span></span>{% endif %}
   {% if lnx %}<a class="r-next" href="{{ lnx.url | relative_url }}"><small>下一篇 →</small><span>{{ lnx.title | escape }}</span></a>{% else %}<a class="r-next" href="{{ back_url | relative_url }}"><small>目前最後一篇</small><span>{% if eng_volume or page.series_key == 'indigenous-history' %}返回卷冊{% else %}返回研究專區{% endif %} →</span></a>{% endif %}
   </nav>

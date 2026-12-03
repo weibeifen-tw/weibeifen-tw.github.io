@@ -26,7 +26,25 @@ var rec=store.listLast()[r.id],last=rec&&resolve(rec.url);if(n.state==='unknown'
 if(last&&last.kind==='article'&&last.id===r.id){start.href=last.path;start.textContent='繼續閱讀';}else if(all.length){start.href=all[0];start.textContent='開始閱讀';}else{start.removeAttribute('href');start.textContent='籌備中';return;}start.removeAttribute('aria-disabled');}
 paint();store.onChange(paint);
 }
-if(r&&r.kind==='article'&&r.track===false&&store&&body&&/^engineering-v0[1-8]$/.test(r.id)){store.write('recent',r.id,JSON.stringify({url:r.path,title:r.title,t:Date.now()}));}
+if(r&&r.kind==='volume'&&/^engineering-v0[1-8]$/.test(r.id)&&store){
+  var engStart=document.querySelector('a.ind-start[data-eng-first]'), engNote=document.querySelector('[data-eng-recent-note]');
+  function paintEngineering(){
+    if(!engStart||!engNote)return;
+    var identity=store.identity(), rec=store.listRecent()[r.id], last=rec&&resolve(rec.url);
+    var valid=identity.state!=='unknown'&&last&&last.kind==='article'&&last.id===r.id;
+    engStart.href=engStart.dataset.engFirst;engStart.textContent='開始閱讀';engStart.removeAttribute('aria-disabled');
+    engNote.hidden=true;engNote.textContent='';
+    document.querySelectorAll('.ind-volume-toc .lit-card').forEach(function(a){
+      a.classList.remove('eng-recent-current');a.removeAttribute('aria-current');
+      var old=a.querySelector('.eng-recent-mark');if(old)old.remove();
+      if(valid&&a.pathname===last.path){a.classList.add('eng-recent-current');a.setAttribute('aria-current','true');var mark=document.createElement('span');mark.className='eng-recent-mark';mark.textContent='最近閱讀';a.querySelector('.lit-card-body').appendChild(mark);}
+    });
+    if(identity.state==='unknown'){engStart.removeAttribute('href');engStart.setAttribute('aria-disabled','true');engStart.textContent='正在確認閱讀紀錄…';return;}
+    if(valid){engStart.href=last.path;engStart.textContent='繼續閱讀・第 '+last.rank+' 篇';engNote.textContent='上次讀到第 '+last.rank+' 篇｜'+last.title;engNote.hidden=false;}
+  }
+  paintEngineering();store.onChange(paintEngineering);addEventListener('pageshow',paintEngineering);
+}
+if(r&&r.kind==='article'&&r.track===false&&store&&body&&/^engineering-v0[1-8]$/.test(r.id)){store.write('recent',r.id,JSON.stringify({url:r.path,no:String(r.rank),title:r.title,t:Date.now()}));}
 if(!r||r.kind!=='article'||r.track===false||!store||!body)return;
 var path=location.pathname, owner=store.identity(), timer, active=true;
 function current(){var n=store.identity();return active&&n.version===owner.version&&n.state===owner.state&&n.uid===owner.uid;}

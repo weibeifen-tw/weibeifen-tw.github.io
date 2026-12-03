@@ -424,7 +424,7 @@ window.WBRenderShelf = function () {
     var a=document.createElement('a');if(valid)a.href=rr.path;else a.setAttribute('aria-disabled','true');
     var label=document.createElement('span');label.textContent=v?v.title:'研究卷冊';
     var vol=document.createElement('small');vol.className='research-shelf-volume';vol.textContent='第'+'一二三四五六七八'.charAt(Number(k.slice(-1))-1)+(engineering?'冊・最近閱讀（本機）':'卷');label.appendChild(vol);a.appendChild(label);
-    var small=document.createElement('small');small.textContent=valid?(engineering?rr.title:'讀到第 '+rr.no+' 篇'):'（原文章無法確認，紀錄保留）';a.appendChild(small);item.appendChild(a);researchPane.appendChild(item);researchCount++;
+    var small=document.createElement('small');small.textContent=valid?(engineering?'第 '+rr.rank+' 篇・'+rr.title:'讀到第 '+rr.no+' 篇'):'（原文章無法確認，紀錄保留）';a.appendChild(small);item.appendChild(a);researchPane.appendChild(item);researchCount++;
   });
   if(!researchCount){var empty=document.createElement('p');empty.textContent=identity.state==='unknown'?'正在確認會員身分…':'尚無研究文章閱讀紀錄。';researchPane.appendChild(empty);}
 
