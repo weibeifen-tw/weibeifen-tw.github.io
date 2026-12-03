@@ -1,7 +1,20 @@
 ---
-layout: research-category
 page_css: literature
-research_category: engineering
-title: 工程技術
+layout: default
+title: 未備份工程技術研究典藏
+description: 機電整合、工程原理與技術實務的八冊研究典藏。
 permalink: /literature/engineering/
 ---
+{% assign book = site.data.engineering_book %}
+<section class="lit-list page-box ind-book">
+  <h1 class="ov-h">未備份工程技術研究典藏</h1>
+  <p class="ind-note">{{ book.title | escape }}・8冊</p>
+  <div class="ind-intro"><p>{{ book.intro | escape }}</p></div>
+  <h2 class="ind-section-title">探索卷冊</h2>
+  <ul class="shelf ind-shelf" aria-label="八冊書架">
+    {% for v in book.volumes %}
+    {% assign count = 0 %}{% for slug in v.articles %}{% assign a = site.literature | where: 'slug', slug | first %}{% if a %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}
+    <li class="bk"><a href="{{ '/literature/engineering/v0' | append: v.no | append: '/' | relative_url }}"><span class="bk-cover"><img src="{{ v.cover | relative_url }}" width="600" height="800" alt="第{{ '一二三四五六七八' | slice: forloop.index0 }}冊：{{ v.title | escape }}" {% unless forloop.first %}loading="lazy"{% endunless %}></span><span>{% if count > 0 %}{{ count }} 篇已公開{% else %}籌備中{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
