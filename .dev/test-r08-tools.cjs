@@ -15,9 +15,9 @@ const p=page.locator('[data-et="'+id+'"]'),o=p.locator('.et-output'),inputs=p.lo
 assert.equal(await p.count(),1);await o.waitFor();assert.equal(await p.locator('.et-fallback').isVisible(),false);assert.equal(await page.locator('script[src*="engineering-tools.js"]').count(),1);
 const calculate=()=>p.getByRole('button',{name:'計算並解釋'}).click();
 const expect=async re=>assert.match(await o.textContent(),re,id);
-if(id==='et001'){await expect(/2\.72/);await inputs.nth(2).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(2).fill('0.8');await selects.nth(0).selectOption('1');await calculate();await expect(/4\.709/);}
+if(id==='et001'){await expect(/2\.7191 A/);await inputs.nth(2).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(2).fill('0.8');await selects.nth(0).selectOption('1');await calculate();await expect(/4\.7096 A/);}
 if(id==='et002'){await expect(/36 W/);await inputs.nth(0).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(0).fill('24');await inputs.nth(4).fill('20');await calculate();await expect(/大於/);}
-if(id==='et003'){await expect(/2\.080/);await selects.nth(0).selectOption('40');await calculate();await expect(/0\.005/);await inputs.nth(0).fill('');await calculate();await expect(/允許的數值/);}
+if(id==='et003'){await expect(/2\.0809 mm²/);await selects.nth(0).selectOption('40');await calculate();await expect(/0\.005 mm²/);await inputs.nth(0).fill('');await calculate();await expect(/允許的數值/);}
 if(id==='et004'){for(let n=0;n<5;n++){await p.locator('img').evaluate(e=>e.decode());await p.locator('.et-answers button').nth(n).click();await expect(/答對了/);await p.getByRole('button',{name:'下一題'}).click();}await p.locator('.et-answers button').nth(1).click();await expect(/正確名稱/);}
 if(id==='et005'){for(const a of ['0','1'])for(const b of ['0','1']){await selects.nth(0).selectOption(a);await selects.nth(1).selectOption(b);await expect(a==='1'&&b==='1'?/K1 命令成立/:/K1 命令不成立/);}}
 if(id==='et006'){await expect(/2 包/);await expect(/餘 6 個/);await inputs.nth(3).fill('0');await calculate();await expect(/允許的數值/);}
