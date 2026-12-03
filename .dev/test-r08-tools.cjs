@@ -5,7 +5,7 @@ const server=http.createServer((req,res)=>{try{let p=path.resolve(root,'.'+decod
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{
 browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 for(const width of [320,390,1280])for(const theme of ['day','night']){
-const ctx=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
+const ctx=await browser.newContext({viewport:{width,height:850},isMobile:width<768,hasTouch:width<768,serviceWorkers:'block'});
 await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
 const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(t=>localStorage.setItem('wb:theme',t),theme);
@@ -13,7 +13,7 @@ for(const [slug,id] of [['el003','et001'],['el005','et002'],['wp004','et003'],['
 await page.goto(origin+'/literature/'+slug+'/');
 const p=page.locator('[data-et="'+id+'"]'),o=p.locator('.et-output'),inputs=p.locator('input'),selects=p.locator('select');
 assert.equal(await p.count(),1);await o.waitFor();assert.equal(await p.locator('.et-fallback').isVisible(),false);assert.equal(await page.locator('script[src*="engineering-tools.js"]').count(),1);
-const calculate=()=>p.getByRole('button',{name:'計算並解釋'}).click();
+const calculate=()=>width<768?p.getByRole('button',{name:'計算並解釋'}).tap():p.getByRole('button',{name:'計算並解釋'}).click();
 const expect=async re=>assert.match(await o.textContent(),re,id);
 if(id==='et001'){await expect(/2\.7191 A/);await inputs.nth(2).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(2).fill('0.8');await selects.nth(0).selectOption('1');await calculate();await expect(/4\.7096 A/);await selects.nth(1).selectOption('kw');await inputs.nth(0).fill('1');await inputs.nth(1).fill('200');await inputs.nth(2).fill('1');await inputs.nth(3).fill('1');await calculate();await expect(/1000 W/);await expect(/5 A/);await selects.nth(1).selectOption('w');await inputs.nth(0).fill('1000');await calculate();await expect(/5 A/);await inputs.nth(3).fill('1.01');await calculate();await expect(/允許的數值/);}
 if(id==='et002'){await expect(/36 W/);await inputs.nth(0).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(0).fill('24');await inputs.nth(4).fill('20');await calculate();await expect(/大於/);await inputs.nth(0).fill('10');await inputs.nth(1).fill('0.1');await inputs.nth(2).fill('0.2');await inputs.nth(3).fill('0');await inputs.nth(4).fill('3');await calculate();await expect(/需求功率等於假設額定功率/);await inputs.nth(4).fill('4');await calculate();await expect(/需求功率小於/);await inputs.nth(1).fill('0');await inputs.nth(2).fill('0');await calculate();await expect(/＝0 W/);}
@@ -22,6 +22,7 @@ if(id==='et004'){for(let n=0;n<5;n++){await p.locator('img').evaluate(e=>e.decod
 if(id==='et005'){for(const a of ['0','1'])for(const b of ['0','1']){await selects.nth(0).selectOption(a);await selects.nth(1).selectOption(b);await expect(a==='1'&&b==='1'?/K1 命令成立/:/K1 命令不成立/);}}
 if(id==='et006'){await expect(/2 包/);await expect(/餘 6 個/);await inputs.nth(3).fill('0');await calculate();await expect(/允許的數值/);await inputs.nth(3).fill('10');await inputs.nth(0).fill('2');await inputs.nth(1).fill('5');await inputs.nth(2).fill('0');await calculate();await expect(/1 包/);await expect(/餘 0 個/);await inputs.nth(1).fill('0');await calculate();await expect(/0 包/);await inputs.nth(0).fill('1.5');await calculate();await expect(/允許的數值/);}
 if(id==='et007'){await p.getByRole('button',{name:'檢查回報'}).click();await expect(/0 \/ 3/);for(let k=0;k<3;k++)await selects.nth(k).selectOption('ok');await p.getByRole('button',{name:'檢查回報'}).click();await expect(/3 \/ 3/);await selects.nth(1).selectOption('bad');await p.getByRole('button',{name:'檢查回報'}).click();await expect(/2 \/ 3/);await selects.nth(0).selectOption('bad');await p.getByRole('button',{name:'檢查回報'}).click();await expect(/1 \/ 3/);}
+if(width<768){const controls=await p.locator('input,select,button').evaluateAll(es=>es.map(e=>({h:e.getBoundingClientRect().height,l:e.getBoundingClientRect().left,r:e.getBoundingClientRect().right,v:innerWidth,font:parseFloat(getComputedStyle(e).fontSize),tag:e.tagName})));for(const c of controls)assert.ok(c.h>=43.5&&c.l>=-1&&c.r<=c.v+1&&(c.tag==='BUTTON'||c.font>=16),id+' mobile control '+JSON.stringify(c));}
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+slug+' '+width);
 assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme);
 }
