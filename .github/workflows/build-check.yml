@@ -97,8 +97,7 @@ jobs:
           source: ./
           destination: ./_site
 
-      - name: ED002 工程文章瀏覽器驗收
-        if: github.ref == 'refs/heads/feat/site-research-ed002' || github.ref == 'refs/heads/feat/site-research-v14-dev01' || (github.event_name == 'pull_request' && (github.head_ref == 'feat/site-research-ed002' || github.head_ref == 'feat/site-research-v14-dev01'))
+      - name: 工程教材全冊瀏覽器驗收（含 ED002）
         run: |
           node --check _site/assets/js/ed002.js
           CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-ed002-browser.cjs
