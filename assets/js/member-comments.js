@@ -41,7 +41,7 @@
         var nv = novels[actualNovel] || novels[r.novel] || {};
         var title = '《' + (nv.title || r.novel || '未知作品') + '》' +
           (st && st.status === 'published' ? '第 ' + st.chapter.chapter + ' 篇' : pp && pp.ch ? '第 ' + pp.ch + ' 篇' : (safePath && path.indexOf('/novel/') === 0 ? '介紹頁' : ''));
-        if(rr && rr.id===r.novel){var volume=/^indigenous-v0[1-7]$/.test(rr.id)?researchRow('/literature/indigenous/v0'+rr.id.slice(-1)+'/'):null;title='《'+(volume?volume.title:rr.title)+'》'+(rr.kind==='article'?(rr.no?'第 '+rr.no+' 篇':''):'介紹頁');}
+        if(rr && rr.id===r.novel){var volume=/^engineering-v0[1-8]$/.test(rr.id)?researchRow('/literature/engineering/v0'+rr.id.slice(-1)+'/'):/^indigenous-v0[1-7]$/.test(rr.id)?researchRow('/literature/indigenous/v0'+rr.id.slice(-1)+'/'):null;title='《'+(volume?volume.title:rr.title)+'》'+(rr.kind==='article'?(rr.no?'第 '+rr.no+' 篇':''):'介紹頁');}
         var item = el('div', 'fav-item mycm-item');
         var a = el(safePath ? 'a' : 'span', null, title);
         if (safePath) a.href = safePath + '#comments';
