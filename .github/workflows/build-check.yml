@@ -194,6 +194,9 @@ jobs:
       - name: V3 會員留言紀錄模組與隔離驗證
         run: node .dev/test-v3-member-comments.cjs
 
+      - name: 獨立會員收藏、留言與研究書櫃瀏覽器回歸（隔離假資料）
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-member-collections-browser.cjs
+
       - name: V3 留言通知與帳號隔離驗證
         run: node .dev/test-v3-notices.cjs
 

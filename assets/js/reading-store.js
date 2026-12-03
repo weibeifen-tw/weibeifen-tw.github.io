@@ -28,7 +28,7 @@
     return state === 'member' ? 'member:' + uid + ':' : state === 'guest' ? 'guest:' : null;
   }
   function key(type, id) {
-    if (!/^(last|pos|read)$/.test(type) || typeof id !== 'string' || !id || id.length > 350) return null;
+    if (!/^(last|pos|read|recent)$/.test(type) || typeof id !== 'string' || !id || id.length > 350) return null;
     var s = scope(); return s ? PREFIX + s + type + ':' + id : null;
   }
   function read(type, id) {
@@ -45,9 +45,9 @@
     }
     try { localStorage.setItem(k, String(value)); return true; } catch (e) { return false; }
   }
-  function listLast() {
+  function listRecords(type) {
     var out = {}, s = scope(); if (!s) return out;
-    var prefix = PREFIX + s + 'last:';
+    var prefix = PREFIX + s + type + ':';
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -150,7 +150,7 @@
   window.WBReadingStore = {
     recoverableCount: function () { return scope() ? recoverable().filter(function (k) { return scope() !== 'guest:' || k.indexOf(PREFIX) !== 0; }).length : 0; },
     recover: recover,
-    read: read, write: write, listLast: listLast,
+    read: read, write: write, listLast: function(){return listRecords('last');}, listRecent: function(){return listRecords('recent');},
     setIdentity: setIdentity, onChange: onChange, clearMember: clearMember,
     identity: function () {
       if (state === 'member' && sessionUid() !== uid) return { state: 'unknown', uid: null, version: version };

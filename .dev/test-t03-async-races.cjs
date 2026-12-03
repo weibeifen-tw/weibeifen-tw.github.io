@@ -17,7 +17,7 @@ function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return {
 const memberGuard=section(member,'  var memberViewEpoch = 0;','\n  function setNote');
 const memberInit=section(member,'  async function init() {','\n  if (A) {');
 const memberDelete=section(member,'  async function deleteAccount() {','\n  async function logoutAll() {');
-const cloudEvents=section(cloud,'    var generation = 0;','  }).catch(function () { favStatus(\'會員服務載入失敗，請重新整理。\'); });');
+const cloudEvents=section(cloud,'    var generation = 0;','  }).catch(function () { favStatus(\'會員服務載入失敗，請重新整理。\'); commentStatus(\'會員服務載入失敗，請重新整理。\'); });');
 
 function mockOwner(){
   let uid='fakeuser-A',state='unknown',version=0;
@@ -89,7 +89,7 @@ async function testCloud(){
   const A={onChange:fn=>{callback=fn},getVerifiedUser:()=>{const d=deferred();requests.push(d);return d.promise;},getClient:()=>({rpc:async()=>({data:false,error:null})})};
   const owner=mockOwner(),win={};
   const buttons=[[{disabled:false,setOn:on=>paints.push(on)},{novel:'fake',path:'/fake/'}]];
-  const h=new Function('A','Store','guest','favStatus','document','buttons','isFav','favList','myCmList','dmDot','sessionStorage','sec','research','SYNC_EVERY','sync','window',cloudEvents+'\nreturn {getGeneration:()=>generation};')(A,owner.store,()=>owner.store.setIdentity('guest'),()=>{}, {querySelectorAll:()=>[],querySelector:()=>null},buttons,()=>{const d=deferred();favorites.push(d);return d.promise;},null,null,async()=>{}, {getItem:()=>null},true,false,0,()=>{const d=deferred();syncs.push(d);return d.promise;},win);
+  const h=new Function('A','Store','guest','favStatus','commentStatus','document','buttons','isFav','favList','myCmList','dmDot','sessionStorage','sec','research','SYNC_EVERY','sync','window',cloudEvents+'\nreturn {getGeneration:()=>generation};')(A,owner.store,()=>owner.store.setIdentity('guest'),()=>{},()=>{}, {querySelectorAll:()=>[],querySelector:()=>null},buttons,()=>{const d=deferred();favorites.push(d);return d.promise;},null,null,async()=>{}, {getItem:()=>null},true,false,0,()=>{const d=deferred();syncs.push(d);return d.promise;},win);
   const first=requests[0];
   callback('SIGNED_IN');const second=requests[1];
   second.resolve({user:{id:'fakeuser-A'}});

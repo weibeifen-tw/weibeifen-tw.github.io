@@ -582,15 +582,24 @@
     favList.textContent = '';
     favList.appendChild(el('p', 'mb-form-msg', message));
   }
+  function commentStatus(message) {
+    if (!myCmList) return;
+    invalidateMemberComments();
+    myCmBox.hidden = false;
+    myCmList.textContent = '';
+    myCmList.appendChild(el('p','mb-form-msg',message));
+  }
   function guest() {
     Store.setIdentity('guest');
     document.querySelectorAll('.mb-guest').forEach(function (g) { g.hidden = false; });
     buttons.forEach(function (x) { x[0].setOn(false); });
     favStatus('請登入會員以查看收藏。');
+    commentStatus('請登入會員以查看留言。');
   }
   Store.onChange(function(){invalidateFavorites();invalidateMemberComments();buttons.forEach(function(x){x[0].setOn(false);});if(favList)favList.textContent='';if(myCmList)myCmList.textContent='';noticeModule.clear();});
   if (!signedIn()) { guest(); return; }
   favStatus('正在載入收藏…');
+  commentStatus('正在載入留言…');
   getAuth().then(function (A) {
     var generation = 0;
     async function initialize() {
@@ -599,7 +608,7 @@
         var v = await A.getVerifiedUser();
         if (ticket !== generation) return;
         if (!v.user || !v.user.id) {
-          if (v.error) { Store.setIdentity('unknown'); favStatus('會員驗證失敗，請重新整理。'); }
+          if (v.error) { Store.setIdentity('unknown'); favStatus('會員驗證失敗，請重新整理。'); commentStatus('會員驗證失敗，請重新整理。'); }
           else guest();
           return;
         }
@@ -608,7 +617,7 @@
         if (!bn.error && bn.data === true) {
           await A.signOut(); guest(); location.reload(); return;
         }
-        if (!Store.setIdentity('member', v.user.id)) { favStatus('登入狀態已變更，請重新整理。'); return; }
+        if (!Store.setIdentity('member', v.user.id)) { favStatus('登入狀態已變更，請重新整理。'); commentStatus('登入狀態已變更，請重新整理。'); return; }
         document.querySelectorAll('.mb-guest').forEach(function (g) { g.hidden = true; });
         var version = Store.identity().version;
         buttons.forEach(function (x) {
@@ -617,7 +626,7 @@
           }).catch(function () {});
         });
         if (favList) renderFavs(A).catch(function () { if (ticket === generation) favStatus('讀取收藏失敗，請重新整理。'); });
-        if (myCmList) renderMyComments(A).catch(function () {});
+        if (myCmList) renderMyComments(A).catch(function () { if (ticket === generation && Store.identity().version === version) commentStatus('讀取留言失敗，請重新整理。'); });
         dmDot(A).catch(function () {});
         var last = 0, successKey = Store.syncKey();
         try { if (successKey) last = +sessionStorage.getItem(successKey) || 0; } catch (e) {}
@@ -632,7 +641,7 @@
             if (window.WBRenderShelf) window.WBRenderShelf();
           });
         }
-      } catch (e) { if (ticket === generation) favStatus('會員服務暫時無法使用，請重新整理。'); }
+      } catch (e) { if (ticket === generation) { favStatus('會員服務暫時無法使用，請重新整理。'); commentStatus('會員服務暫時無法使用，請重新整理。'); } }
     }
     A.onChange(function (event, user) {
       if (event === 'SIGNED_OUT') { ++generation; guest(); return; }
@@ -643,5 +652,5 @@
       }
     });
     initialize();
-  }).catch(function () { favStatus('會員服務載入失敗，請重新整理。'); });
+  }).catch(function () { favStatus('會員服務載入失敗，請重新整理。'); commentStatus('會員服務載入失敗，請重新整理。'); });
 })();
