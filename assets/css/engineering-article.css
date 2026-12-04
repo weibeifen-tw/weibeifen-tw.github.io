@@ -41,3 +41,7 @@
 .eng-demo select{box-sizing:border-box;max-width:100%;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}
 .eng-demo input[type="range"]:focus-visible,.eng-demo select:focus-visible{outline:2px solid #6385a5;outline-offset:2px}
 @media(max-width:600px){.eng-demo select,.eng-tool input,.eng-tool select{font-size:max(16px,1em)}.eng-controls{gap:8px}.eng-tool .et-answers button{overflow-wrap:anywhere;white-space:normal}}
+
+/* Named cross-references: recognizable inline links in both reading themes. */
+.lit-body a.eng-crossref{color:var(--ink);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.lit-body a.eng-crossref:focus-visible{outline:2px solid #6385a5;outline-offset:2px;border-radius:2px}
