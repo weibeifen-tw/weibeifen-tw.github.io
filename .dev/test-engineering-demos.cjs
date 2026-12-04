@@ -68,6 +68,7 @@ async function verifyElectricalV2(page,origin){
   if(index<ids.length-1)assert.equal(await page.locator('.eng-article-nav .r-next').getAttribute('href'),'/literature/'+ids[index+1]+'/');
  }
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
+ await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
  console.log('PASS electrical V2 order, 10 demos, reset, navigation and overflow');
 }
 
