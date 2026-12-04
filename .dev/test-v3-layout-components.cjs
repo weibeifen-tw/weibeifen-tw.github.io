@@ -15,6 +15,9 @@ for(const name of names){
  assert.equal(reconstructed.split(marker).length,2,name+' must be included once');
  let part=fs.readFileSync('_includes/'+name+'.html','utf8');
  if(name==='site-assets'){
+  const tocAsset="{% if page.layout == 'thread' or page.collection == 'literature' %}<link rel=\"stylesheet\" href=\"{{ '/assets/css/scroll-toc.css' | relative_url }}?v={{ site.time | date: '%s' }}\">{% endif %}\n";
+  assert.ok(part.endsWith(tocAsset),'C shared stylesheet route');
+  part=part.slice(0,-tocAsset.length);
   // V3.1 explicitly reviewed homepage font scheduling change; keep all other
   // template bytes protected by the original reconstruction assertion.
   const before=cp.execFileSync('git',['show','10755d236f16a5595ac29e7dbd15f30b9f833883:_includes/site-assets.html'],{encoding:'utf8'});
@@ -28,6 +31,9 @@ for(const name of names){
   part=at(v14base,'_includes/site-header.html');
  }
  if(name==='site-scripts'){
+  const tocScript="{% if page.layout == 'thread' or page.collection == 'literature' %}<script src=\"{{ '/assets/js/scroll-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
+  assert.ok(part.endsWith(tocScript),'C shared script route');
+  part=part.slice(0,-tocScript.length);
   // Member collections: only the two reviewed route guards may differ.
   const before=at(v14base,'_includes/site-scripts.html');
   const expected=before

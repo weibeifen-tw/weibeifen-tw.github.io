@@ -103,6 +103,11 @@ jobs:
           CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-ed002-browser.cjs
           CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-engineering-demos.cjs
 
+      - name: C 全站閱讀目錄滑動回歸
+        run: |
+          node --check _site/assets/js/scroll-toc.js
+          CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-scroll-toc.cjs
+
       - name: 檢查建置結果
         run: |
           set -e

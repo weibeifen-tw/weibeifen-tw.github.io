@@ -58,3 +58,4 @@
   <script>(function(){try{var q=new URLSearchParams(location.search).get('copy');if(q==='on')localStorage.setItem('wb-copy','1');if(q==='off')localStorage.removeItem('wb-copy');if(localStorage.getItem('wb-copy')==='1')document.documentElement.classList.add('can-copy');}catch(e){}})();</script>
   <style>html:not(.can-copy) body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 {% unless page.url == '/' %}<link rel="stylesheet" href="{{ '/assets/css/page-nav.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endunless %}
+{% if page.layout == 'thread' or page.collection == 'literature' %}<link rel="stylesheet" href="{{ '/assets/css/scroll-toc.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}

@@ -1,0 +1,8 @@
+/* C: the original TOC stays in the reading flow until it has scrolled out. */
+.wb-toc-slot[hidden]{display:none}
+.wb-toc-slot{display:block;box-sizing:border-box;pointer-events:none}
+body .r-toc.wb-toc-pinned{position:fixed;top:var(--wb-toc-top);left:var(--wb-toc-left);width:var(--wb-toc-width);box-sizing:border-box;margin:0;z-index:4;background:var(--card);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+body .r-toc.wb-toc-pinned.wb-toc-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+[data-theme="night"] body.reading .r-toc.wb-toc-pinned{background:var(--card)}
+.wb-toc-pinned .r-toc-list{max-height:min(52vh,420px,max(0px,calc(100vh - var(--wb-toc-top) - 84px)));overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){body .r-toc.wb-toc-pinned{transition:none}}
