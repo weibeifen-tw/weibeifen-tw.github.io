@@ -89,7 +89,7 @@ async function verifyElectricalV2(page,origin){
  for(let i=0;i<8;i++){
   await step.selectOption(String(i));
   assert.ok((await answer.textContent()).includes(expected[i]),'classroom current step '+i);
-  const visible=lesson.locator('[data-el-group]').filter({visible:true});
+  const visible=lesson.locator('[data-el-group]:visible');
   assert.equal(await visible.count(),1);
   assert.equal(await visible.getAttribute('data-el-group'),'step:'+i);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'classroom current overflow '+i);
