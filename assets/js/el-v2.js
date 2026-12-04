@@ -1,0 +1,28 @@
+(function(){'use strict';
+const fmt=n=>String(Number(n.toFixed(6)));
+for(const root of document.querySelectorAll('[data-el-demo]')){
+const controls=[...root.querySelectorAll('[data-el-input]')],initial=controls.map(e=>e.value);
+const set=(k,t)=>{const e=root.querySelector('[data-el-text="'+k+'"]');if(e)e.textContent=t;};
+const group=(k,v)=>root.querySelectorAll('[data-el-group]').forEach(e=>{if(e.dataset.elGroup.startsWith(k+':'))e.setAttribute('display',e.dataset.elGroup===k+':'+v?'inline':'none');});
+const highlight=v=>root.querySelectorAll('[data-el-highlight]').forEach(e=>e.setAttribute('display',e.dataset.elHighlight===v?'inline':'none'));
+function render(){
+const x=Object.fromEntries(controls.map(e=>[e.dataset.elInput,e.value])),n=k=>Number(x[k]),a=n('a'),b=n('b'),c=n('c'),r=n('r');let result='';
+for(const e of controls){const o=root.querySelector('[data-el-value="'+e.dataset.elInput+'"]');if(o)o.textContent=e.value;}
+switch(root.dataset.elDemo){
+case 'resist':{const l=n('l'),rho=n('rho');set('len','L＝'+l+' m');set('area','A＝'+a+' mm²');set('rho','ρ＝'+rho+' Ω·mm²/m');result='R＝'+rho+'×'+l+'÷'+a+'＝'+fmt(rho*l/a)+' Ω。';break;}
+case 'source':{const v=x.mode==='voltage'?12:2*r,i=x.mode==='voltage'?12/r:2;group('mode',x.mode);set('r','R＝'+r+' Ω');set('source',x.mode==='voltage'?'12 V 電壓源':'2 A 電流源');set('i','I＝'+fmt(i)+' A');result='V＝'+fmt(v)+' V；I＝'+fmt(i)+' A。';break;}
+case 'nodes':{highlight(x.node);result=({'1':'節點 1：電壓源與第一個電阻相接。','2':'節點 2：三個電阻的共同接點。','3':'節點 3：右上方的導線都屬同一節點。','4':'節點 4：下方整條導線及四個接點電位相同。'})[x.node];break;}
+case 'loops':highlight(x.loop);result=({left:'a → b → e → f → a',right:'b → c → d → e → b',outer:'a → b → c → d → e → f → a'})[x.loop];break;
+case 'resistors':{group('mode',x.mode);const s=x.mode==='series',eq=s?a+b:a*b/(a+b),i=12/eq,i1=s?i:12/a,i2=s?i:12/b;result='R總＝'+fmt(eq)+' Ω；總電流＝'+fmt(i)+' A；R1：'+fmt(i1)+' A、'+fmt(i1*a)+' V；R2：'+fmt(i2)+' A、'+fmt(i2*b)+' V。';break;}
+case 'battery':{group('mode',x.mode);const v=x.mode==='series'?3:x.mode==='reverse'?0:1.5;set('v','兩端電壓 '+v+' V');result='等效電壓＝'+v+' V；負載電流＝'+fmt(v/r)+' A。';break;}
+case 'kcl':{const i=n('i'),out=i-a;set('in',i+' A');set('left',a+' A');set('right',out+' A');const p=root.querySelector('[data-el-arrow="out"]');p.setAttribute('d',out<0?'M252 139 L185 91 l6 11 m-6 -11 l12 2':'M185 91 L252 139 l-12 -2 m12 2 l-6 -11');p.setAttribute('visibility',out===0?'hidden':'visible');result=i+'＝'+a+'＋('+out+') A；右側'+(out<0?'向內 '+(-out):out===0?'無電流，0':'向外 '+out)+' A。';break;}
+case 'kvl':{const i=12/(a+b),d1=i*a,d2=i*b;group('direction',x.direction);set('d1',fmt(d1)+' V');set('d2',fmt(d2)+' V');result='I＝'+fmt(i)+' A；'+(x.direction==='cw'?'12−'+fmt(d1)+'−'+fmt(d2):'−12＋'+fmt(d2)+'＋'+fmt(d1))+'≈0 V（顯示值四捨五入）。';break;}
+case 'mixed':{const rp=b*c/(b+c),eq=a+rp,i=12/eq,v=i*rp;set('node','節點 '+fmt(v)+' V');set('i',fmt(i)+' A');result='R並＝'+fmt(rp)+' Ω；R總＝'+fmt(eq)+' Ω；I總＝'+fmt(i)+' A；節點＝'+fmt(v)+' V；I2＝'+fmt(v/b)+' A；I3＝'+fmt(v/c)+' A。';break;}
+case 'power':{const v=n('v'),i=v/r,p=v*i,e=p*n('h');set('v',v+' V');set('r',r+' Ω');set('i','I＝'+fmt(i)+' A');set('p','P＝'+fmt(p)+' W');set('e','E＝'+fmt(e)+' Wh');result='I＝'+fmt(i)+' A；P＝'+fmt(p)+' W；E＝'+fmt(e)+' Wh（'+fmt(e/1000)+' kWh）。';break;}
+}
+root.querySelector('[data-el-result]').textContent=result;
+}
+controls.forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render);});
+root.querySelector('[data-el-reset]').addEventListener('click',()=>{controls.forEach((e,i)=>e.value=initial[i]);render();});render();
+}
+})();
