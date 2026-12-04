@@ -82,9 +82,23 @@ async function verifyElectricalV2(page,origin){
  assert.match(await result.textContent(),/A–C＝50 Ω；C–B＝50 Ω；A–B＝100 Ω/);
  assert.ok(await pot.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'potentiometer overflow');
  await page.goto(origin+'/literature/el012/');const multi=page.locator('[data-el-demo="kvl-sources"]');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));await multi.locator('[data-el-input="s1"]').selectOption('-1');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('−10 V；電流逆時針'));assert.equal(await multi.locator('[data-el-text="s1p"]').textContent(),'−');await multi.locator('[data-el-input="s3"]').selectOption('1');assert.equal(await multi.locator('[data-el-text="s3p"]').textContent(),'+');await multi.locator('[data-el-reset]').click();assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));
+ await page.goto(origin+'/literature/el013/');
+ const lesson=page.locator('[data-el-demo="classroom-current"]'),step=lesson.locator('[data-el-input="step"]'),answer=lesson.locator('[data-el-result]');
+ assert.equal(await lesson.count(),1);
+ const expected=['12 mA 向上','12−3＝9 mA','0.75 kΩ','2.95 kΩ','0.747 kΩ','6.72 V','兩條支路','6.72 mA'];
+ for(let i=0;i<8;i++){
+  await step.selectOption(String(i));
+  assert.ok((await answer.textContent()).includes(expected[i]),'classroom current step '+i);
+  const visible=lesson.locator('[data-el-group]').filter({visible:true});
+  assert.equal(await visible.count(),1);
+  assert.equal(await visible.getAttribute('data-el-group'),'step:'+i);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'classroom current overflow '+i);
+ }
+ await lesson.locator('[data-el-reset]').click();
+ assert.equal(await step.inputValue(),'0');assert.match(await answer.textContent(),/12 mA 向上/);
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 11 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 12 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){
