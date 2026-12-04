@@ -9,7 +9,7 @@ function render(){
 const x=Object.fromEntries(controls.map(e=>[e.dataset.elInput,e.value])),n=k=>Number(x[k]),a=n('a'),b=n('b'),c=n('c'),r=n('r');let result='';
 for(const e of controls){const o=root.querySelector('[data-el-value="'+e.dataset.elInput+'"]');if(o)o.textContent=e.value;}
 switch(root.dataset.elDemo){
-case 'resist':{const l=n('l'),rho=n('rho');set('len','L＝'+l+' m');set('area','A＝'+a+' mm²');set('rho','ρ＝'+rho+' Ω·mm²/m');result='R＝'+rho+'×'+l+'÷'+a+'＝'+fmt(rho*l/a)+' Ω。';break;}
+case 'resist':{const l=n('l'),rho=n('rho');const w=80+22*l,h=26*Math.sqrt(a),left=165-w/2,right=165+w/2,wire=root.querySelector('[data-el-wire]'),dim=root.querySelector('[data-el-dimension]');if(wire){for(const [k,v] of Object.entries({x:left,y:89-h/2,width:w,height:h,fill:root.querySelector('[data-el-input="rho"]').selectedOptions[0].dataset.color}))wire.setAttribute(k,v);}if(dim)dim.setAttribute('d',`M${left} 48 V60 M${right} 48 V60 M${left} 54 H${right}`);set('len','L＝'+l+' m');set('area','A＝'+a+' mm²');set('rho','ρ＝'+rho+' Ω·mm²/m');result='R＝'+rho+'×'+l+'÷'+a+'＝'+fmt(rho*l/a)+' Ω。';break;}
 case 'source':{const v=x.mode==='voltage'?12:2*r,i=x.mode==='voltage'?12/r:2;group('mode',x.mode);set('r','R＝'+r+' Ω');set('source',x.mode==='voltage'?'12 V 電壓源':'2 A 電流源');set('i','I＝'+fmt(i)+' A');result='V＝'+fmt(v)+' V；I＝'+fmt(i)+' A。';break;}
 case 'nodes':{highlight(x.node);result=({'1':'節點 1：電壓源與第一個電阻相接。','2':'節點 2：三個電阻的共同接點。','3':'節點 3：右上方的導線都屬同一節點。','4':'節點 4：下方整條導線及四個接點電位相同。'})[x.node];break;}
 case 'loops':highlight(x.loop);result=({left:'a → b → e → f → a',right:'b → c → d → e → b',outer:'a → b → c → d → e → f → a'})[x.loop];break;

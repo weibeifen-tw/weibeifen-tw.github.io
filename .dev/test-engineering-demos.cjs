@@ -56,7 +56,7 @@ async function verifyElectricalV2(page,origin){
  await page.goto(origin+'/literature/engineering/v04/');
  const links=await page.locator('.ind-volume-toc a.lit-card').evaluateAll(es=>es.map(e=>new URL(e.href).pathname.split('/').filter(Boolean).pop()));
  assert.deepEqual(links,ids,'fourth volume sequence');
- for(const [id,type,key,value,expected] of [["el006","resist","l","4","0.08 Ω"],["el007","source","mode","current","V＝12 V；I＝2 A"],["el008","nodes","node","3","節點 3"],["el008","loops","loop","outer","a → b → c → d → e → f → a"],["el009","resistors","mode","parallel","總電流＝9 A"],["el010","battery","mode","series","等效電壓＝3 V；負載電流＝1 A"],["el011","kcl","a","10","向內 2 A"],["el012","kvl","direction","ccw","−12＋8＋4"],["el013","mixed","a","4","I總＝1.5 A"],["el014","power","h","2","48 Wh"]]){
+ for(const [id,type,key,value,expected] of [["el006","resist","l","4","0.0688 Ω"],["el007","source","mode","current","V＝12 V；I＝2 A"],["el008","nodes","node","3","節點 3"],["el008","loops","loop","outer","a → b → c → d → e → f → a"],["el009","resistors","mode","parallel","總電流＝9 A"],["el010","battery","mode","series","等效電壓＝3 V；負載電流＝1 A"],["el011","kcl","a","10","向內 2 A"],["el012","kvl","direction","ccw","−12＋8＋4"],["el013","mixed","a","4","I總＝1.5 A"],["el014","power","h","2","48 Wh"]]){
   const response=await page.goto(origin+'/literature/'+id+'/');assert.equal(response.status(),200);
   const root=page.locator('[data-el-demo="'+type+'"]');assert.equal(await root.count(),1);
   const input=root.locator('[data-el-input="'+key+'"]');const before=await root.locator('[data-el-result]').textContent();
@@ -67,6 +67,7 @@ async function verifyElectricalV2(page,origin){
   const index=ids.indexOf(id);assert.ok((await page.locator('.ind-pos').textContent()).includes('第 '+(index+1)+' 篇'),id+' rank');
   if(index<ids.length-1)assert.equal(await page.locator('.eng-article-nav .r-next').getAttribute('href'),'/literature/'+ids[index+1]+'/');
  }
+ await page.goto(origin+'/literature/el006/');const wire=page.locator('[data-el-wire]'),res=page.locator('[data-el-demo="resist"]');const width0=Number(await wire.getAttribute('width')),height0=Number(await wire.getAttribute('height'));await res.locator('[data-el-input="l"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('width'))>width0);await res.locator('[data-el-input="a"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('height'))>height0);await res.locator('[data-el-input="rho"]').selectOption('0.0282');assert.ok((await res.locator('[data-el-result]').textContent()).includes('0.0282 Ω'));await res.locator('[data-el-reset]').click();assert.equal(Number(await wire.getAttribute('width')),width0);assert.equal(Number(await wire.getAttribute('height')),height0);
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
  console.log('PASS electrical V2 order, 10 demos, reset, navigation and overflow');
