@@ -51,6 +51,27 @@ async function verify(page,id,origin,motion){
  return count;
 }
 
+async function verifyElectricalV2(page,origin){
+ const ids=["el001","el006","el007","el008","el009","el010","el011","el012","el013","el014","el002","el003","el004","el005"];
+ await page.goto(origin+'/literature/engineering/v04/');
+ const links=await page.locator('.ind-volume-toc a.lit-card').evaluateAll(es=>es.map(e=>new URL(e.href).pathname.split('/').filter(Boolean).pop()));
+ assert.deepEqual(links,ids,'fourth volume sequence');
+ for(const [id,type,key,value,expected] of [["el006","resist","l","4","0.08 Ω"],["el007","source","mode","current","V＝12 V；I＝2 A"],["el008","nodes","node","3","節點 3"],["el008","loops","loop","outer","a → b → c → d → e → f → a"],["el009","resistors","mode","parallel","總電流＝9 A"],["el010","battery","mode","series","等效電壓＝3 V；負載電流＝1 A"],["el011","kcl","a","10","向內 2 A"],["el012","kvl","direction","ccw","−12＋8＋4"],["el013","mixed","a","4","I總＝1.5 A"],["el014","power","h","2","48 Wh"]]){
+  const response=await page.goto(origin+'/literature/'+id+'/');assert.equal(response.status(),200);
+  const root=page.locator('[data-el-demo="'+type+'"]');assert.equal(await root.count(),1);
+  const input=root.locator('[data-el-input="'+key+'"]');const before=await root.locator('[data-el-result]').textContent();
+  if(await input.evaluate(e=>e.tagName)==='SELECT')await input.selectOption(value);else await input.evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},value);
+  assert.ok((await root.locator('[data-el-result]').textContent()).includes(expected),type);
+  await root.locator('[data-el-reset]').click();assert.equal(await root.locator('[data-el-result]').textContent(),before,type+' reset');
+  assert.ok(await root.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+  const index=ids.indexOf(id);assert.ok((await page.locator('.ind-pos').textContent()).includes('第 '+(index+1)+' 篇'),id+' rank');
+  if(index<ids.length-1)assert.equal(await page.locator('.eng-article-nav .r-next').getAttribute('href'),'/literature/'+ids[index+1]+'/');
+ }
+ await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
+ await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
+ console.log('PASS electrical V2 order, 10 demos, reset, navigation and overflow');
+}
+
 async function verifyTouchGestures(page,origin){
  const cdp=await page.context().newCDPSession(page);
  async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
@@ -93,4 +114,4 @@ async function verifyTouchGestures(page,origin){
  console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
 }
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
