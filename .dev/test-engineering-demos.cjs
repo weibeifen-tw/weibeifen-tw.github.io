@@ -67,6 +67,21 @@ async function verifyElectricalV2(page,origin){
   const index=ids.indexOf(id);assert.ok((await page.locator('.ind-pos').textContent()).includes('第 '+(index+1)+' 篇'),id+' rank');
   if(index<ids.length-1)assert.equal(await page.locator('.eng-article-nav .r-next').getAttribute('href'),'/literature/'+ids[index+1]+'/');
  }
+ await page.goto(origin+'/literature/el007/');
+ const guide=page.locator('[data-el-symbol-guide]'),cards=guide.locator('[data-el-symbol-card]');
+ assert.equal(await guide.count(),1,'single symbol guide');
+ assert.equal(await cards.count(),8,'eight symbol/example pairs');
+ assert.equal(await page.locator('.lit-body img[src="/assets/research/el007/concept.svg"]').count(),0,'no duplicate concept image');
+ assert.equal(await page.locator('.lit-body svg[aria-label="電路常用符號"]').count(),0,'no duplicate inline diagram');
+ for(const card of await cards.all()){
+  await card.scrollIntoViewIfNeeded();
+  const image=card.locator('img');
+  await image.evaluate(e=>e.decode());
+  assert.ok(await image.evaluate(e=>e.naturalWidth>0&&e.naturalHeight>0),'symbol asset loaded');
+  assert.ok((await card.locator('strong').innerText()).length>0&&(await card.locator('span').innerText()).length>0);
+ }
+ assert.ok(await guide.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'symbol grid overflow');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'symbol page overflow');
  await page.goto(origin+'/literature/el006/');const wire=page.locator('[data-el-wire]'),res=page.locator('[data-el-demo="resist"]');const width0=Number(await wire.getAttribute('width')),height0=Number(await wire.getAttribute('height'));await res.locator('[data-el-input="l"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('width'))>width0);await res.locator('[data-el-input="a"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('height'))>height0);await res.locator('[data-el-input="rho"]').selectOption('0.0282');assert.ok((await res.locator('[data-el-result]').textContent()).includes('0.0282 Ω'));await res.locator('[data-el-reset]').click();assert.equal(Number(await wire.getAttribute('width')),width0);assert.equal(Number(await wire.getAttribute('height')),height0);
  const pot=page.locator('[data-el-demo="potentiometer"]'),slider=pot.locator('[data-el-input="p"]'),wiper=pot.locator('[data-el-pot-wiper]'),result=pot.locator('[data-el-result]');
  assert.equal(await pot.count(),1);
