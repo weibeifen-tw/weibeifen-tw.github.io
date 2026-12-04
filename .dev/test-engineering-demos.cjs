@@ -80,6 +80,11 @@ async function verifyElectricalV2(page,origin){
   assert.ok(await image.evaluate(e=>e.naturalWidth>0&&e.naturalHeight>0),'symbol asset loaded');
   assert.ok((await card.locator('strong').innerText()).length>0&&(await card.locator('span').innerText()).length>0);
  }
+ const layout=await cards.evaluateAll(es=>es.map(e=>({x:e.offsetLeft,y:e.offsetTop,bottom:e.offsetTop+e.offsetHeight,width:e.querySelector('img').getBoundingClientRect().width})));
+ assert.ok(layout[0].y===layout[1].y&&layout[1].y===layout[2].y&&layout[3].y>layout[2].y,'three symbol cards per row');
+ assert.ok(layout[3].y===layout[4].y&&layout[4].y===layout[5].y&&layout[6].y>layout[5].y&&layout[6].y===layout[7].y,'three rows, final pair');
+ assert.ok(layout[3].y-Math.max(...layout.slice(0,3).map(e=>e.bottom))>=30,'symbol row breathing room');
+ assert.ok(layout.every(e=>e.width<=97),'compact symbol images');
  assert.ok(await guide.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'symbol grid overflow');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'symbol page overflow');
  await page.goto(origin+'/literature/el006/');const wire=page.locator('[data-el-wire]'),res=page.locator('[data-el-demo="resist"]');const width0=Number(await wire.getAttribute('width')),height0=Number(await wire.getAttribute('height'));await res.locator('[data-el-input="l"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('width'))>width0);await res.locator('[data-el-input="a"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('height'))>height0);await res.locator('[data-el-input="rho"]').selectOption('0.0282');assert.ok((await res.locator('[data-el-result]').textContent()).includes('0.0282 Ω'));await res.locator('[data-el-reset]').click();assert.equal(Number(await wire.getAttribute('width')),width0);assert.equal(Number(await wire.getAttribute('height')),height0);
