@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'../_site');
-const scripts=['ed002','ed005','ed006','ed008','cad004','me002-torque','me002-gear','el001-ohm','el002-ac','wp005-contact','wp005-coil','plc001-logic','si002-station'];
+const scripts=['el-v2','ed002','ed005','ed006','ed008','cad004','me002-torque','me002-gear','el001-ohm','el002-ac','wp005-contact','wp005-coil','plc001-logic','si002-station'];
 for(const id of scripts)execFileSync(process.execPath,['--check',path.join(root,'assets/js',id+'.js')]);
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404).end();return;}const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json'};res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));});
 async function verify(page,id,origin,motion){
@@ -68,9 +68,22 @@ async function verifyElectricalV2(page,origin){
   if(index<ids.length-1)assert.equal(await page.locator('.eng-article-nav .r-next').getAttribute('href'),'/literature/'+ids[index+1]+'/');
  }
  await page.goto(origin+'/literature/el006/');const wire=page.locator('[data-el-wire]'),res=page.locator('[data-el-demo="resist"]');const width0=Number(await wire.getAttribute('width')),height0=Number(await wire.getAttribute('height'));await res.locator('[data-el-input="l"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('width'))>width0);await res.locator('[data-el-input="a"]').evaluate(e=>{e.value=4;e.dispatchEvent(new Event('input'));});assert.ok(Number(await wire.getAttribute('height'))>height0);await res.locator('[data-el-input="rho"]').selectOption('0.0282');assert.ok((await res.locator('[data-el-result]').textContent()).includes('0.0282 Ω'));await res.locator('[data-el-reset]').click();assert.equal(Number(await wire.getAttribute('width')),width0);assert.equal(Number(await wire.getAttribute('height')),height0);
+ const pot=page.locator('[data-el-demo="potentiometer"]'),slider=pot.locator('[data-el-input="p"]'),wiper=pot.locator('[data-el-pot-wiper]'),result=pot.locator('[data-el-result]');
+ assert.equal(await pot.count(),1);
+ for(const p of [0,20,80,100,50]){
+  await slider.evaluate((e,p)=>{e.value=String(p);e.dispatchEvent(new Event('input',{bubbles:true}));},p);
+  assert.equal(await result.textContent(),'A–C＝'+p+' Ω；C–B＝'+(100-p)+' Ω；A–B＝100 Ω。');
+  assert.equal(await wiper.getAttribute('transform'),'translate('+(50+240*p/100)+' 0)');
+  assert.equal(Number(await pot.locator('[data-el-pot-left]').getAttribute('width')),240*p/100);
+  assert.equal(Number(await pot.locator('[data-el-pot-right]').getAttribute('width')),240-240*p/100);
+ }
+ await slider.evaluate(e=>{e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}));});
+ await pot.locator('[data-el-reset]').click();assert.equal(await slider.inputValue(),'50');
+ assert.match(await result.textContent(),/A–C＝50 Ω；C–B＝50 Ω；A–B＝100 Ω/);
+ assert.ok(await pot.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'potentiometer overflow');
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 10 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 11 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){
