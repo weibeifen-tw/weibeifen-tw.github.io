@@ -161,9 +161,16 @@ async function verifyElectricalV2(page,origin){
  assert.ok(rc[3].y-Math.max(...rc.slice(0,3).map(e=>e.b))>=30);
  assert.ok(rc.every(e=>e.w<=97));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const temp=page.locator('[data-el-demo="r10-copper-temp"]'),tempInput=temp.locator('[data-el-input="temp"]'),tempOut=temp.locator('[data-el-result]');
+ assert.equal(await temp.count(),1);assert.match(await tempOut.textContent(),/100 Ω/);
+ await tempInput.fill('30');assert.match(await tempOut.textContent(),/103.12 Ω/);
+ await tempInput.fill('-16');assert.match(await tempOut.textContent(),/85.19 Ω/);
+ await temp.locator('[data-el-reset]').click();assert.equal(await tempInput.inputValue(),'22');assert.match(await tempOut.textContent(),/100 Ω/);
+ assert.equal(await page.locator('[data-r10-special-card]').count(),3);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 25 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 26 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){
