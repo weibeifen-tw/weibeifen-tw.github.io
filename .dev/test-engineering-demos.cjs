@@ -145,9 +145,25 @@ async function verifyElectricalV2(page,origin){
   }
   await demo.locator('[data-el-reset]').click();assert.equal(await mode.inputValue(),'0');assert.ok((await out.textContent()).includes(expected[0]));
  }
+ await page.goto(origin+'/literature/el006/');
+ const curve=page.locator('[data-el-demo="r10-linear"]'),curveMode=curve.locator('[data-el-input="mode"]'),curveI=curve.locator('[data-el-input="i"]'),curveOut=curve.locator('[data-el-result]');
+ assert.equal(await curve.count(),1);
+ assert.match(await curveOut.textContent(),/V\/I＝1 Ω/);
+ await curveI.fill('4'); assert.match(await curveOut.textContent(),/I＝4 A；V＝4 V；V\/I＝1 Ω/);
+ await curveMode.selectOption('nonlinear'); assert.ok(!(await curveOut.textContent()).includes('V/I＝1 Ω'));
+ const pt=curve.locator('[data-el-curve-point]'); assert.equal(await pt.getAttribute('cx'),'234');
+ await curveI.fill('5');assert.match(await curveOut.textContent(),/V＝5 V；V\/I＝1 Ω/);
+ await curve.locator('[data-el-reset]').click(); assert.equal(await curveI.inputValue(),'2');assert.equal(await curveMode.inputValue(),'linear');assert.equal(await pt.getAttribute('cy'),'114');
+ const resGuide=page.locator('[data-r10-resistor-guide]'),resCards=resGuide.locator('[data-r10-resistor-card]');
+ assert.equal(await resCards.count(),6);
+ const rc=await resCards.evaluateAll(es=>es.map(e=>({y:e.offsetTop,b:e.offsetTop+e.offsetHeight,w:e.querySelector('svg').getBoundingClientRect().width})));
+ assert.ok(rc[0].y===rc[1].y&&rc[1].y===rc[2].y&&rc[3].y===rc[4].y&&rc[4].y===rc[5].y);
+ assert.ok(rc[3].y-Math.max(...rc.slice(0,3).map(e=>e.b))>=30);
+ assert.ok(rc.every(e=>e.w<=97));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 24 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 25 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){

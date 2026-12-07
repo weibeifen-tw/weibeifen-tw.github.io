@@ -33,6 +33,7 @@ case 'r10-q6':{group('mode',x.mode);result=["60 V 與 12 V 電源反向作用；
 case 'r10-redraw':{group('mode',x.mode);result=["a、e 由上方藍線直接相連，屬於同一節點。R₁ 與 R₄ 都接在 a/e 與 c 之間。","R₁、R₄ 的兩端接點保持不變；R₅ 與 R₆ 中間 f 沒有分支，可以合併為 R₅＋R₆。","線條外觀改變，但 R₁、R₄ 仍共用同一對節點，因此是並聯。","先求 R₁ ∥ R₄，再和 R₂ 串聯。","左支路為 (R₁ ∥ R₄)＋R₂，右支路為 R₅＋R₆，最後與 R₃ 串聯。"][n('mode')];break;}
 case 'r10-fig51':{group('mode',x.mode);result=["先認出 R₂、R₃ 共用同一對節點。","R₄＝R₂ ∥ R₃；R₁ 與 R₄ 串聯。","Rₜ＝R₁＋R₄；電源兩端電壓與總電流不變。"][n('mode')];break;}
 case 'r10-power':{group('mode',x.mode);result=["3 Ω、6 Ω 並聯；總電流 6 A。","R總＝2 Ω；V＝2×6＝12 V。","P₁＝48 W；P₂＝24 W；P總＝72 W；48＋24＝72 W。"][n('mode')];break;}
+case 'r10-linear':{const i=n('i'),non=x.mode==='nonlinear',u=(-56+Math.sqrt(56*56+4*184*48*i))/(2*184),v=non?(208*u-68*u*u)/28:i;const point=root.querySelector('[data-el-curve-point]');point.setAttribute('cx',42+48*i);point.setAttribute('cy',170-28*v);point.setAttribute('fill',non?'#a65b22':'#237c60');result='I＝'+i+' A；V＝'+fmt(v)+' V；V/I＝'+fmt(v/i)+' Ω。';break;}
 case 'mixed':{const rp=b*c/(b+c),eq=a+rp,i=12/eq,v=i*rp;set('node','節點 '+fmt(v)+' V');set('i',fmt(i)+' A');result='R並＝'+fmt(rp)+' Ω；R總＝'+fmt(eq)+' Ω；I總＝'+fmt(i)+' A；節點＝'+fmt(v)+' V；I2＝'+fmt(v/b)+' A；I3＝'+fmt(v/c)+' A。';break;}
 case 'power':{const v=n('v'),i=v/r,p=v*i,e=p*n('h');set('v',v+' V');set('r',r+' Ω');set('i','I＝'+fmt(i)+' A');set('p','P＝'+fmt(p)+' W');set('e','E＝'+fmt(e)+' Wh');result='I＝'+fmt(i)+' A；P＝'+fmt(p)+' W；E＝'+fmt(e)+' Wh（'+fmt(e/1000)+' kWh）。';break;}
 }
