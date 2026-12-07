@@ -34,6 +34,7 @@ case 'r10-redraw':{group('mode',x.mode);result=["a、e 由上方藍線直接相�
 case 'r10-fig51':{group('mode',x.mode);result=["先認出 R₂、R₃ 共用同一對節點。","R₄＝R₂ ∥ R₃；R₁ 與 R₄ 串聯。","Rₜ＝R₁＋R₄；電源兩端電壓與總電流不變。"][n('mode')];break;}
 case 'r10-power':{group('mode',x.mode);result=["3 Ω、6 Ω 並聯；總電流 6 A。","R總＝2 Ω；V＝2×6＝12 V。","P₁＝48 W；P₂＝24 W；P總＝72 W；48＋24＝72 W。"][n('mode')];break;}
 case 'r10-linear':{const i=n('i'),non=x.mode==='nonlinear',u=(-56+Math.sqrt(56*56+4*184*48*i))/(2*184),v=non?(208*u-68*u*u)/28:i;const point=root.querySelector('[data-el-curve-point]');point.setAttribute('cx',42+48*i);point.setAttribute('cy',170-28*v);point.setAttribute('fill',non?'#a65b22':'#237c60');result='I＝'+i+' A；V＝'+fmt(v)+' V；V/I＝'+fmt(v/i)+' Ω。';break;}
+case 'r10-copper-temp':{const t=n('temp'),v=100*(234.5+t)/256.5,pt=root.querySelector('[data-el-temp-point]');pt.setAttribute('cx',55+235*(t+16)/46);pt.setAttribute('cy',150-5*(v-80));result='R＝100×(234.5'+(t<0?'−'+Math.abs(t):'＋'+t)+')÷256.5＝'+Number(v.toFixed(2))+' Ω。';break;}
 case 'mixed':{const rp=b*c/(b+c),eq=a+rp,i=12/eq,v=i*rp;set('node','節點 '+fmt(v)+' V');set('i',fmt(i)+' A');result='R並＝'+fmt(rp)+' Ω；R總＝'+fmt(eq)+' Ω；I總＝'+fmt(i)+' A；節點＝'+fmt(v)+' V；I2＝'+fmt(v/b)+' A；I3＝'+fmt(v/c)+' A。';break;}
 case 'power':{const v=n('v'),i=v/r,p=v*i,e=p*n('h');set('v',v+' V');set('r',r+' Ω');set('i','I＝'+fmt(i)+' A');set('p','P＝'+fmt(p)+' W');set('e','E＝'+fmt(e)+' Wh');result='I＝'+fmt(i)+' A；P＝'+fmt(p)+' W；E＝'+fmt(e)+' Wh（'+fmt(e/1000)+' kWh）。';break;}
 }
