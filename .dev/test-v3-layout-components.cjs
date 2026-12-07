@@ -34,6 +34,10 @@ for(const name of names){
   const tocScript="{% if page.layout == 'thread' or page.collection == 'literature' %}<script src=\"{{ '/assets/js/scroll-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
   assert.ok(part.endsWith(tocScript),'C shared script route');
   part=part.slice(0,-tocScript.length);
+  // V3.1 01a: reverse only the approved shelf-only route before byte-for-byte comparison.
+  const shelfRoute="{% if page.url == '/shelf/' %}<script src=\"{{ '/assets/js/bookshelf.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
+  assert.equal(part.split(shelfRoute).length,2,'shelf-only script guard');
+  part=part.replace(shelfRoute,'');
   // Member collections: only the two reviewed route guards may differ.
   const before=at(v14base,'_includes/site-scripts.html');
   const expected=before
@@ -53,5 +57,12 @@ for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.ht
  assert.ok(html.indexOf('id="chars"')<html.indexOf('assets/app.js'),file+' character data before app');
  assert.ok(html.indexOf('assets/js/reading-store.js')<html.indexOf('assets/app.js'),file+' reading store before app');
  assert.ok(html.indexOf('assets/js/reading-sync.js')<html.indexOf('assets/cloud.js'),file+' sync before cloud');
+ const shelfScript=html.indexOf('assets/js/bookshelf.js');
+ assert.equal(shelfScript>=0,file==='shelf/index.html',file+' shelf module only where needed');
+ if(shelfScript>=0)assert.ok(html.indexOf('assets/app.js')<shelfScript&&shelfScript<html.indexOf('assets/cloud.js'),file+' shelf script ordering');
  console.log('PASS rendered layout '+file);
 }
+
+const core=fs.readFileSync('_site/assets/app.js','utf8'),shelfModule=fs.readFileSync('_site/assets/js/bookshelf.js','utf8');
+assert.ok(!core.includes('window.WBRenderShelf = function')&&core.includes('window.WBCollectionTabs=function'),'common tabs retained; shelf renderer removed');
+assert.ok(shelfModule.includes('window.WBRenderShelf = function')&&shelfModule.includes('window.WBReadingStore.onChange'),'shelf render and subscription retained');
