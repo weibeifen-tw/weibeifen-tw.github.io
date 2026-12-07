@@ -117,9 +117,34 @@ async function verifyElectricalV2(page,origin){
  }
  await lesson.locator('[data-el-reset]').click();
  assert.equal(await step.inputValue(),'0');assert.match(await answer.textContent(),/12 mA 向上/);
+ for(const [id,suffix,expected] of [
+ ['el009','open',['I＝0 A','I＝2 A']],
+ ['el009','series-short',['0.5 A','10 Ω 電阻電流 0 A']],
+ ['el009','parallel-short',['1.642 A','三顆電阻均 0 A、0 V']],
+ ['el009','symmetry',['a＝b＝6 V','總電阻仍為 2 Ω','0.316 A']],
+ ['el013','q1',['28 V','12 Ω','2 Ω','14 Ω','2 A']],
+ ['el013','q2',['110 V','60 Ω','30 Ω','50 Ω','25 Ω','2 A','50 V','1 A']],
+ ['el013','q4',['求 I','2 Ω','3 A','V₂＝30−24＝6 V','I₂＝6÷6＝1 A']],
+ ['el013','q5',['求 R總','6 Ω','R並＝2 Ω','12 Ω']],
+ ['el013','q6',['60 V','14 Ω','7 Ω','I＝4 A']]
+ ]){
+  await page.goto(origin+'/literature/'+id+'/');
+  const demo=page.locator('[data-el-demo="r10-'+suffix+'"]'),mode=demo.locator('[data-el-input="mode"]'),out=demo.locator('[data-el-result]');
+  assert.equal(await demo.count(),1,suffix);
+  assert.equal(await mode.locator('option').count(),expected.length,suffix+' options');
+  for(let j=0;j<expected.length;j++){
+   await mode.selectOption(String(j));
+   assert.ok((await out.textContent()).includes(expected[j]),suffix+' state '+j);
+   const shown=demo.locator('[data-el-group]:visible');
+   assert.equal(await shown.count(),1,suffix+' visible');
+   assert.equal(await shown.getAttribute('data-el-group'),'mode:'+j);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),suffix+' overflow');
+  }
+  await demo.locator('[data-el-reset]').click();assert.equal(await mode.inputValue(),'0');assert.ok((await out.textContent()).includes(expected[0]));
+ }
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 12 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 21 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){
