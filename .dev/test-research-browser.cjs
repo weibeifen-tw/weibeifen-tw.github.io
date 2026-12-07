@@ -118,6 +118,22 @@ const server=http.createServer((req,res)=>{
  await page.locator('.wb-toc-chapter > summary').nth(1).click();
  assert.equal(await page.locator('.wb-toc-chapter[open]').count(),2);
  assert.equal(await page.locator('.ind-start').isDisabled(),true);
+ // The shared API preserves separate storage and the existing shelf/volume presentation.
+ await page.goto(origin+'/literature/el006/',{waitUntil:'load'});
+ assert.equal(await page.evaluate(()=>window.WBReadingStore.listRecent()['engineering-v04'].url),'/literature/el006/');
+ assert.equal(await page.evaluate(()=>window.WBReadingStore.listLast()['engineering-v04']),undefined);
+ assert.equal(await page.evaluate(()=>window.WBResearch.listVolumeRecords(window.WBReadingStore)['indigenous-v01'].url),'/literature/ind-test-b/');
+ await page.goto(origin+'/literature/engineering/v04/',{waitUntil:'load'});
+ assert.equal(await page.locator('.ind-start').textContent(),'繼續閱讀・第 2 篇');
+ assert.equal(await page.locator('.ind-start').getAttribute('href'),'/literature/el006/');
+ assert.equal(await page.locator('.eng-recent-current').getAttribute('href'),'/literature/el006/');
+ assert.ok((await page.locator('[data-eng-recent-note]').textContent()).includes('上次讀到第 2 篇'));
+ await page.goto(origin+'/shelf/',{waitUntil:'load'});
+ await page.locator('.shelf-tabs button').nth(1).click();
+ assert.equal(await page.locator('.research-shelf-item a[href="/literature/el006/"]').isVisible(),true);
+ assert.equal(await page.locator('.research-shelf-item a[href="/literature/ind-test-b/"]').isVisible(),true);
+ assert.equal(await page.evaluate(()=>window.WBResearch.resolveRecord('engineering-v04',{url:'/literature/ind-test-b/'})),null);
+ assert.equal(await page.evaluate(()=>window.WBResearch.resolveRecord('engineering-v04',{url:'https://example.org/literature/el006/'})),null);
  assert.deepEqual(errors,[],'page JS errors at '+width);
  await page.goto(origin+'/literature/');
  assert.equal(await page.locator('.lit-filter-results').isVisible(),false);
