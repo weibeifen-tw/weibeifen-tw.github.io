@@ -21,6 +21,15 @@ case 'kcl':{const i=n('i'),out=i-a;set('in',i+' A');set('left',a+' A');set('righ
 case 'kvl-sources':{const p=n('s1'),q=n('s2'),t=n('s3'),net=8*p+2*q+4*t;for(const [key,sign] of [['s1',p],['s2',-q],['s3',t]]){set(key+'p',sign>0?'+':'−');set(key+'n',sign>0?'−':'+');}const signed=String(net).replace('-','−');set('net','等效電壓 '+signed+' V');result=(p>0?'8':'−8')+(q>0?'＋2':'−2')+(t>0?'＋4':'−4')+'＝'+signed+' V；'+(net>0?'電流順時針。':net<0?'電流逆時針。':'無電流。');break;}
 case 'kvl':{const i=12/(a+b),d1=i*a,d2=i*b;group('direction',x.direction);set('d1',fmt(d1)+' V');set('d2',fmt(d2)+' V');result='I＝'+fmt(i)+' A；'+(x.direction==='cw'?'12−'+fmt(d1)+'−'+fmt(d2):'−12＋'+fmt(d2)+'＋'+fmt(d1))+'≈0 V（顯示值四捨五入）。';break;}
 case 'classroom-current':{group('step',x.step);result=['12 mA 向上、3 mA 向下；目標是右側 1 kΩ 的向下電流 I。','12−3＝9 mA；由 KCL 可知兩條電阻支路的總電流。','1.5×1.5÷(1.5＋1.5)＝0.75 kΩ。','2.2＋0.75＝2.95 kΩ。','2.95×1÷(2.95＋1)＝2.95/3.95 kΩ，約 0.747 kΩ。','V＝9×(2.95/3.95)≈6.72 V。','兩條支路仍共用上下節點，兩端電壓均約 6.72 V。','I＝6.7215…÷1≈6.72 mA，向下；另一支路約 2.28 mA，合計 9 mA。'][n('step')];break;}
+case 'r10-open':{group('mode',x.mode);result=["I＝0 A；電阻壓降 0 V；Vab＝12 V。","I＝2 A；電阻壓降 12 V；Vab＝0 V。"][n('mode')];break;}
+case 'r10-series-short':{group('mode',x.mode);result=["R總＝20 Ω；總電流 0.5 A。","R總＝10 Ω；總電流 1 A；10 Ω 電阻電流 0 A。"][n('mode')];break;}
+case 'r10-parallel-short':{group('mode',x.mode);result=["R並＝12/11 Ω；總電流約 1.642 A；並聯區約 1.791 V。","R並＝0 Ω；總電流 2 A；三顆電阻均 0 A、0 V。"][n('mode')];break;}
+case 'r10-symmetry':{group('mode',x.mode);result=["a＝b＝6 V；中間 4 Ω 電流 0 A；總電阻 2 Ω。","移除零電流的中間支路後，總電阻仍為 2 Ω。","a≈7.58 V；b≈6.32 V；中間電流約 0.316 A，由 a 往 b；不能直接移除。"][n('mode')];break;}
+case 'r10-q1':{group('mode',x.mode);result=["28 V；求 R總 與 I。","4＋8＝12 Ω。","3×6÷(3＋6)＝2 Ω。","R總＝12＋2＝14 Ω。","I＝28÷14＝2 A。"][n('mode')];break;}
+case 'r10-q2':{group('mode',x.mode);result=["110 V；求 R₄（50 Ω）電流。","R₂＋R₃＝60 Ω。","60//60＝30 Ω。","100//100＝50 Ω。","50//50＝25 Ω。","R總＝30＋25＝55 Ω；I＝110÷55＝2 A。","右組 V＝2×25＝50 V。","R₄ 電流＝50÷50＝1 A。"][n('mode')];break;}
+case 'r10-q4':{group('mode',x.mode);result=["求 I、V₁、V₂、I₁、I₂。","3//6＝2 Ω。","R總＝8＋2＝10 Ω；I＝30÷10＝3 A。","V₁＝8×3＝24 V；V₂＝30−24＝6 V。","I₁＝6÷3＝2 A；I₂＝6÷6＝1 A；2＋1＝3 A。"][n('mode')];break;}
+case 'r10-q5':{group('mode',x.mode);result=["由左端看入，求 R總。","2＋4＝6 Ω。","1/R並＝1/6＋1/9＋1/18＋1/6＝1/2；R並＝2 Ω。","R總＝10＋2＝12 Ω。"][n('mode')];break;}
+case 'r10-q6':{group('mode',x.mode);result=["60 V 與 12 V 電源反向作用；求 I。","4＋10＝14 Ω。","14//14＝7 Ω。","R總＝3＋7＋2＝12 Ω；V淨＝60−12＝48 V；I＝4 A。"][n('mode')];break;}
 case 'mixed':{const rp=b*c/(b+c),eq=a+rp,i=12/eq,v=i*rp;set('node','節點 '+fmt(v)+' V');set('i',fmt(i)+' A');result='R並＝'+fmt(rp)+' Ω；R總＝'+fmt(eq)+' Ω；I總＝'+fmt(i)+' A；節點＝'+fmt(v)+' V；I2＝'+fmt(v/b)+' A；I3＝'+fmt(v/c)+' A。';break;}
 case 'power':{const v=n('v'),i=v/r,p=v*i,e=p*n('h');set('v',v+' V');set('r',r+' Ω');set('i','I＝'+fmt(i)+' A');set('p','P＝'+fmt(p)+' W');set('e','E＝'+fmt(e)+' Wh');result='I＝'+fmt(i)+' A；P＝'+fmt(p)+' W；E＝'+fmt(e)+' Wh（'+fmt(e/1000)+' kWh）。';break;}
 }
