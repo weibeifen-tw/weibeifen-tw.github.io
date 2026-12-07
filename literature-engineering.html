@@ -13,7 +13,7 @@ permalink: /literature/engineering/
   <h2 class="ind-section-title">探索卷冊</h2>
   <ul class="shelf ind-shelf" aria-label="八冊書架">
     {% for v in book.volumes %}
-    {% assign count = 0 %}{% for slug in v.articles %}{% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | first %}{% if a %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}
+    {% include engineering-volume-articles.html volume=v %}{% assign count = wb_engineering_articles.size %}
     <li class="bk"><a href="{{ '/literature/engineering/v0' | append: v.no | append: '/' | relative_url }}"><span class="bk-cover"><img src="{{ v.cover | relative_url }}" width="600" height="800" alt="第{{ '一二三四五六七八' | slice: forloop.index0 }}冊：{{ v.title | escape }}" {% unless forloop.first %}loading="lazy"{% endunless %}></span><span>{% if count > 0 %}{{ count }} 篇已公開{% else %}籌備中{% endif %}</span></a></li>
     {% endfor %}
   </ul>

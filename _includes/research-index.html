@@ -19,8 +19,9 @@
 {%- endfor -%}
 {%- endif -%}
 {%- if engineering_match -%}
-{%- assign engineering_rank = 1 -%}
-{%- for slug in engineering_match.articles -%}{%- if slug == research_slug -%}{%- assign engineering_rank = forloop.index -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- include engineering-volume-articles.html volume=engineering_match -%}
+{%- assign engineering_rank = 0 -%}
+{%- for wb_rank_article in wb_engineering_articles -%}{%- if wb_rank_article.url == research_article.url -%}{%- assign engineering_rank = forloop.index -%}{%- break -%}{%- endif -%}{%- endfor -%}
 ,{{ research_article.url | jsonify }}:{"id":{{ 'engineering-v0' | append: engineering_match.no | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","no":{{ engineering_rank | append: '' | jsonify }},"rank":{{ engineering_rank }},"track":false}
 {%- else -%}
 ,{{ research_article.url | jsonify }}:{"id":{{ 'research-' | append: research_slug | sha1 | prepend: 'r-' | truncate: 40, '' | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","rank":1,"track":false}
