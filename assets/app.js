@@ -414,11 +414,9 @@ window.WBRenderShelf = function () {
   retry.textContent = '重新確認'; retry.hidden = true;
   sub.appendChild(status); sub.appendChild(retry);
   var researchPane=document.createElement('div');researchPane.className='shelf-research-pane';researchPane.hidden=mode!=='research';root.appendChild(researchPane);
-  var researchRecords=store.listLast(), recent=typeof store.listRecent==='function'?store.listRecent():{}, researchCount=0;
-  Object.keys(researchRecords).filter(function(k){return /^engineering-v0[1-8]$/.test(k);}).forEach(function(k){delete researchRecords[k];});
-  Object.keys(recent).filter(function(k){return /^engineering-v0[1-8]$/.test(k);}).forEach(function(k){researchRecords[k]=recent[k];});
+  var researchRecords=window.WBResearch?window.WBResearch.listVolumeRecords(store):{}, researchCount=0;
   Object.keys(researchRecords).filter(function(k){return /^(indigenous-v0[1-7]|engineering-v0[1-8])$/.test(k);}).sort(function(a,b){return (+researchRecords[b].t||0)-(+researchRecords[a].t||0);}).forEach(function(k){
-    var rec=researchRecords[k], rr=window.WBResearch&&window.WBResearch.resolve(rec.url);
+    var rec=researchRecords[k], rr=window.WBResearch&&window.WBResearch.resolveRecord(k,rec);
     var engineering=/^engineering-/.test(k), valid=rr&&rr.id===k&&rr.kind==='article', v=window.WBResearch&&window.WBResearch.resolve('/literature/'+(engineering?'engineering':'indigenous')+'/v0'+k.slice(-1)+'/');
     var item=document.createElement('div');item.className='research-shelf-item';
     var a=document.createElement('a');if(valid)a.href=rr.path;else a.setAttribute('aria-disabled','true');
