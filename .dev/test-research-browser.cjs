@@ -58,6 +58,10 @@ const server=http.createServer((req,res)=>{
  await page.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async x=>{window.__shared=x.url;}});});
  await page.locator('.research-actions .act.share').click();
  assert.equal(await page.evaluate(()=>window.__shared),origin+'/literature/ind-test-a/');
+ // The share button is at the end of the article. Restore the original TOC at the top before testing it.
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await page.waitForFunction(()=>scrollY===0 && !document.querySelector('.r-toc').classList.contains('wb-toc-pinned'));
+ await page.locator('.r-toc > summary').waitFor({state:'visible'});
  assert.equal(await page.locator('.r-toc').evaluate(e=>e.open),false);
  assert.equal(await page.locator('.wb-page-nav,.lit-toc,.lit-series,[data-toc-mode]').count(),0);
  await page.locator('.r-toc > summary').click();
