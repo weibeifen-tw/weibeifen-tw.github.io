@@ -6,14 +6,7 @@ layout: default
 {% assign v = book.volumes[volume_index] %}
 {% assign arts = '' | split: ',' %}
 {% for slug in v.articles %}{% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}{% if a %}{% assign arts = arts | push: a %}{% endif %}{% endfor %}
-<section class="lit-list page-box ind-book ind-volume-page">
-<p class="ind-volume-crumb"><a class="wb-reader-back ind-title-back" data-fixed-back href="{{ '/literature/engineering/' | relative_url }}" aria-label="返回研究典藏"><span aria-hidden="true">〈</span> 返回研究典藏</a></p>
-<div class="ind-volume-head"><div class="nv-post ind-cover"><div class="ip-one"><img src="{{ v.cover | relative_url }}" width="600" height="800" alt="{{ v.title | escape }}"></div></div>
-<div class="ind-volume-intro"><h2 class="ind-section-title">卷冊簡介</h2><p class="ind-note">{{ arts.size }} 篇已公開</p>
-<p>{{ v.summary | escape }}</p>
-{% include research-volume-info.html articles=arts limits="本冊依目前可核讀的工程資料整理。示意圖並非施工圖或加工圖；實務應依適用標準、設備規格及安全規範確認。" %}
-</div></div>
-<div class="research-actions r-acts">{% capture research_url %}{{ page.url | relative_url }}{% endcapture %}{% include actions.html key=page.url url=research_url notalk=true cmt=true norepost=true %}</div>
+{% include research-volume-head.html back_url="/literature/engineering/" limits="本冊依目前可核讀的工程資料整理。示意圖並非施工圖或加工圖；實務應依適用標準、設備規格及安全規範確認。" %}
 {% assign first_article = arts | first %}
 {% if first_article %}<p class="eng-recent-note" data-eng-recent-note hidden aria-live="polite"></p><a class="nv-btn ind-start" data-eng-first="{{ first_article.url | relative_url }}" href="{{ first_article.url | relative_url }}">開始閱讀</a>{% else %}<button class="nv-btn ind-start" disabled>籌備中</button>{% endif %}
 <h2 class="nv-h">篇章</h2><div class="chapters nv-list ind-volume-toc">{% for a in arts %}<a class="lit-card{% if a.thumbnail or a.cover %} has-cover{% endif %}" href="{{ a.url | relative_url }}">{% if a.thumbnail %}<img class="lit-card-img" src="{{ a.thumbnail | relative_url }}" alt="" loading="lazy" decoding="async">{% elsif a.cover %}<img class="lit-card-img" src="{{ a.cover | relative_url }}" alt="{{ a.cover_alt | default: a.title | escape }}" loading="lazy" decoding="async">{% endif %}<span class="lit-card-body"><b class="lit-card-t">{{ a.title | escape }}</b><span class="lit-card-m">第 {{ forloop.index }} 篇・{{ a.date | date: '%Y-%m-%d' }}{% if a.version %}・{{ a.version | escape }}{% endif %}</span><span class="lit-card-s">{{ a.description | escape }}</span></span></a>{% endfor %}{% if arts.size == 0 %}<p class="lit-empty">籌備中，尚無公開文章。</p>{% endif %}</div>

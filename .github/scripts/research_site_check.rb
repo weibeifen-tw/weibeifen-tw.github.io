@@ -2,6 +2,8 @@
 # 用法：ruby .github/scripts/research_site_check.rb <_site 目錄>
 Encoding.default_external = Encoding::UTF_8
 require 'json'
+require 'yaml'
+require 'cgi'
 S = ARGV[0] || '_site'; fails = []; ok = []
 t = ->(name, cond) { (cond ? ok : fails) << name }
 sm = File.read(File.join(S, 'sitemap.xml')) rescue ''
@@ -48,9 +50,34 @@ t.('籌備中篇目沒有文章連結', !all_vols.match?(/<a[^>]*class="ind-pend
 idx = a[/<script id="wb-research-index" type="application\/json">\s*(.*?)<\/script>/m, 1]
 registry = JSON.parse(idx)
 puts "研究會員索引實際網址：#{registry.keys.sort.join(', ')}"
-t.('研究會員索引只含七卷及兩篇測試文章', registry.keys.sort == ((1..7).map { |i| "/literature/indigenous/v0#{i}/" } + ['/literature/ind-test-a/', '/literature/ind-test-b/']).sort)
+expected_registry = (1..7).map { |i| "/literature/indigenous/v0#{i}/" } + ['/literature/ind-test-a/', '/literature/ind-test-b/', '/literature/phil-test/']
+engineering = YAML.safe_load(File.read('_data/engineering_book.yml'))['volumes']
+engineering.each do |vol|
+  id = format('engineering-v%02d', vol['no'])
+  url = format('/literature/engineering/v%02d/', vol['no'])
+  expected_registry << url
+  t.("工程卷冊 #{id} 索引", registry[url] == {'id'=>id, 'title'=>vol['title'], 'kind'=>'volume', 'track'=>false})
+  page = File.read(File.join(S, url.delete_prefix('/'), 'index.html'))
+  actual = page.scan(/<a class="lit-card[^"]*" href="([^"]+)"/).flatten
+  expected = vol['articles'].map { |slug| "/literature/#{slug}/" }
+  t.("工程卷冊 #{id} 篇章順序及公開數量", actual == expected && page.include?("#{expected.size} 篇已公開"))
+  expected.each_with_index do |article_url, index|
+    expected_registry << article_url
+    row = registry[article_url]
+    t.("工程索引 #{article_url} 卷冊與順序", row && row['id'] == id && row['kind'] == 'article' && row['rank'] == index + 1 && row['no'] == (index + 1).to_s && row['track'] == false)
+  end
+end
+t.('研究會員索引僅包含現行公開卷冊與文章', registry.keys.sort == expected_registry.sort)
+t.('其他研究領域不加入專書進度', registry['/literature/phil-test/'] && registry['/literature/phil-test/']['track'] == false && registry['/literature/phil-test/']['kind'] == 'article')
+(1..7).each do |i|
+  page = File.read(File.join(S, 'literature/indigenous', "v0#{i}", 'index.html'))
+  summary = page[/<ul class="ind-chapter-summary">(.*?)<\/ul>/m, 1].to_s
+  actual = summary.scan(/<li>(.*?)<\/li>/m).flatten.map { |title| CGI.unescapeHTML(title) }
+  expected = catalog.select { |c| c['volume'] == i }.map { |c| c['title'] }
+  t.("原住民族卷冊 #{i} 簡介章節完整且依序", actual == expected)
+end
 t.('研究文章與卷冊有收藏留言入口', a.include?('research-actions') && all_vols.scan(/class="research-actions r-acts"/).size == 7)
-t.('其他研究領域不加入研究會員互動', !p.include?('research-actions'))
+t.('其他研究領域保留文章互動入口', p.include?('research-actions') && p.include?('act like') && p.include?('act cmt') && p.include?('act share'))
 t.('搜尋包含七卷公開目錄', (1..7).all? { |i| s['arts'].any? { |x| x['u'] == "/literature/indigenous/v0#{i}/" } })
 t.('研究文章參考資料及卷冊勘誤入口', a.include?('research-refs') && !a.include?('research-errata-form') && File.read(File.join(S,'literature/indigenous/v01/index.html')).include?('volume-errata'))
 t.('其他研究分類不新增勘誤入口', !p.include?('research-errata'))
