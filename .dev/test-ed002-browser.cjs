@@ -10,8 +10,9 @@ const quizExpected = Object.fromEntries([
 ]);
 quizExpected.el013=11;
 quizExpected.el009=9;
+quizExpected.el006=8;
 assert.equal(Object.keys(quizExpected).length,65);
-assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),223);
+assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),228);
 async function verifyQuiz(page,id,width,theme){
  const result=await page.locator('.lit-body').evaluate(body=>{
   const hs=[...body.querySelectorAll('h2')];
