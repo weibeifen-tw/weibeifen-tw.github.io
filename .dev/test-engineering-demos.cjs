@@ -102,7 +102,7 @@ async function verifyElectricalV2(page,origin){
  assert.match(await result.textContent(),/A–C＝50 Ω；C–B＝50 Ω；A–B＝100 Ω/);
  assert.ok(await pot.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'potentiometer overflow');
  await page.goto(origin+'/literature/el009/');const sc=page.locator('[data-el-demo="short-circuit"]');assert.ok((await sc.locator('[data-el-result]').textContent()).includes('總電流 2 A'));await sc.locator('[data-el-input="mode"]').selectOption('short');assert.ok((await sc.locator('[data-el-result]').textContent()).includes('R₂ 壓降 0 V；R₂ 電流 0 A；總電阻 4 Ω；總電流 3 A'));assert.equal(await sc.locator('[data-el-text="va"]').textContent(),'a：6 V');await sc.locator('[data-el-reset]').click();assert.equal(await sc.locator('[data-el-text="vb"]').textContent(),'b：4 V');
- await page.goto(origin+'/literature/el012/');const multi=page.locator('[data-el-demo="kvl-sources"]');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));await multi.locator('[data-el-input="s1"]').selectOption('-1');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('−10 V；電流逆時針'));assert.equal(await multi.locator('[data-el-text="s1p"]').textContent(),'−');await multi.locator('[data-el-input="s3"]').selectOption('1');assert.equal(await multi.locator('[data-el-text="s3p"]').textContent(),'+');await multi.locator('[data-el-reset]').click();assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));
+ await page.goto(origin+'/literature/el012/');const multi=page.locator('[data-el-demo="kvl-sources"]');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));await multi.locator('[data-el-input="s1"]').selectOption('-1');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('−10 V；電流逆時針'));assert.equal(await multi.locator('[data-el-text="s1p"]').textContent(),'−');assert.equal(await multi.locator('[data-el-text="current"]').textContent(),'I＝−0.833333 mA');await multi.locator('[data-el-input="s3"]').selectOption('1');assert.equal(await multi.locator('[data-el-text="s3p"]').textContent(),'+');await multi.locator('[data-el-reset]').click();assert.equal(await multi.locator('[data-el-text="current"]').textContent(),'I＝0.5 mA');assert.ok((await multi.locator('[data-el-result]').textContent()).includes('8＋2−4＝6 V'));
  await page.goto(origin+'/literature/el013/');
  const lesson=page.locator('[data-el-demo="classroom-current"]'),step=lesson.locator('[data-el-input="step"]'),answer=lesson.locator('[data-el-result]');
  assert.equal(await lesson.count(),1);
@@ -118,6 +118,9 @@ async function verifyElectricalV2(page,origin){
  await lesson.locator('[data-el-reset]').click();
  assert.equal(await step.inputValue(),'0');assert.match(await answer.textContent(),/12 mA 向上/);
  for(const [id,suffix,expected] of [
+ ['el008','redraw',['同一節點','R₅＋R₆','是並聯','R₁ ∥ R₄','最後與 R₃ 串聯']],
+ ['el009','fig51',['同一對節點','R₄＝R₂ ∥ R₃','Rₜ＝R₁＋R₄']],
+ ['el014','power',['總電流 6 A','V＝2×6＝12 V','48＋24＝72 W']],
  ['el009','open',['I＝0 A','I＝2 A']],
  ['el009','series-short',['0.5 A','10 Ω 電阻電流 0 A']],
  ['el009','parallel-short',['1.642 A','三顆電阻均 0 A、0 V']],
@@ -144,7 +147,7 @@ async function verifyElectricalV2(page,origin){
  }
  await page.goto(origin+'/literature/el002/');assert.ok((await page.locator('.ind-pos').textContent()).includes('第 11 篇'));
  await page.goto(origin+'/literature/el014/#power-energy');assert.equal(await page.locator('#power-energy').count(),1);assert.equal(await page.locator('#horsepower').count(),1);
- console.log('PASS electrical V2 order, 21 demos, reset, navigation and overflow');
+ console.log('PASS electrical V2 order, 24 demos, reset, navigation and overflow');
 }
 
 async function verifyTouchGestures(page,origin){
