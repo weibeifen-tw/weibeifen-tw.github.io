@@ -41,10 +41,9 @@ page_js: lit-research
     {% if v.articles contains eng_slug %}
       {% assign eng_volume = v %}
       {% assign back_url = '/literature/engineering/v0' | append: v.no | append: '/' %}
-      {% for slug in v.articles %}
-        {% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}
-        {% if a %}{% assign eng_seq = eng_seq | push: a %}{% if a.url == page.url %}{% assign eng_rank = eng_seq.size %}{% endif %}{% endif %}
-      {% endfor %}
+      {% include engineering-volume-articles.html volume=v %}
+      {% assign eng_seq = wb_engineering_articles %}
+      {% for wb_rank_article in eng_seq %}{% if wb_rank_article.url == page.url %}{% assign eng_rank = forloop.index %}{% break %}{% endif %}{% endfor %}
       {% break %}
     {% endif %}
   {% endfor %}

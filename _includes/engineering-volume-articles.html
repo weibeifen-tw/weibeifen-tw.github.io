@@ -1,0 +1,9 @@
+{%- comment -%} Ordered published engineering articles; the book's slug list is the sole learning-order source. Output variable: wb_engineering_articles. {%- endcomment -%}
+{%- assign wb_engineering_articles = '' | split: ',' -%}
+{%- for wb_engineering_slug in include.volume.articles -%}
+  {%- assign wb_engineering_path = '/literature/' | append: wb_engineering_slug | append: '/' -%}
+  {%- assign wb_engineering_article = site.literature | where: 'url', wb_engineering_path | where: 'category', '工程技術' | first -%}
+  {%- if wb_engineering_article -%}
+    {%- assign wb_engineering_articles = wb_engineering_articles | push: wb_engineering_article -%}
+  {%- endif -%}
+{%- endfor -%}

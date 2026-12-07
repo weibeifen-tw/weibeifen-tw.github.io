@@ -4,8 +4,8 @@ layout: default
 {% assign book = site.data.engineering_book %}
 {% assign volume_index = page.volume_no | minus: 1 %}
 {% assign v = book.volumes[volume_index] %}
-{% assign arts = '' | split: ',' %}
-{% for slug in v.articles %}{% assign article_path = '/literature/' | append: slug | append: '/' %}{% assign a = site.literature | where: 'url', article_path | where: 'category', '工程技術' | first %}{% if a %}{% assign arts = arts | push: a %}{% endif %}{% endfor %}
+{% include engineering-volume-articles.html volume=v %}
+{% assign arts = wb_engineering_articles %}
 {% include research-volume-head.html back_url="/literature/engineering/" limits="本冊依目前可核讀的工程資料整理。示意圖並非施工圖或加工圖；實務應依適用標準、設備規格及安全規範確認。" %}
 {% assign first_article = arts | first %}
 {% if first_article %}<p class="eng-recent-note" data-eng-recent-note hidden aria-live="polite"></p><a class="nv-btn ind-start" data-eng-first="{{ first_article.url | relative_url }}" href="{{ first_article.url | relative_url }}">開始閱讀</a>{% else %}<button class="nv-btn ind-start" disabled>籌備中</button>{% endif %}

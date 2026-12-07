@@ -65,6 +65,14 @@ engineering.each do |vol|
     expected_registry << article_url
     row = registry[article_url]
     t.("工程索引 #{article_url} 卷冊與順序", row && row['id'] == id && row['kind'] == 'article' && row['rank'] == index + 1 && row['no'] == (index + 1).to_s && row['track'] == false)
+    article_page = File.read(File.join(S, article_url.delete_prefix('/'), 'index.html'))
+    toc = article_page[/<nav aria-label="卷冊篇章">(.*?)<\/nav>/m, 1].to_s
+    links = toc.scan(/<a href="([^"]+)"/).flatten
+    t.("工程文章 #{article_url} 目錄與卷冊一致", links == expected && toc.include?("href=\"#{article_url}\" aria-current=\"page\""))
+    t.("工程文章 #{article_url} 篇號一致", article_page.match?(/冊・第 #{index + 1} 篇<\/p>/))
+    prev = expected[index - 1] if index > 0
+    next_url = expected[index + 1] || url
+    t.("工程文章 #{article_url} 上下篇順序", (index == 0 ? article_page.include?('class="r-prev off"') : article_page.include?("class=\"r-prev\" href=\"#{prev}\"")) && article_page.include?("class=\"r-next\" href=\"#{next_url}\""))
   end
 end
 t.('研究會員索引僅包含現行公開卷冊與文章', registry.keys.sort == expected_registry.sort)
