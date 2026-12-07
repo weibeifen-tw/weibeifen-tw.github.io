@@ -45,3 +45,10 @@
 /* Named cross-references */
 .lit-body a.eng-crossref{color:var(--ink);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
 .lit-body a.eng-crossref:focus-visible{outline:2px solid #6385a5;outline-offset:2px}
+
+/* R10-D: long algebra and inline teaching diagrams must fit a 320px reading viewport. Scoped to EL006. */
+.lit-body:has([data-r10-special-guide]){overflow-wrap:anywhere;word-break:normal;min-width:0}
+.lit-body:has([data-r10-special-guide]) :is(p,li,summary,figcaption,span,strong,h2,h3){overflow-wrap:anywhere;white-space:normal}
+.lit-body:has([data-r10-special-guide]) :is(.eng-figure,.eng-demo){box-sizing:border-box;max-width:100%;min-width:0}
+.lit-body:has([data-r10-special-guide]) svg{display:block;max-width:100%;height:auto;min-width:0;margin-inline:auto}
+.lit-body:has([data-r10-special-guide]) .eng-figure div{min-width:0}
