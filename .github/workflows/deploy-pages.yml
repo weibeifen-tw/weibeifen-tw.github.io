@@ -31,20 +31,9 @@ jobs:
       - run: ruby .github/scripts/validate_research.rb .
       - run: ruby .github/scripts/verify_approvals.rb . --strict
       - run: ruby .github/scripts/validate_release.rb .
-      - name: 從核准 SVG 封面產生 JPEG 社群分享圖（1200x630）
-        run: |
-          python3 -m venv /tmp/wb-og-venv
-          /tmp/wb-og-venv/bin/python -m pip install --disable-pip-version-check "CairoSVG==2.8.2" "Pillow==12.0.0"
-          /tmp/wb-og-venv/bin/python .github/scripts/generate_novel_og.py
+      - name: 共用網站建置（分享圖、Jekyll、內容版本化）
+        uses: ./.github/actions/build-site
 
-      - uses: actions/jekyll-build-pages@v1
-        with: { source: ./, destination: ./_site }
-      - name: 靜態 CSS／JS 內容版本化
-        run: |
-          python3 .github/scripts/fingerprint_assets.py --self-test
-          # The official Jekyll container writes output as root; restrict ownership repair to generated files.
-          sudo chown -R --no-dereference "$(id -u):$(id -g)" _site
-          python3 .github/scripts/fingerprint_assets.py _site
       - name: 作品及章節 SEO 與 JPEG 分享圖驗收
         run: ruby .github/scripts/validate_novel_seo.rb . --site _site
 
