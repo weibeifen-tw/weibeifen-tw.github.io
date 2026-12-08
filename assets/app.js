@@ -3,7 +3,7 @@ window.WBPublicJSON = (function () {
   var pending = Object.create(null);
   function record(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function load(path) {
-    if (!/^\/assets\/(?:posts\.json|search\.json|toc\/[a-z0-9_-]+\.json)$/.test(path)) return Promise.reject(new Error('Unsupported public JSON'));
+    if (!/^\/assets\/(?:posts\.json|search\.json|novel-metadata\.json|toc\/[a-z0-9_-]+\.json)$/.test(path)) return Promise.reject(new Error('Unsupported public JSON'));
     var url = (window.BASE || '') + path + '?v=' + encodeURIComponent(window.VER || '');
     if (pending[url]) return pending[url];
     var req = Promise.resolve().then(function () { return fetch(url); }).then(function (r) {
@@ -13,6 +13,8 @@ window.WBPublicJSON = (function () {
       if (!record(d)) throw new Error('Invalid public JSON');
       if (path === '/assets/search.json') {
         if (!['novels','chars','events','arts'].every(function (k) { return Array.isArray(d[k]) && d[k].every(record); })) throw new Error('Invalid search index');
+      } else if (path === '/assets/novel-metadata.json') {
+        if (!Object.keys(d).every(function(k){var p=d[k];return /^[a-z0-9_-]+$/.test(k)&&record(p)&&typeof p.title==='string'&&Object.keys(p).every(function(f){return f==='title'||(f==='split'&&typeof p.split==='boolean');});})) throw new Error('Invalid novel metadata');
       } else if (!Object.keys(d).every(function (k) {
         var p=d[k]; return record(p) && typeof p.u === 'string' && typeof p.t === 'string' && typeof p.ch === 'number' && typeof p.d === 'number' && (path !== '/assets/posts.json' || typeof p.n === 'string');
       })) throw new Error('Invalid chapter metadata');
@@ -236,7 +238,8 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
 (function () {
   var btn = document.querySelector('.chat-btn'), box = document.querySelector('.inbox');
   if (!btn || !box) return;
-  var novels = JSON.parse(document.getElementById('novels').textContent || '{}');
+  var novels = null, novelNode = document.getElementById('novels');
+  if(novelNode) try { novels=JSON.parse(novelNode.textContent); } catch(e) {}
   var posts = null, openSequence = 0, verifySequence = 0;
   function make(tag, cls, text) {
     var e = document.createElement(tag);
@@ -251,10 +254,10 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
       var url = new URL(path, location.origin);
       if (url.origin !== location.origin) return null;
       var match = url.pathname.match(/^\/novel\/([a-z0-9_-]+)\/$/);
-      return match && Object.prototype.hasOwnProperty.call(novels, match[1]) ? url.pathname : null;
+      return match && novels && Object.prototype.hasOwnProperty.call(novels, match[1]) ? url.pathname : null;
     } catch (e) { return null; }
   }
-  function view(index, failed, retry) {
+  function view(index, failed, retry, novelFailed) {
     var panel = make('div', 'ib-panel');
     var head = make('div', 'ib-head');
     head.appendChild(make('b', null, '通知'));
@@ -277,7 +280,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
           if (result.status === 'published') safe = result.url;
         }
         var pp = byUrl[path], actualNovel = result && result.status === 'published' ? result.chapter.novel : x.novel;
-        var nv = novels[actualNovel] || novels[x.novel] || {};
+        var nv = novels && (novels[actualNovel] || novels[x.novel]) || {};
         var title = '《' + (nv.title || x.novel || '未知作品') + '》' +
           (pp ? (pp.ch ? '第 ' + pp.ch + ' 篇・' : '') + pp.t : (safe && path.indexOf('/novel/') === 0 ? '介紹頁' : ''));
         var rr=window.WBResearch&&window.WBResearch.resolve(path);if(rr&&rr.id===x.novel){safe=rr.path;title=rr.title;}
@@ -287,6 +290,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
           entry.setAttribute('aria-disabled', 'true');
           entry.tabIndex = -1;
           var notice = result && result.status === 'withdrawn' ? '原章節已撤回' :
+            novelFailed && path.indexOf('/novel/') === 0 ? '暫時無法確認原作品' :
             failed && path.indexOf('/novel/') !== 0 ? '暫時無法確認原章節' : '原頁面無法使用';
           entry.appendChild(make('small', null, '（' + notice + '）'));
         }
@@ -294,8 +298,8 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
         list.appendChild(entry);
       });
       panel.appendChild(list);
-      if (failed && nt.some(function (x) { return typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0; })) {
-        panel.appendChild(make('p', 'ib-empty', '章節狀態暫時無法確認。'));
+      if (novelFailed || (failed && nt.some(function (x) { return typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0; }))) {
+        panel.appendChild(make('p', 'ib-empty', novelFailed ? '作品資料暫時無法確認。' : '章節狀態暫時無法確認。'));
         var retryButton = make('button', 'nv-link-retry', '重新確認');
         retryButton.type = 'button';
         retryButton.onclick = retry;
@@ -313,20 +317,26 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
     box.textContent = '';
     box.appendChild(panel);
   }
-  function verify(force, sequence) {
+  async function verify(force, sequence) {
     var request = ++verifySequence;
+    function current(){return sequence===openSequence&&request===verifySequence&&!box.hidden;}
     var nt = (window.WBDM && window.WBDM.notices) || [];
+    var novelFailed = false;
+    if(nt.length && !novels) {
+      try { novels=await window.WBPublicJSON.load('/assets/novel-metadata.json'); }
+      catch(e) { novelFailed=true; }
+    }
+    if(!current())return;
+    nt = (window.WBDM && window.WBDM.notices) || [];
     var needsIndex = nt.some(function (x) { return typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0; });
-    if (!needsIndex) { view(null, false, function () {}); return; }
+    var retry=function(){verify(true,sequence);};
+    if (!needsIndex) { view(null, false, retry, novelFailed); return; }
     var guard = window.WBChapterGuard;
-    if (!guard) { view(null, true, function () { verify(true, sequence); }); return; }
-    guard.load(!!force).then(function (data) {
-      if (sequence !== openSequence || request !== verifySequence || box.hidden) return;
-      view(data, false, function () { verify(true, sequence); });
-    }).catch(function () {
-      if (sequence !== openSequence || request !== verifySequence || box.hidden) return;
-      view(null, true, function () { verify(true, sequence); });
-    });
+    if (!guard) { view(null, true, retry, novelFailed); return; }
+    try {
+      var data=await guard.load(!!force);
+      if(current())view(data,false,retry,novelFailed);
+    } catch(e) { if(current())view(null,true,retry,novelFailed); }
   }
   async function open() {
     var sequence = ++openSequence;

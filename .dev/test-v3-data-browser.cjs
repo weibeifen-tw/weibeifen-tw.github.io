@@ -54,5 +54,43 @@ for(const width of [390,1280]){
   assert.deepEqual(errors,[]);console.log('PASS data regression '+width+' '+scenario);await page.close();
  }
 }
+
+ // Notification on an ordinary page: no novel payload until an actual notice needs it.
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+ const calls=[],errors=[];let recover=false;
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.origin!=='https://fixture.invalid')return route.abort();
+  if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<button class="chat-btn">通知</button><div class="inbox" hidden></div>'});
+  calls.push(u.pathname);
+  if(u.pathname==='/assets/posts.json')return route.fulfill({contentType:'application/json',body:'{}'});
+  if(u.pathname==='/assets/novel-metadata.json')return route.fulfill({status:recover?200:503,contentType:'application/json',body:JSON.stringify({demo:{title:'測試小說'}})});
+  return route.abort();
+ });
+ await page.goto('https://fixture.invalid/');
+ await page.evaluate(()=>{window.BASE='';window.VER='fixture';window.WBDM={on:()=>true,notices:[],refresh:async()=>{}};});
+ await page.addScriptTag({content:loader});
+ const noticeStart=app.indexOf('// V1.0 S09（DM-A');
+ assert.ok(noticeStart>0&&searchStart>noticeStart);
+ await page.addScriptTag({content:app.slice(noticeStart,searchStart)});
+ assert.equal(calls.length,0);
+ await page.locator('.chat-btn').click();
+ await page.locator('.ib-empty').filter({hasText:'目前沒有新通知'}).waitFor();
+ assert.ok(!calls.includes('/assets/novel-metadata.json'));
+ await page.locator('.ib-x').click();
+ await page.evaluate(()=>{window.WBDM.notices=[{path:'/novel/demo/',novel:'demo',n:1},{path:'/novel/unknown/',novel:'unknown',n:1}];});
+ await page.locator('.chat-btn').click();
+ await page.getByRole('button',{name:'重新確認'}).waitFor();
+ assert.equal(await page.locator('.ib-notices a[href]').count(),0);
+ recover=true;await page.getByRole('button',{name:'重新確認'}).click();
+ await page.locator('.ib-notices a[href="/novel/demo/#comments"]').filter({hasText:'測試小說'}).waitFor();
+ assert.equal(await page.locator('.ib-notices a[aria-disabled="true"]').count(),1);
+ const n=calls.filter(p=>p==='/assets/novel-metadata.json').length;
+ await page.locator('.ib-x').click();await page.locator('.chat-btn').click();
+ await page.locator('.ib-notices a[href="/novel/demo/#comments"]').waitFor();
+ assert.equal(calls.filter(p=>p==='/assets/novel-metadata.json').length,n);
+ assert.deepEqual(errors,[]);await page.close();
+ console.log('PASS notification metadata lazy fetch, failure, retry, unknown link and reuse');
 }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

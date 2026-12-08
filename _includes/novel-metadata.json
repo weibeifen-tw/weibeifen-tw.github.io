@@ -1,0 +1,1 @@
+{ {%- for n in site.data.novels -%}{{ n[0] | jsonify }}:{ {%- assign f = true -%}{%- for kv in n[1] -%}{%- unless kv[0] == 'title' or kv[0] == 'split' -%}{%- continue -%}{%- endunless -%}{%- unless f -%},{%- endunless -%}{{ kv[0] | jsonify }}:{{ kv[1] | jsonify }}{%- assign f = false -%}{%- endfor -%} }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }

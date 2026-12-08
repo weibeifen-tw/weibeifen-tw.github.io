@@ -4,7 +4,9 @@
 <script id="chars" type="application/json">{ {%- for ch in site.data.characters -%}{{ ch[0] | jsonify }}:{ {%- assign first_field = true -%}{%- for kv in ch[1] -%}{%- if kv[0] == 'name' or kv[0] == 'novel' or kv[0] == 'also' or kv[0] == 'color' or kv[0] == 'avatar' or kv[0] == 'glyph' or kv[0] == 'handle' or kv[0] == 'skip' -%}{%- unless first_field -%},{%- endunless -%}{{ kv[0] | jsonify }}:{{ kv[1] | jsonify }}{%- assign first_field = false -%}{%- endif -%}{%- endfor -%} }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }</script>
 {% endif %}
 {% comment %} 共用小說資料：不放 reading_info（心理議題、完結、結局、最終章）、world_note（架空說明）、fiction_note（虛構聲明）；這些只在介紹頁顯示 {% endcomment -%}
-<script id="novels" type="application/json">{ {%- for n in site.data.novels -%}{{ n[0] | jsonify }}:{ {%- assign f = true -%}{%- for kv in n[1] -%}{%- unless kv[0] == 'title' or kv[0] == 'split' -%}{%- continue -%}{%- endunless -%}{%- unless f -%},{%- endunless -%}{{ kv[0] | jsonify }}:{{ kv[1] | jsonify }}{%- assign f = false -%}{%- endfor -%} }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }</script>
+{% if wb_char_novel == '/novel/' or page.layout == 'thread' or page.url == '/admin/' or page.url == '/shelf/' or page.url == '/member/' or page.url == '/favorites/' or page.url == '/my-comments/' %}
+<script id="novels" type="application/json">{% include novel-metadata.json %}</script>
+{% endif %}
 {%- comment -%} 兩個角色各自編章號的小說（章號會重複），選單要分角色記讀到哪 {%- endcomment -%}
 {%- if page.url == '/shelf/' -%}
 {%- capture split -%}{%- for n in site.data.novels -%}{%- assign g = site.posts | where: "novel", n[0] | group_by: "chapter" -%}{%- for x in g -%}{%- if x.size > 1 -%}{{ n[0] }},{%- break -%}{%- endif -%}{%- endfor -%}{%- endfor -%}{%- endcapture -%}
