@@ -3,7 +3,7 @@
 <script src="{{ '/assets/js/research-member.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script src="{{ '/assets/app.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% if page.url == '/shelf/' %}<script src="{{ '/assets/js/bookshelf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
-{% assign page_prefix = page.url | slice: 0, 7 %}{% if page_prefix == '/novel/' %}<script src="{{ '/assets/js/novel-media.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
+{% assign page_prefix = page.url | slice: 0, 7 %}{% if page_prefix == '/novel/' %}<script src="{{ '/assets/js/novel-page.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script><script src="{{ '/assets/js/novel-media.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {% if page.layout == 'thread' %}<script src="{{ '/assets/js/novel-reading.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {%- assign pjs = page.page_js | default: layout.page_js -%}
 {%- if pjs %}
