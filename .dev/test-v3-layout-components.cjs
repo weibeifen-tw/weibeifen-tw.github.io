@@ -31,6 +31,13 @@ for(const name of names){
   part=at(v14base,'_includes/site-header.html');
  }
  if(name==='site-data'){
+  const novelBase=at('587712ccb95778fced26619a1e2ebdacabe5e6ba','_includes/site-data.html');
+  const novelTag=novelBase.match(/<script id="novels" type="application\/json">([^\n]*)<\/script>\n/);
+  assert.ok(novelTag,'previous novel metadata');
+  assert.equal(fs.readFileSync('_includes/novel-metadata.json','utf8'),novelTag[1]+'\n','shared metadata same fields');
+  const novelGate="{% if wb_char_novel == '/novel/' or page.layout == 'thread' or page.url == '/admin/' or page.url == '/shelf/' or page.url == '/member/' or page.url == '/favorites/' or page.url == '/my-comments/' %}\n<script id=\"novels\" type=\"application/json\">{% include novel-metadata.json %}</script>\n{% endif %}\n";
+  assert.equal(part,novelBase.replace(novelTag[0],novelGate),'novel data route guard only');
+  part=novelBase;
   const before=at('b368d9eb656e8dfc75f8f248e59a5aeefdeab418','_includes/site-data.html');
   const gate="{%- assign wb_char_novel = page.url | slice: 0, 7 -%}\n{%- assign wb_char_research = page.url | slice: 0, 12 -%}\n{% if wb_char_novel == '/novel/' or wb_char_research == '/literature/' or page.layout == 'thread' or page.url == '/admin/' or page.url == '/shelf/' %}\n",end="{% endif %}\n";
   const pos=before.indexOf('{% comment %} 共用小說資料');
@@ -65,7 +72,9 @@ assert.equal(reconstructed,original,'reassembled template must match original ex
 console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1, V1.4 and collection route deltas');
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
- for(const marker of ['<header class="top">','id="drawer"','id="novels"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
+ for(const marker of ['<header class="top">','id="drawer"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
+ const needsNovels=/^(novel\/|t\/|admin\/|shelf\/|member\/|favorites\/|my-comments\/)/.test(file);
+ assert.equal(html.includes('id="novels"'),needsNovels,file+' novel payload route');
  const needsChars=/^(novel\/|t\/|literature\/|admin\/|shelf\/)/.test(file);
  assert.equal(html.includes('id="chars"'),needsChars,file+' character payload route');
  if(needsChars)assert.ok(html.indexOf('id="chars"')<html.indexOf('assets/app.js'),file+' character data before app');
