@@ -9,8 +9,8 @@ layout: null
 //   - 404／410：刪掉舊副本，不再顯示已撤回的內容
 //   - 新版本不自動接管：頁面詢問讀者，按「更新」才換（保留閱讀位置）
 const VER = '{{ site.time | date: "%s" }}';
-const C = { pages: 'wb-pages', static: 'wb-static-' + VER, img: 'wb-img', meta: 'wb-meta' };
-const LIMIT = { pages: 160, img: 300 };          // 頁面（含章節、研究文章）、圖片的筆數上限；待實測後核定
+const C = { pages: 'wb-pages', static: 'wb-static-' + VER, img: 'wb-img', meta: 'wb-meta', content: 'wb-content-v1' };
+const LIMIT = { pages: 160, img: 300, content: 120 };          // 頁面（含章節、研究文章）、圖片的筆數上限；待實測後核定
 const OFFLINE = '/offline/';
 const PRECACHE = [OFFLINE, '/assets/style.css?v=' + VER, '/assets/js/reading-store.js?v=' + VER, '/assets/app.js?v=' + VER, '/assets/icons/icon-192.png'];
 const NOCACHE = /^\/(admin|auth|member|favorites|my-comments|login-test|privacy\/delete)(\/|$)/;
@@ -19,7 +19,12 @@ function sensitive(path) { return NOCACHE.test(path.replace(/\.html$/, '')); }
 
 self.addEventListener('install', e => {
   // 不 skipWaiting：等讀者在頁面上按「更新」
-  e.waitUntil(caches.open(C.static).then(c => c.addAll(PRECACHE)).catch(() => {}));
+  const hashed = PRECACHE.filter(path => contentVersion(new URL(path, location.origin)));
+  const other = PRECACHE.filter(path => !contentVersion(new URL(path, location.origin)));
+  e.waitUntil(Promise.all([
+    caches.open(C.static).then(c => c.addAll(other)),
+    ...hashed.map(path => contentAsset(new Request(new URL(path, location.origin)), new URL(path, location.origin)))
+  ]).catch(() => {}));
 });
 
 // 撤回清單（/withdrawn.json，只有網址）：清掉讀者裝置上這些網址的離線副本
@@ -77,6 +82,30 @@ async function forget(req) {
   }
 }
 
+// Content-addressed static files survive release-cache cleanup; never substitute another version.
+function contentVersion(url) {
+  const match = /^\?v=h-([0-9a-f]{24})$/.exec(url.search);
+  return /\.(css|js)$/.test(url.pathname) && match ? match[1] : null;
+}
+async function contentAsset(req, url) {
+  const cache = await caches.open(C.content);
+  const hit = await cache.match(req);
+  if (hit) { await touch(url.href); return hit; }
+  const res = await fetch(req);
+  if (!res.ok) return res;
+  // Query-string version URLs may still reach a newer physical file after deployment.
+  // Verify the response before saving it under the requested fingerprint.
+  const bytes = await res.clone().arrayBuffer();
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+  if (digest !== contentVersion(url)) return new Response('Asset version unavailable', { status: 503 });
+  try {
+    await cache.put(req, res.clone());
+    await touch(url.href);
+    await trim(C.content, LIMIT.content);
+  } catch (err) { /* storage quota must not prevent online loading */ }
+  return res;
+}
+
 let lastPurge = 0;
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -111,7 +140,13 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // CSS、JS：網址帶版本號（?v=建置時間），同版本快取優先
+  // Fingerprinted CSS/JS: exact cache match, including across deployments.
+  if (contentVersion(url)) {
+    e.respondWith(contentAsset(req, url).catch(() => Response.error()));
+    return;
+  }
+
+  // CSS、JS：舊式建置版本號仍保留相容處理
   if (/\.(css|js)$/.test(url.pathname)) {
     e.respondWith(caches.open(C.static).then(async c => {
       const hit = await c.match(req); if (hit) return hit;
