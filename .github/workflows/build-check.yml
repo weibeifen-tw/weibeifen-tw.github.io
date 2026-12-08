@@ -310,6 +310,9 @@ jobs:
           print("Rendered local media references:",len(parser.paths))
           PY
 
+      - name: V3.1 09 shared CSS route and visual regression
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v31-css-routes.cjs
+
       - name: V3.1 08 font route and computed weight regression
         run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v31-font-weights.cjs
 
