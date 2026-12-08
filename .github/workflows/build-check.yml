@@ -310,6 +310,9 @@ jobs:
           print("Rendered local media references:",len(parser.paths))
           PY
 
+      - name: V3.1 08 font route and computed weight regression
+        run: CHROME_PATH="$(command -v google-chrome || command -v chromium)" node .dev/test-v31-font-weights.cjs
+
       - name: V3.1 homepage font ordering regression
         run: |
           node - <<'JS'

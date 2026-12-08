@@ -15,6 +15,11 @@ for(const name of names){
  assert.equal(reconstructed.split(marker).length,2,name+' must be included once');
  let part=fs.readFileSync('_includes/'+name+'.html','utf8');
  if(name==='site-assets'){
+  const fontBase=at('addad51c7b4cc792d0b7a3b8600926bbe7c393ef','_includes/site-assets.html');
+  const fontSetup="{%- assign wb_serif_weights = '400;600;700' -%}\n{%- if page.url == '/' or page.url == '/about/' or page.url == '/privacy/' or page.url == '/support/' or page.url == '/offline/' -%}{%- assign wb_serif_weights = '600;700' -%}{%- endif -%}\n{%- capture wb_font_url -%}https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{{ wb_serif_weights }}&display=swap{%- endcapture -%}\n";
+  const fontExpected=fontBase.replace("{% if page.url == '/' %}\n",fontSetup+"{% if page.url == '/' %}\n").replaceAll("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@{% if page.url == '/' %}600;700{% else %}400;600;700{% endif %}&display=swap",'{{ wb_font_url }}').replace("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap",'{{ wb_font_url }}');
+  assert.equal(part,fontExpected,'only reviewed font URL and route weight changes');
+  part=fontBase;
   const tocAsset="{% if page.layout == 'thread' or page.collection == 'literature' %}<link rel=\"stylesheet\" href=\"{{ '/assets/css/scroll-toc.css' | relative_url }}?v={{ site.time | date: '%s' }}\">{% endif %}\n";
   assert.ok(part.endsWith(tocAsset),'C shared stylesheet route');
   part=part.slice(0,-tocAsset.length);
