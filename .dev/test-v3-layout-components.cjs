@@ -45,6 +45,9 @@ for(const name of names){
   part=before;
  }
  if(name==='site-scripts'){
+  const researchRoute="{% assign wb_research_prefix = page.url | slice: 0, 12 %}{% if wb_research_prefix == '/literature/' or page.url == '/shelf/' or page.url == '/member/' or page.url == '/favorites/' or page.url == '/my-comments/' %}{% include research-index.html %}{% endif %}\n";
+  assert.equal(part.split(researchRoute).length,2,'research index consumer route');
+  part=part.replace(researchRoute,"{% include research-index.html %}\n");
   const tocScript="{% if page.layout == 'thread' or page.collection == 'literature' %}<script src=\"{{ '/assets/js/scroll-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
   assert.ok(part.endsWith(tocScript),'C shared script route');
   part=part.slice(0,-tocScript.length);
@@ -73,6 +76,9 @@ console.log('PASS seven components reassemble byte-for-byte after reversing the 
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
  for(const marker of ['<header class="top">','id="drawer"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
+ const needsResearch=/^(literature\/|shelf\/|member\/|favorites\/|my-comments\/)/.test(file);
+ assert.equal(html.includes('id="wb-research-index"'),needsResearch,file+' research index route');
+ if(needsResearch)assert.ok(html.indexOf('id="wb-research-index"')<html.indexOf('assets/js/research-member.js'),file+' research index order');
  const needsNovels=/^(novel\/|t\/|admin\/|shelf\/|member\/|favorites\/|my-comments\/)/.test(file);
  assert.equal(html.includes('id="novels"'),needsNovels,file+' novel payload route');
  const needsChars=/^(novel\/|t\/|literature\/|admin\/|shelf\/)/.test(file);

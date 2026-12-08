@@ -3,7 +3,7 @@ window.WBPublicJSON = (function () {
   var pending = Object.create(null);
   function record(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function load(path) {
-    if (!/^\/assets\/(?:posts\.json|search\.json|novel-metadata\.json|toc\/[a-z0-9_-]+\.json)$/.test(path)) return Promise.reject(new Error('Unsupported public JSON'));
+    if (!/^\/assets\/(?:posts\.json|search\.json|novel-metadata\.json|research-metadata\.json|toc\/[a-z0-9_-]+\.json)$/.test(path)) return Promise.reject(new Error('Unsupported public JSON'));
     var url = (window.BASE || '') + path + '?v=' + encodeURIComponent(window.VER || '');
     if (pending[url]) return pending[url];
     var req = Promise.resolve().then(function () { return fetch(url); }).then(function (r) {
@@ -13,6 +13,8 @@ window.WBPublicJSON = (function () {
       if (!record(d)) throw new Error('Invalid public JSON');
       if (path === '/assets/search.json') {
         if (!['novels','chars','events','arts'].every(function (k) { return Array.isArray(d[k]) && d[k].every(record); })) throw new Error('Invalid search index');
+      } else if (path === '/assets/research-metadata.json') {
+        if (!Object.keys(d).every(function(k){var p=d[k];return /^\/literature\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\/$/.test(k)&&record(p)&&typeof p.id==='string'&&typeof p.title==='string'&&(p.kind==='article'||p.kind==='volume');})) throw new Error('Invalid research metadata');
       } else if (path === '/assets/novel-metadata.json') {
         if (!Object.keys(d).every(function(k){var p=d[k];return /^[a-z0-9_-]+$/.test(k)&&record(p)&&typeof p.title==='string'&&Object.keys(p).every(function(f){return f==='title'||(f==='split'&&typeof p.split==='boolean');});})) throw new Error('Invalid novel metadata');
       } else if (!Object.keys(d).every(function (k) {
@@ -240,6 +242,14 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
   if (!btn || !box) return;
   var novels = null, novelNode = document.getElementById('novels');
   if(novelNode) try { novels=JSON.parse(novelNode.textContent); } catch(e) {}
+  var researchRows = null;
+  var researchInline = !!document.getElementById('wb-research-index');
+  function researchPath(path){return typeof path==='string'&&path.indexOf('/literature/')===0;}
+  function researchNoticeRow(path){
+    if(!researchPath(path))return null;
+    if(researchInline&&window.WBResearch)return window.WBResearch.resolve(path);
+    return researchRows&&Object.prototype.hasOwnProperty.call(researchRows,path)?Object.assign({path:path},researchRows[path]):null;
+  }
   var posts = null, openSequence = 0, verifySequence = 0;
   function make(tag, cls, text) {
     var e = document.createElement(tag);
@@ -257,7 +267,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
       return match && novels && Object.prototype.hasOwnProperty.call(novels, match[1]) ? url.pathname : null;
     } catch (e) { return null; }
   }
-  function view(index, failed, retry, novelFailed) {
+  function view(index, failed, retry, novelFailed, researchFailed) {
     var panel = make('div', 'ib-panel');
     var head = make('div', 'ib-head');
     head.appendChild(make('b', null, '通知'));
@@ -275,7 +285,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
         var path = typeof x.path === 'string' ? x.path : '';
         var safe = path.indexOf('/novel/') === 0 ? approvedNovel(path) : null;
         var result = null;
-        if (!safe && path.indexOf('/novel/') !== 0 && index && window.WBChapterGuard) {
+        if (!safe && !researchPath(path) && path.indexOf('/novel/') !== 0 && index && window.WBChapterGuard) {
           result = window.WBChapterGuard.resolve(index, path);
           if (result.status === 'published') safe = result.url;
         }
@@ -283,23 +293,24 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
         var nv = novels && (novels[actualNovel] || novels[x.novel]) || {};
         var title = '《' + (nv.title || x.novel || '未知作品') + '》' +
           (pp ? (pp.ch ? '第 ' + pp.ch + ' 篇・' : '') + pp.t : (safe && path.indexOf('/novel/') === 0 ? '介紹頁' : ''));
-        var rr=window.WBResearch&&window.WBResearch.resolve(path);if(rr&&rr.id===x.novel){safe=rr.path;title=rr.title;}
+        var rr=researchNoticeRow(path);if(rr&&rr.id===x.novel){safe=rr.path;title=rr.title;}
         var entry = make('a', null, title);
         if (safe) entry.href = safe + '#comments';
         else {
           entry.setAttribute('aria-disabled', 'true');
           entry.tabIndex = -1;
           var notice = result && result.status === 'withdrawn' ? '原章節已撤回' :
+            researchFailed && researchPath(path) ? '暫時無法確認研究文章' :
             novelFailed && path.indexOf('/novel/') === 0 ? '暫時無法確認原作品' :
-            failed && path.indexOf('/novel/') !== 0 ? '暫時無法確認原章節' : '原頁面無法使用';
+            failed && !researchPath(path) && path.indexOf('/novel/') !== 0 ? '暫時無法確認原章節' : '原頁面無法使用';
           entry.appendChild(make('small', null, '（' + notice + '）'));
         }
         entry.appendChild(make('span', null, String(x.n || 0) + ' 則新留言'));
         list.appendChild(entry);
       });
       panel.appendChild(list);
-      if (novelFailed || (failed && nt.some(function (x) { return typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0; }))) {
-        panel.appendChild(make('p', 'ib-empty', novelFailed ? '作品資料暫時無法確認。' : '章節狀態暫時無法確認。'));
+      if (researchFailed || novelFailed || (failed && nt.some(function (x) { return !researchPath(x.path) && (typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0); }))) {
+        panel.appendChild(make('p', 'ib-empty', researchFailed ? '研究資料暫時無法確認。' : novelFailed ? '作品資料暫時無法確認。' : '章節狀態暫時無法確認。'));
         var retryButton = make('button', 'nv-link-retry', '重新確認');
         retryButton.type = 'button';
         retryButton.onclick = retry;
@@ -321,22 +332,28 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
     var request = ++verifySequence;
     function current(){return sequence===openSequence&&request===verifySequence&&!box.hidden;}
     var nt = (window.WBDM && window.WBDM.notices) || [];
-    var novelFailed = false;
-    if(nt.length && !novels) {
+    var novelFailed = false, researchFailed = false;
+    if(nt.some(function(x){return researchPath(x.path);})&&!researchInline&&!researchRows){
+      try { researchRows=await window.WBPublicJSON.load('/assets/research-metadata.json'); }
+      catch(e) { researchFailed=true; }
+    }
+    if(!current())return;
+    nt = (window.WBDM && window.WBDM.notices) || [];
+    if(nt.some(function(x){return !researchPath(x.path);}) && !novels) {
       try { novels=await window.WBPublicJSON.load('/assets/novel-metadata.json'); }
       catch(e) { novelFailed=true; }
     }
     if(!current())return;
     nt = (window.WBDM && window.WBDM.notices) || [];
-    var needsIndex = nt.some(function (x) { return typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0; });
+    var needsIndex = nt.some(function (x) { return !researchPath(x.path) && (typeof x.path !== 'string' || x.path.indexOf('/novel/') !== 0); });
     var retry=function(){verify(true,sequence);};
-    if (!needsIndex) { view(null, false, retry, novelFailed); return; }
+    if (!needsIndex) { view(null, false, retry, novelFailed, researchFailed); return; }
     var guard = window.WBChapterGuard;
-    if (!guard) { view(null, true, retry, novelFailed); return; }
+    if (!guard) { view(null, true, retry, novelFailed, researchFailed); return; }
     try {
       var data=await guard.load(!!force);
-      if(current())view(data,false,retry,novelFailed);
-    } catch(e) { if(current())view(null,true,retry,novelFailed); }
+      if(current())view(data,false,retry,novelFailed,researchFailed);
+    } catch(e) { if(current())view(null,true,retry,novelFailed,researchFailed); }
   }
   async function open() {
     var sequence = ++openSequence;

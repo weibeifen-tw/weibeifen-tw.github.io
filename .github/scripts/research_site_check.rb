@@ -49,6 +49,10 @@ t.('210篇目錄全部顯示', all_vols.scan(/data-ind-piece="/).size == 210)
 t.('籌備中篇目沒有文章連結', !all_vols.match?(/<a[^>]*class="ind-pending"/))
 idx = a[/<script id="wb-research-index" type="application\/json">\s*(.*?)<\/script>/m, 1]
 registry = JSON.parse(idx)
+t.('獨立研究索引與內嵌索引完全一致', JSON.parse(File.read(File.join(S,'assets/research-metadata.json'))) == registry)
+%w[index.html novel/shanhai/index.html t/shanhai01/index.html taiwan/index.html era/index.html].each do |path|
+  t.("#{path} 不附帶研究索引", !File.read(File.join(S,path)).include?('id="wb-research-index"'))
+end
 puts "研究會員索引實際網址：#{registry.keys.sort.join(', ')}"
 expected_registry = (1..7).map { |i| "/literature/indigenous/v0#{i}/" } + ['/literature/ind-test-a/', '/literature/ind-test-b/', '/literature/phil-test/']
 engineering = YAML.safe_load(File.read('_data/engineering_book.yml'))['volumes']
