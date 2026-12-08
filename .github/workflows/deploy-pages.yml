@@ -42,6 +42,8 @@ jobs:
       - name: 靜態 CSS／JS 內容版本化
         run: |
           python3 .github/scripts/fingerprint_assets.py --self-test
+          # The official Jekyll container writes output as root; restrict ownership repair to generated files.
+          sudo chown -R --no-dereference "$(id -u):$(id -g)" _site
           python3 .github/scripts/fingerprint_assets.py _site
       - name: 作品及章節 SEO 與 JPEG 分享圖驗收
         run: ruby .github/scripts/validate_novel_seo.rb . --site _site
