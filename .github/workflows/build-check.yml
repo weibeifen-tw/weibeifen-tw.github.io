@@ -40,6 +40,9 @@ jobs:
       - name: 共用瀏覽器測試套件安裝
         run: npm install --prefix .dev --ignore-scripts --no-audit --no-fund
 
+      - name: V3.1 10 共用建置與安全關卡一致性
+        run: node .dev/test-v31-build-common.cjs
+
       - name: T03 Chromium 隔離瀏覽器整合（僅 T03 分支，不連正式後端）
         if: github.ref == 'refs/heads/feat/site-t03-reading-isolation' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-reading-isolation') || github.ref == 'refs/heads/feat/site-t03-release-hardening-20261124' || (github.event_name == 'pull_request' && github.head_ref == 'feat/site-t03-release-hardening-20261124')
         run: |
@@ -85,23 +88,8 @@ jobs:
             ruby .github/scripts/verify_approvals.rb .
           fi
 
-      - name: 從核准 SVG 封面產生 JPEG 社群分享圖（1200x630）
-        run: |
-          python3 -m venv /tmp/wb-og-venv
-          /tmp/wb-og-venv/bin/python -m pip install --disable-pip-version-check "CairoSVG==2.8.2" "Pillow==12.0.0"
-          /tmp/wb-og-venv/bin/python .github/scripts/generate_novel_og.py
-
-      - name: Jekyll 建置（GitHub Pages 官方工具）
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./
-          destination: ./_site
-      - name: 靜態 CSS／JS 內容版本化
-        run: |
-          python3 .github/scripts/fingerprint_assets.py --self-test
-          # The official Jekyll container writes output as root; restrict ownership repair to generated files.
-          sudo chown -R --no-dereference "$(id -u):$(id -g)" _site
-          python3 .github/scripts/fingerprint_assets.py _site
+      - name: 共用網站建置（分享圖、Jekyll、內容版本化）
+        uses: ./.github/actions/build-site
 
       - name: 工程教材全冊瀏覽器驗收（含 ED002）
         run: |

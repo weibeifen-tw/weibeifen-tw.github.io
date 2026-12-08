@@ -81,14 +81,11 @@ jobs:
           node .dev/test-t03-rollback.cjs
           node .dev/test-t03-async-races.cjs
           for f in assets/js/page-nav.js assets/js/research-member.js assets/js/research-errata.js assets/js/lit-research.js assets/js/reading-store.js assets/app.js assets/cloud.js; do node --check "$f"; done
-      - name: GitHub Pages 官方 Jekyll 建置（含假資料）
-        uses: actions/jekyll-build-pages@v1
-        with: { source: ./, destination: ./_site }
-      - name: 靜態 CSS／JS 內容版本化
-        run: |
-          # The official Jekyll container writes output as root; restrict ownership repair to generated files.
-          sudo chown -R --no-dereference "$(id -u):$(id -g)" _site
-          python3 .github/scripts/fingerprint_assets.py _site
+      - name: 共用網站建置（隔離假資料）
+        uses: ./.github/actions/build-site
+        with:
+          generate-og: 'false'
+          fingerprint-self-test: 'false'
       - name: 檢查正式輸出：網站地圖、註腳、證據卡、歷史版本、撤回、搜尋
         run: ruby .github/scripts/research_site_check.rb _site
 
