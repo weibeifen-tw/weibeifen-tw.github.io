@@ -30,6 +30,13 @@ for(const name of names){
   assert.equal(part,at('0cb59fb13d1914a6eaad9a294b73decb88a44310','_includes/site-header.html'),'V1.4 header exact reviewed delta');
   part=at(v14base,'_includes/site-header.html');
  }
+ if(name==='site-data'){
+  const before=at('b368d9eb656e8dfc75f8f248e59a5aeefdeab418','_includes/site-data.html');
+  const gate="{%- assign wb_char_novel = page.url | slice: 0, 7 -%}\n{%- assign wb_char_research = page.url | slice: 0, 12 -%}\n{% if wb_char_novel == '/novel/' or wb_char_research == '/literature/' or page.layout == 'thread' or page.url == '/admin/' or page.url == '/shelf/' %}\n",end="{% endif %}\n";
+  const pos=before.indexOf('{% comment %} 共用小說資料');
+  assert.equal(part,gate+before.slice(0,pos)+end+before.slice(pos),'character data route guard only');
+  part=before;
+ }
  if(name==='site-scripts'){
   const tocScript="{% if page.layout == 'thread' or page.collection == 'literature' %}<script src=\"{{ '/assets/js/scroll-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
   assert.ok(part.endsWith(tocScript),'C shared script route');
@@ -58,8 +65,10 @@ assert.equal(reconstructed,original,'reassembled template must match original ex
 console.log('PASS seven components reassemble byte-for-byte after reversing the reviewed V3.1, V1.4 and collection route deltas');
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
- for(const marker of ['<header class="top">','id="drawer"','id="chars"','id="novels"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
- assert.ok(html.indexOf('id="chars"')<html.indexOf('assets/app.js'),file+' character data before app');
+ for(const marker of ['<header class="top">','id="drawer"','id="novels"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
+ const needsChars=/^(novel\/|t\/|literature\/|admin\/|shelf\/)/.test(file);
+ assert.equal(html.includes('id="chars"'),needsChars,file+' character payload route');
+ if(needsChars)assert.ok(html.indexOf('id="chars"')<html.indexOf('assets/app.js'),file+' character data before app');
  assert.ok(html.indexOf('assets/js/reading-store.js')<html.indexOf('assets/app.js'),file+' reading store before app');
  assert.ok(html.indexOf('assets/js/reading-sync.js')<html.indexOf('assets/cloud.js'),file+' sync before cloud');
  const shelfScript=html.indexOf('assets/js/bookshelf.js');
