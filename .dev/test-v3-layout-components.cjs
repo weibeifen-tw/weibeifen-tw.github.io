@@ -34,6 +34,11 @@ for(const name of names){
   const tocScript="{% if page.layout == 'thread' or page.collection == 'literature' %}<script src=\"{{ '/assets/js/scroll-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
   assert.ok(part.endsWith(tocScript),'C shared script route');
   part=part.slice(0,-tocScript.length);
+  // V3.1 01b: the novel page module follows the existing novel-media route guard.
+  const novelBefore="{% assign page_prefix = page.url | slice: 0, 7 %}{% if page_prefix == '/novel/' %}<script src=\"{{ '/assets/js/novel-media.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}";
+  const novelAfter="{% assign page_prefix = page.url | slice: 0, 7 %}{% if page_prefix == '/novel/' %}<script src=\"{{ '/assets/js/novel-page.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script><script src=\"{{ '/assets/js/novel-media.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}";
+  assert.equal(part.split(novelAfter).length,2,'novel-only script guard');
+  part=part.replace(novelAfter,novelBefore);
   // V3.1 01a: reverse only the approved shelf-only route before byte-for-byte comparison.
   const shelfRoute="{% if page.url == '/shelf/' %}<script src=\"{{ '/assets/js/bookshelf.js' | relative_url }}?v={{ site.time | date: '%s' }}\"></script>{% endif %}\n";
   assert.equal(part.split(shelfRoute).length,2,'shelf-only script guard');
@@ -60,9 +65,15 @@ for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.ht
  const shelfScript=html.indexOf('assets/js/bookshelf.js');
  assert.equal(shelfScript>=0,file==='shelf/index.html',file+' shelf module only where needed');
  if(shelfScript>=0)assert.ok(html.indexOf('assets/app.js')<shelfScript&&shelfScript<html.indexOf('assets/cloud.js'),file+' shelf script ordering');
+ const novelScript=html.indexOf('assets/js/novel-page.js');
+ assert.equal(novelScript>=0,file.startsWith('novel/'),file+' novel module only on novel introduction');
+ if(novelScript>=0)assert.ok(html.indexOf('assets/app.js')<novelScript&&novelScript<html.indexOf('assets/js/novel-media.js')&&novelScript<html.indexOf('assets/cloud.js'),file+' novel script ordering');
  console.log('PASS rendered layout '+file);
 }
 
 const core=fs.readFileSync('_site/assets/app.js','utf8'),shelfModule=fs.readFileSync('_site/assets/js/bookshelf.js','utf8');
 assert.ok(!core.includes('window.WBRenderShelf = function')&&core.includes('window.WBCollectionTabs=function'),'common tabs retained; shelf renderer removed');
 assert.ok(shelfModule.includes('window.WBRenderShelf = function')&&shelfModule.includes('window.WBReadingStore.onChange'),'shelf render and subscription retained');
+
+const novelModule=fs.readFileSync('_site/assets/js/novel-page.js','utf8');
+assert.ok(!core.includes("var feed = document.querySelector('.feed')")&&novelModule.includes('checkContinue')&&novelModule.includes('roles-only'),'novel behavior moved from global script');
