@@ -39,6 +39,10 @@ jobs:
 
       - uses: actions/jekyll-build-pages@v1
         with: { source: ./, destination: ./_site }
+      - name: 靜態 CSS／JS 內容版本化
+        run: |
+          python3 .github/scripts/fingerprint_assets.py --self-test
+          python3 .github/scripts/fingerprint_assets.py _site
       - name: 作品及章節 SEO 與 JPEG 分享圖驗收
         run: ruby .github/scripts/validate_novel_seo.rb . --site _site
 

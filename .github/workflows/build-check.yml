@@ -96,6 +96,10 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: 靜態 CSS／JS 內容版本化
+        run: |
+          python3 .github/scripts/fingerprint_assets.py --self-test
+          python3 .github/scripts/fingerprint_assets.py _site
 
       - name: 工程教材全冊瀏覽器驗收（含 ED002）
         run: |
