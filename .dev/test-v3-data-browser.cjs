@@ -57,7 +57,7 @@ for(const width of [390,1280]){
 
  // Notification on an ordinary page: no novel payload until an actual notice needs it.
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
- const calls=[],errors=[];let recover=false;
+ const calls=[],errors=[];let recover=false,researchRecover=false;
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
   const u=new URL(route.request().url());
@@ -65,6 +65,7 @@ for(const width of [390,1280]){
   if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:'<button class="chat-btn">通知</button><div class="inbox" hidden></div>'});
   calls.push(u.pathname);
   if(u.pathname==='/assets/posts.json')return route.fulfill({contentType:'application/json',body:'{}'});
+  if(u.pathname==='/assets/research-metadata.json')return route.fulfill({status:researchRecover?200:503,contentType:'application/json',body:JSON.stringify({'/literature/demo/':{id:'engineering-v01',title:'研究測試',kind:'article'}})});
   if(u.pathname==='/assets/novel-metadata.json')return route.fulfill({status:recover?200:503,contentType:'application/json',body:JSON.stringify({demo:{title:'測試小說'}})});
   return route.abort();
  });
@@ -90,7 +91,22 @@ for(const width of [390,1280]){
  await page.locator('.ib-x').click();await page.locator('.chat-btn').click();
  await page.locator('.ib-notices a[href="/novel/demo/#comments"]').waitFor();
  assert.equal(calls.filter(p=>p==='/assets/novel-metadata.json').length,n);
+ assert.ok(!calls.includes('/assets/research-metadata.json'));
+ await page.locator('.ib-x').click();
+ await page.evaluate(()=>{window.WBDM.notices=[{path:'/literature/demo/',novel:'engineering-v01',n:1},{path:'/literature/demo/',novel:'wrong',n:1},{path:'/literature/missing/',novel:'engineering-v01',n:1}];});
+ await page.locator('.chat-btn').click();
+ await page.getByRole('button',{name:'重新確認'}).waitFor();
+ assert.equal(await page.locator('.ib-notices a[href]').count(),0);
+ researchRecover=true;await page.getByRole('button',{name:'重新確認'}).click();
+ await page.locator('.ib-notices a[href="/literature/demo/#comments"]').filter({hasText:'研究測試'}).waitFor();
+ assert.equal(await page.locator('.ib-notices a[aria-disabled="true"]').count(),2);
+ const rn=calls.filter(p=>p==='/assets/research-metadata.json').length;
+ await page.locator('.ib-x').click();await page.locator('.chat-btn').click();
+ await page.locator('.ib-notices a[href="/literature/demo/#comments"]').waitFor();
+ assert.equal(calls.filter(p=>p==='/assets/research-metadata.json').length,rn);
+ assert.equal(calls.filter(p=>p==='/assets/novel-metadata.json').length,n);
  assert.deepEqual(errors,[]);await page.close();
+ console.log('PASS research notification lazy fetch, retry, registry ID match and reuse');
  console.log('PASS notification metadata lazy fetch, failure, retry, unknown link and reuse');
 }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,31 @@
+{
+{%- for research_volume in site.data.indigenous_book.volumes -%}
+{%- assign research_number = forloop.index -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{{ '/literature/indigenous/v0' | append: research_number | append: '/' | jsonify }}:{"id":{{ 'indigenous-v0' | append: research_number | jsonify }},"title":{{ research_volume.title | jsonify }},"kind":"volume"}
+{%- endfor -%}
+{%- for engineering_volume in site.data.engineering_book.volumes -%}
+,{{ '/literature/engineering/v0' | append: engineering_volume.no | append: '/' | jsonify }}:{"id":{{ 'engineering-v0' | append: engineering_volume.no | jsonify }},"title":{{ engineering_volume.title | jsonify }},"kind":"volume","track":false}
+{%- endfor -%}
+{%- for research_article in site.literature -%}
+{%- if research_article.series_key == 'indigenous-history' -%}
+,{{ research_article.url | jsonify }}:{"id":{{ 'indigenous-v0' | append: research_article.volume_no | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","no":{{ research_article.chapter_no | append: '.' | append: research_article.piece | jsonify }},"rank":{{ research_article.chapter_no | times: 100 | plus: research_article.piece }}}
+{%- else -%}
+{%- assign engineering_match = nil -%}
+{%- assign research_slug = research_article.url | split: '/' | last -%}
+{%- if research_article.category == '工程技術' -%}
+{%- for engineering_volume in site.data.engineering_book.volumes -%}
+{%- if engineering_volume.articles contains research_slug -%}{%- assign engineering_match = engineering_volume -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{%- if engineering_match -%}
+{%- include engineering-volume-articles.html volume=engineering_match -%}
+{%- assign engineering_rank = 0 -%}
+{%- for wb_rank_article in wb_engineering_articles -%}{%- if wb_rank_article.url == research_article.url -%}{%- assign engineering_rank = forloop.index -%}{%- break -%}{%- endif -%}{%- endfor -%}
+,{{ research_article.url | jsonify }}:{"id":{{ 'engineering-v0' | append: engineering_match.no | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","no":{{ engineering_rank | append: '' | jsonify }},"rank":{{ engineering_rank }},"track":false}
+{%- else -%}
+,{{ research_article.url | jsonify }}:{"id":{{ 'research-' | append: research_slug | sha1 | prepend: 'r-' | truncate: 40, '' | jsonify }},"title":{{ research_article.title | jsonify }},"kind":"article","rank":1,"track":false}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+}

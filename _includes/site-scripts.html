@@ -1,5 +1,5 @@
 <script src="{{ '/assets/js/reading-store.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-{% include research-index.html %}
+{% assign wb_research_prefix = page.url | slice: 0, 12 %}{% if wb_research_prefix == '/literature/' or page.url == '/shelf/' or page.url == '/member/' or page.url == '/favorites/' or page.url == '/my-comments/' %}{% include research-index.html %}{% endif %}
 <script src="{{ '/assets/js/research-member.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script src="{{ '/assets/app.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% if page.url == '/shelf/' %}<script src="{{ '/assets/js/bookshelf.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
