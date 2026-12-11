@@ -6,7 +6,7 @@ const quizExpected = Object.fromEntries([
  ...[3,5,3,3,5,3,4,4,4].map((n,i)=>['ed00'+(i+1),n]),
  ...[3,3,4,3,4,3,4,3].map((n,i)=>['cad00'+(i+1),n]),
  ...[4,3,4,4,4,3].map((n,i)=>['cam00'+(i+1),n]),
- ...[['me',3],['el',14],['wp',15],['plc',4],['si',8]].flatMap(([prefix,n])=>Array.from({length:n},(_,i)=>[prefix+String(i+1).padStart(3,'0'),3]))
+ ...[['me',3],['el',14],['wp',16],['plc',4],['si',8]].flatMap(([prefix,n])=>Array.from({length:n},(_,i)=>[prefix+String(i+1).padStart(3,'0'),3]))
 ]);
 quizExpected.el008=4;
 quizExpected.el012=4;
@@ -15,10 +15,10 @@ quizExpected.el013=11;
 quizExpected.el009=9;
 quizExpected.el006=16;
 for(const id of ['si001','si002','si003','si004','si005','si007','me001'])quizExpected[id]=4;
-assert.equal(Object.keys(quizExpected).length,67);
-assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),252);
+assert.equal(Object.keys(quizExpected).length,68);
+assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),255);
 async function verifyQuiz(page,id,width,theme){
- if(['wp014','wp015'].includes(id)){
+ if(['wp014','wp015','wp016'].includes(id)){
   const questions=page.locator('.lit-body h2').filter({hasText:'紙上練習'}).locator('xpath=following-sibling::*[1][self::ol]/li');
   assert.equal(await questions.count(),quizExpected[id]);
   assert.equal(new Set(await questions.allTextContents()).size,quizExpected[id]);
@@ -166,12 +166,12 @@ const catalog=[
  ['ed001','ed002','ed003','ed004','ed005','ed006','ed007','ed008','ed009'],
  ['cad001','cad002','cad003','cad004','cad005','cad006','cad007','cad008','cam001','cam002','cam003','cam004','cam005','cam006'],
  ['me001','me002','me003'],['el001','el006','el007','el008','el009','el010','el011','el012','el013','el014','el002','el003','el004','el005'],
- ['wp001','wp002','wp003','wp004','wp005','wp006','wp007','wp008','wp009','wp010','wp011','wp012','wp013','wp014','wp015'],[],
+ ['wp001','wp002','wp003','wp004','wp005','wp006','wp007','wp008','wp009','wp010','wp011','wp012','wp013','wp014','wp015','wp016'],[],
  ['plc001','plc002','plc003','plc004'],['si001','si002','si003','si004','si005','si006','si007','si008']
 ];
 const articleUrl=id=>'/literature/'+id+'/';
 const volumeUrl=n=>'/literature/engineering/v0'+n+'/';
-assert.equal(new Set(catalog.flat()).size,67);
+assert.equal(new Set(catalog.flat()).size,68);
 const searchRows=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../_site/assets/search.json'),'utf8')).arts;
 for(const url of [...catalog.flat().map(articleUrl),...catalog.map((_,i)=>volumeUrl(i+1))]){
  const hits=searchRows.filter(x=>x.u===url);
