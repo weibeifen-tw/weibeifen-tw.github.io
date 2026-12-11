@@ -26,7 +26,7 @@ volumes:
     title: "工業配線與配盤"
     summary: "配管、配線、控制盤、電氣元件"
     cover: /assets/covers/engineering-v05.svg
-    articles: [wp001, wp002, wp003, wp004, wp005, wp006, wp007, wp008, wp009, wp010, wp011, wp012, wp013, wp014, wp015, wp016, wp017, wp018, wp019]
+    articles: [wp001, wp002, wp003, wp004, wp005, wp006, wp007, wp008, wp009, wp010, wp011, wp012, wp013, wp014, wp015, wp016, wp017, wp018, wp019, wp020]
   - "no": 6
     title: "氣液壓與傳動"
     summary: "氣壓、液壓、閥件、致動器"
