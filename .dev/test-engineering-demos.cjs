@@ -52,7 +52,7 @@ async function verify(page,id,origin,motion){
 }
 
 async function verifyElectricalV2(page,origin){
- const ids=["el001","el006","el007","el008","el009","el010","el011","el012","el013","el014","el002","el003","el004","el005","el015","el016","el017","el018","el019","el020","el021"];
+ const ids=["el001","el006","el007","el008","el009","el010","el011","el012","el013","el014","el002","el003","el004","el005","el015","el016","el017","el018","el019","el020","el021","el022"];
  await page.goto(origin+'/literature/engineering/v04/');
  const links=await page.locator('.ind-volume-toc a.lit-card').evaluateAll(es=>es.map(e=>new URL(e.href).pathname.split('/').filter(Boolean).pop()));
  assert.deepEqual(links,ids,'fourth volume sequence');
