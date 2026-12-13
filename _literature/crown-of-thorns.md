@@ -87,6 +87,8 @@ research_limits: "單次外觀觀察不能確認完整發育順序、品種、�
 <figcaption>圖二：理想二元樹的末端倍增，不包含聚繖花序所有發育階段。</figcaption>
 </figure>
 
+<div id="crown-model"><label for="crown-depth">理想分枝次數</label> <select id="crown-depth"><option>0</option><option>1</option><option selected>2</option><option>3</option></select><p aria-live="polite" id="crown-result">4 個末端花序，8 片苞片</p><svg id="crown-tree" viewBox="0 0 320 160" role="img" aria-label="理想分枝模型" style="width:100%;max-width:360px;height:auto"></svg></div>
+
 ## 07｜為何不是絕對的偶數？
 
 真實聚繖花序存在頂端與側枝發育順序差異，也可能因花序尚未開放、脫落或損傷而呈現奇數。不能由數學模型推論植株必然開出固定數量，也不能由外觀找出控制苞片數量的特定基因。
@@ -107,10 +109,12 @@ research_limits: "單次外觀觀察不能確認完整發育順序、品種、�
 
 ## 11｜自我測驗
 
-<details><summary>1. 紅色構造是花瓣還是苞片？</summary><p>苞片。</p></details>
-<details><summary>2. 虎刺梅屬於哪一科？</summary><p>大戟科。</p></details>
-<details><summary>3. 一個杯狀花序通常有幾片醒目苞片？</summary><p>兩片。</p></details>
-<details><summary>4. 四個完整杯狀花序通常有幾片苞片？</summary><p>八片。</p></details>
-<details><summary>5. 花序數量必然是偶數嗎？</summary><p>否，真實發育不是理想二元樹。</p></details>
-<details><summary>6. 鮮豔苞片具有什麼作用？</summary><p>提高花序的視覺辨識度，協助吸引授粉者。</p></details>
-<details><summary>7. 虎刺梅有哪些防禦構造？</summary><p>尖刺及刺激性乳汁。</p></details>
+<form id="crown-quiz"><fieldset><legend>1. 紅色構造是什麼？</legend><label style="display:block"><input required type="radio" name="crown-q0" value="0"> 花瓣</label><label style="display:block"><input required type="radio" name="crown-q0" value="1"> 苞片</label><label style="display:block"><input required type="radio" name="crown-q0" value="2"> 雄花</label><p id="crown-feedback-0" aria-live="polite"></p></fieldset><fieldset><legend>2. 虎刺梅屬於哪一科？</legend><label style="display:block"><input required type="radio" name="crown-q1" value="0"> 仙人掌科</label><label style="display:block"><input required type="radio" name="crown-q1" value="1"> 大戟科</label><label style="display:block"><input required type="radio" name="crown-q1" value="2"> 薔薇科</label><p id="crown-feedback-1" aria-live="polite"></p></fieldset><fieldset><legend>3. 每個杯狀花序通常有幾片醒目苞片？</legend><label style="display:block"><input required type="radio" name="crown-q2" value="0"> 1</label><label style="display:block"><input required type="radio" name="crown-q2" value="1"> 2</label><label style="display:block"><input required type="radio" name="crown-q2" value="2"> 4</label><p id="crown-feedback-2" aria-live="polite"></p></fieldset><fieldset><legend>4. 四個完整杯狀花序通常有幾片苞片？</legend><label style="display:block"><input required type="radio" name="crown-q3" value="0"> 4</label><label style="display:block"><input required type="radio" name="crown-q3" value="1"> 6</label><label style="display:block"><input required type="radio" name="crown-q3" value="2"> 8</label><p id="crown-feedback-3" aria-live="polite"></p></fieldset><fieldset><legend>5. 花序數量必然是偶數嗎？</legend><label style="display:block"><input required type="radio" name="crown-q4" value="0"> 是</label><label style="display:block"><input required type="radio" name="crown-q4" value="1"> 否</label><p id="crown-feedback-4" aria-live="polite"></p></fieldset><fieldset><legend>6. 鮮豔苞片的繁殖作用？</legend><label style="display:block"><input required type="radio" name="crown-q5" value="0"> 吸收水分</label><label style="display:block"><input required type="radio" name="crown-q5" value="1"> 吸引授粉者</label><label style="display:block"><input required type="radio" name="crown-q5" value="2"> 產生尖刺</label><p id="crown-feedback-5" aria-live="polite"></p></fieldset><fieldset><legend>7. 防禦構造有哪些？</legend><label style="display:block"><input required type="radio" name="crown-q6" value="0"> 尖刺與刺激性乳汁</label><label style="display:block"><input required type="radio" name="crown-q6" value="1"> 花蜜與花粉</label><label style="display:block"><input required type="radio" name="crown-q6" value="2"> 花瓣與果實</label><p id="crown-feedback-6" aria-live="polite"></p></fieldset><button type="submit">計分</button> <button type="reset">重新測驗</button><p id="crown-score" role="status"></p></form>
+
+<script>
+(function(){
+var s=document.getElementById('crown-depth'), out=document.getElementById('crown-result'), tree=document.getElementById('crown-tree');
+function draw(){var n=Number(s.value), m=2**n;out.textContent=m+' 個末端花序，'+(2*m)+' 片苞片';var svg='';for(var l=1;l<=n;l++){for(var i=0;i<2**l;i++){var x=(i+.5)*320/2**l,px=(Math.floor(i/2)+.5)*320/2**(l-1);svg+='<line x1="'+px+'" y1="'+(145-(l-1)*110/n)+'" x2="'+x+'" y2="'+(145-l*110/n)+'" stroke="#758b66" stroke-width="2"/>';}}for(var j=0;j<m;j++){var x=(j+.5)*320/m;svg+='<ellipse cx="'+(x-7)+'" cy="35" rx="10" ry="11" fill="#b85e68"/><ellipse cx="'+(x+7)+'" cy="35" rx="10" ry="11" fill="#b85e68"/><circle cx="'+x+'" cy="35" r="4" fill="#c5a151"/>';}if(n===0)svg+='<path d="M160 145V48" stroke="#758b66" stroke-width="2"/>';tree.innerHTML=svg;}s.addEventListener('change',draw);draw();
+var f=document.getElementById('crown-quiz'), a=[1,1,1,2,1,1,0], labels=["苞片","大戟科","2","8","否","吸引授粉者","尖刺與刺激性乳汁"];f.addEventListener('submit',function(e){e.preventDefault();var data=new FormData(f), score=0;a.forEach(function(v,i){var ok=Number(data.get('crown-q'+i))===v;score+=ok?1:0;document.getElementById('crown-feedback-'+i).textContent=ok?'答對了':'正確答案：'+labels[i];});document.getElementById('crown-score').textContent='得分：'+Math.round(score/a.length*100)+' 分（'+score+'/'+a.length+'）';});f.addEventListener('reset',function(){a.forEach(function(v,i){document.getElementById('crown-feedback-'+i).textContent='';});document.getElementById('crown-score').textContent='';});
+})();
+</script>
