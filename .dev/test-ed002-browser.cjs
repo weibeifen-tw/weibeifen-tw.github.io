@@ -157,7 +157,7 @@ async function verifyReadingPreferences(page,id,theme){
  assert.equal(state.initial.font,state.initial.savedFont,id+' font after navigation');assert.deepEqual(state.initial.pressed,[state.initial.font],id+' selected font');
  assert.equal(state.initial.themeLabel,expected==='night'?'切換白天模式':'切換夜間模式',id+' theme label');
  for(const [i,x] of state.sizes.entries()){
-  assert.equal(x.actual,x.k,id+' font setting');assert.equal(x.saved,x.k,id+' font save');assert.deepEqual(x.pressed,[x.k],id+' font pressed');assert.ok(x.contrast>=4.5&&x.active>=4.5&&x.caption>=4.5&&x.quiz>=4.5,id+' low contrast '+JSON.stringify(x));assert.equal(x.overflow,false,id+' font overflow '+JSON.stringify(x));if(i)assert.ok(x.px>state.sizes[i-1].px,id+' font progression');
+  assert.equal(x.actual,x.k,id+' font setting');assert.equal(x.saved,x.k,id+' font save');assert.deepEqual(x.pressed,[x.k],id+' font pressed');assert.ok(x.contrast>=4.5&&x.active>=4.5&&(id==='earth-cooling'?x.caption===null:x.caption>=4.5)&&x.quiz>=4.5,id+' low contrast '+JSON.stringify(x));assert.equal(x.overflow,false,id+' font overflow '+JSON.stringify(x));if(i)assert.ok(x.px>state.sizes[i-1].px,id+' font progression');
  }
  assert.equal(state.restored,state.initial.font,id+' restore font');
  return state.sizes.length;
