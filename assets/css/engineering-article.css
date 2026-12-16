@@ -52,3 +52,8 @@
 .lit-body:has([data-r10-special-guide]) :is(.eng-figure,.eng-demo){box-sizing:border-box;max-width:100%;min-width:0}
 .lit-body:has([data-r10-special-guide]) svg{display:block;max-width:100%;height:auto;min-width:0;margin-inline:auto}
 .lit-body:has([data-r10-special-guide]) .eng-figure div{min-width:0}
+
+/* EL031: allow long meter equations to wrap on narrow reading screens. */
+.lit-body:has([data-el031-meter]){overflow-wrap:anywhere;word-break:normal;min-width:0}
+.lit-body:has([data-el031-meter]) :is(p,li,summary,h2,h3,figcaption){overflow-wrap:anywhere;white-space:normal;min-width:0}
+.lit-body:has([data-el031-meter]) :is(.eng-figure,details){box-sizing:border-box;max-width:100%;min-width:0}
