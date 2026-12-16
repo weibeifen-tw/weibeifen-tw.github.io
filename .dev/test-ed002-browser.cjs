@@ -118,7 +118,7 @@ async function verifyMedia(page,selector,id,altRequired=false){
 async function verifyArticleMedia(page,id){
  if(id==='earth-cooling')assert.equal(await page.locator('.lit-body img,.lit-body svg').count(),0,id+' text-only article');
  else assert.ok(await page.locator('.eng-figure img').count()>0,id+' missing teaching figure');
- const figures=await verifyMedia(page,'.lit-article img',id,true);
+ const figures=id==='earth-cooling'&&await page.locator('.lit-article img').count()===0?0:await verifyMedia(page,'.lit-article img',id,true);
  const diagrams=await page.locator('.lit-body svg').evaluateAll(es=>es.map(e=>{
   const r=e.getBoundingClientRect(),v=e.viewBox.baseVal;
   return {label:e.getAttribute('aria-label'),role:e.getAttribute('role'),viewWidth:v.width,viewHeight:v.height,width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth};
