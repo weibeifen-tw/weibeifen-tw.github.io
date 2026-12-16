@@ -15,8 +15,8 @@ quizExpected.el013=11;
 quizExpected.el009=9;
 quizExpected.el006=16;
 for(const id of ['si001','si002','si003','si004','si005','si007','me001'])quizExpected[id]=4;
-assert.equal(Object.keys(quizExpected).length,102);
-assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),357);
+assert.equal(Object.keys(quizExpected).length,103);
+assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),360);
 async function verifyQuiz(page,id,width,theme){
  if(['si009','el026','el025','el024','el023','el022','el021','el020','el019','el018','el017','el016','el015','wp014','wp015','wp016','wp017','wp018','wp019','wp020','wp021','wp022','wp023','wp024','wp025','wp026','wp027','wp028','wp029','wp030','wp031','wp032','wp033','wp034','wp035','wp036','wp037'].includes(id)){
   const questions=page.locator('.lit-body h2').filter({hasText:'紙上練習'}).locator('xpath=following-sibling::*[1][self::ol]/li');
@@ -171,7 +171,7 @@ const catalog=[
 ];
 const articleUrl=id=>'/literature/'+id+'/';
 const volumeUrl=n=>'/literature/engineering/v0'+n+'/';
-assert.equal(new Set(catalog.flat()).size,102);
+assert.equal(new Set(catalog.flat()).size,103);
 const searchRows=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../_site/assets/search.json'),'utf8')).arts;
 for(const url of [...catalog.flat().map(articleUrl),...catalog.map((_,i)=>volumeUrl(i+1))]){
  const hits=searchRows.filter(x=>x.u===url);
