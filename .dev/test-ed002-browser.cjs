@@ -6,7 +6,7 @@ const quizExpected = Object.fromEntries([
  ...[3,5,3,3,5,3,4,4,4].map((n,i)=>['ed00'+(i+1),n]),
  ...[3,3,4,3,4,3,4,3].map((n,i)=>['cad00'+(i+1),n]),
  ...[4,3,4,4,4,3].map((n,i)=>['cam00'+(i+1),n]),
- ...[['me',3],['el',26],['wp',37],['plc',4],['si',9]].flatMap(([prefix,n])=>Array.from({length:n},(_,i)=>[prefix+String(i+1).padStart(3,'0'),3]))
+ ...[['me',3],['el',27],['wp',37],['plc',4],['si',9]].flatMap(([prefix,n])=>Array.from({length:n},(_,i)=>[prefix+String(i+1).padStart(3,'0'),3]))
 ]);
 quizExpected.el008=4;
 quizExpected.el012=4;
@@ -165,7 +165,7 @@ async function verifyReadingPreferences(page,id,theme){
 const catalog=[
  ['ed001','ed002','ed003','ed004','ed005','ed006','ed007','ed008','ed009'],
  ['cad001','cad002','cad003','cad004','cad005','cad006','cad007','cad008','cam001','cam002','cam003','cam004','cam005','cam006'],
- ['me001','me002','me003'],['el001','el006','el007','el008','el009','el010','el011','el012','el013','el014','el002','el003','el004','el005','el015','el016','el017','el018','el019','el020','el021','el022','el023','el024','el025','el026'],
+ ['me001','me002','me003'],['el001','el006','el007','el008','el009','el010','el011','el012','el013','el014','el002','el003','el004','el005','el015','el016','el017','el018','el019','el020','el021','el022','el023','el024','el025','el026','el027'],
  ['wp001','wp002','wp003','wp004','wp005','wp006','wp007','wp008','wp009','wp010','wp011','wp012','wp013','wp014','wp015','wp016','wp017','wp018','wp019','wp020','wp021','wp022','wp023','wp024','wp025','wp026','wp027','wp028','wp029','wp030','wp031','wp032','wp033','wp034','wp035','wp036','wp037'],[],
  ['plc001','plc002','plc003','plc004'],['si001','si002','si003','si004','si005','si006','si007','si008','si009']
 ];
