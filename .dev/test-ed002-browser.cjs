@@ -17,7 +17,7 @@ quizExpected.el006=16;
 for(const id of ['si001','si002','si003','si004','si005','si007','me001'])quizExpected[id]=4;
 Object.assign(quizExpected,{el027:2,el028:1,el029:1,el030:1,el031:2,el032:5,el033:5});
 assert.equal(Object.keys(quizExpected).length,109);
-assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),369);
+assert.equal(Object.values(quizExpected).reduce((a,b)=>a+b,0),374);
 async function verifyQuiz(page,id,width,theme){
  if(id==='el033'){const q=page.locator('.lit-body h2').filter({hasText:'觀念練習'}).locator('xpath=following-sibling::*[1][self::ol]/li');assert.equal(await q.count(),5);const d=page.locator('[data-capacitor-demo]');assert.match(await d.locator('[role=status]').textContent(),/26\.53 Ω/);await d.locator('input[type=range]').first().fill('120');assert.match(await d.locator('[role=status]').textContent(),/13\.26 Ω/);await d.locator('select').selectOption({index:1});assert.match(await d.locator('[role=status]').textContent(),/4\.41 V/);return 5;}
 
