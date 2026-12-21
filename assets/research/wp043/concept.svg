@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="title desc">
+  <title id="title">三顆電驛的啟動與自保持支路</title>
+  <desc id="desc">每組有兩個並聯接點，上路讓線圈啟動，下路由線圈自身接點維持。所有串聯條件都必須成立。</desc>
+  <rect width="480" height="500" rx="12" fill="#f4f7f8"/>
+  <text x="240" y="35" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="bold" fill="#213845">三顆電驛的自保持</text>
+  <g font-family="sans-serif" font-size="15" fill="#435d6b" text-anchor="middle">
+    <text x="92" y="65">串聯條件</text>
+    <text x="252" y="65">上路啟動、下路保持</text>
+    <text x="422" y="65">線圈</text>
+  </g>
+  <g transform="translate(0 77)" font-family="sans-serif" text-anchor="middle">
+    <rect x="14" y="0" width="452" height="121" rx="8" fill="#fff" stroke="#cfdce1"/>
+    <rect x="25" y="39" width="126" height="50" rx="6" fill="#ecf1f4"/>
+    <g fill="#213845" font-size="16">
+      <text x="88" y="69">R2 11–8（b）</text>
+      <text x="265" y="22">R3 3–6（a）</text>
+      <text x="265" y="112" fill="#24584d">R1 11–7（a）</text>
+      <text x="421" y="70" font-weight="bold">R1</text>
+    </g>
+    <g fill="none" stroke="#315364" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 64h28m0 0V38h76m20 0h76v52m0 -26h44m-140 -35v18m20 -18v18"/>
+      <path d="M179 64v26h76m20 0h76m-96 -9v18m20 -18v18" stroke="#347568"/>
+      <circle cx="421" cy="64" r="25"/>
+    </g>
+    <g fill="#315364"><circle cx="179" cy="64" r="4"/><circle cx="351" cy="64" r="4"/></g>
+  </g>
+  <g transform="translate(0 205)" font-family="sans-serif" text-anchor="middle">
+    <rect x="14" y="0" width="452" height="121" rx="8" fill="#fff" stroke="#cfdce1"/>
+    <rect x="25" y="39" width="126" height="50" rx="6" fill="#ecf1f4"/>
+    <g fill="#213845" font-size="16">
+      <text x="88" y="60">PB1 37–38（b）</text>
+      <text x="88" y="80">R3 1–5（b）</text>
+      <text x="265" y="22">R1 6–10（a）</text>
+      <text x="265" y="112" fill="#24584d">R2 3–6（a）</text>
+      <text x="421" y="70" font-weight="bold">R2</text>
+    </g>
+    <g fill="none" stroke="#315364" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 64h28m0 0V38h76m20 0h76v52m0 -26h44m-140 -35v18m20 -18v18"/>
+      <path d="M179 64v26h76m20 0h76m-96 -9v18m20 -18v18" stroke="#347568"/>
+      <circle cx="421" cy="64" r="25"/>
+    </g>
+    <g fill="#315364"><circle cx="179" cy="64" r="4"/><circle cx="351" cy="64" r="4"/></g>
+  </g>
+  <g transform="translate(0 333)" font-family="sans-serif" text-anchor="middle">
+    <rect x="14" y="0" width="452" height="121" rx="8" fill="#fff" stroke="#cfdce1"/>
+    <rect x="25" y="39" width="126" height="50" rx="6" fill="#ecf1f4"/>
+    <g fill="#213845" font-size="16">
+      <text x="88" y="60">PB1 37–38（b）</text>
+      <text x="88" y="80">R2 1–5（b）</text>
+      <text x="265" y="22">R1 1–9（b）</text>
+      <text x="265" y="112" fill="#24584d">R3 1–4（a）</text>
+      <text x="421" y="70" font-weight="bold">R3</text>
+    </g>
+    <g fill="none" stroke="#315364" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 64h28m0 0V38h76m20 0h76v52m0 -26h44m-140 -35v18m20 -18v18m-24 1 30 -20"/>
+      <path d="M179 64v26h76m20 0h76m-96 -9v18m20 -18v18" stroke="#347568"/>
+      <circle cx="421" cy="64" r="25"/>
+    </g>
+    <g fill="#315364"><circle cx="179" cy="64" r="4"/><circle cx="351" cy="64" r="4"/></g>
+  </g>
+</svg>
