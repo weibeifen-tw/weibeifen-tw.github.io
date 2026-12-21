@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 296" role="img" aria-labelledby="title desc">
+  <title id="title">MC1 的三條供電路</title>
+  <desc id="desc">ON 按鈕、R 常開及 MC2 常開並聯在控制電源與 MC1 的 A1 之間。</desc>
+  <rect width="480" height="296" rx="12" fill="#f3f6f6"/>
+  <g font-family="sans-serif" font-size="19" fill="#203846" text-anchor="middle">
+    <text x="94" y="40">控制電源</text>
+    <text x="390" y="40">到 MC1 的 A1</text>
+    <text x="238" y="94">ON 按鈕</text>
+    <text x="238" y="165">R 常開（橘框）</text>
+    <text x="238" y="237">MC2 常開（紅框）</text>
+  </g>
+  <g stroke="#385768" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M94 59V257M390 59V257M94 114H226M250 114H390M94 185H226M250 185H390M94 257H226M250 257H390"/>
+    <path d="M226 105V123M250 105V123M226 176V194M250 176V194M226 248V266M250 248V266"/>
+  </g>
+  <g fill="#385768">
+    <circle cx="94" cy="114" r="4"/><circle cx="94" cy="185" r="4"/><circle cx="94" cy="257" r="4"/>
+    <circle cx="390" cy="114" r="4"/><circle cx="390" cy="185" r="4"/><circle cx="390" cy="257" r="4"/>
+  </g>
+</svg>
