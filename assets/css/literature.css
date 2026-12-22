@@ -186,3 +186,25 @@ html[data-theme="night"] .lit-article .eng-article-nav a.r-next small{color:var(
 .lit-article .eng-article-nav .off{opacity:1;color:var(--sub);border-style:dashed}
 .lit-article .eng-article-nav a:hover,.lit-article .eng-article-nav a:focus-visible{border-color:var(--ink)}
 .eng-recent-note{font-size:14px;line-height:1.6;color:var(--sub);margin:8px 0 0;overflow-wrap:anywhere}.eng-recent-note[hidden]{display:none}.ind-volume-toc .lit-card.eng-recent-current{outline:2px solid var(--ink);outline-offset:-2px}.eng-recent-mark{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-top:4px}
+
+/* Research article footer V1.0 — scoped to articles, not novels or volume pages. */
+.lit-article .lit-sec{margin-top:28px;padding-top:20px}
+.lit-article .lit-refs{border-top:0;padding-top:0;margin-block:28px 0}
+.lit-article .research-refs{border:1px solid var(--line);border-radius:12px;padding:0 14px;min-width:0}
+.lit-article .research-refs>summary{padding:14px 0;line-height:1.6;min-height:44px;box-sizing:border-box}
+.lit-article .research-refs ol{margin:0 0 16px;padding-left:1.4em;overflow-wrap:anywhere}
+.lit-article .research-refs li{scroll-margin-top:90px;margin:8px 0;line-height:1.8}
+.lit-article .r-nav{margin-top:28px;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.lit-article .r-nav.research-nav-single{grid-template-columns:minmax(0,1fr)}
+.lit-article .r-nav a{padding:16px;gap:8px;min-width:0;overflow-wrap:anywhere;text-align:left;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.lit-article .r-nav a span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.6}
+.lit-article .r-nav a small{color:var(--sub);opacity:1}
+html[data-theme="night"] .lit-article .r-nav a.r-next{background:var(--bg);border-color:var(--line);color:var(--ink)}
+html[data-theme="night"] .lit-article .r-nav a.r-next small{color:var(--sub);opacity:1}
+.lit-article .r-nav a:hover,.lit-article .r-nav a:focus-visible{border-color:var(--ink)}
+.lit-article .lit-rel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.lit-article .lit-rel li{min-width:0}
+.lit-article .lit-rel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line);box-sizing:border-box;overflow-wrap:anywhere;line-height:1.65}
+.lit-article .lit-rel a::after{content:"›";color:var(--sub);flex:none}
+.lit-article .research-actions{margin-top:28px}
+@media(max-width:767px){.lit-article .r-nav,.lit-article .eng-article-nav,.lit-article .lit-rel{grid-template-columns:minmax(0,1fr)}}
