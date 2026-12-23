@@ -19,7 +19,7 @@
 .lit-time{background:none!important;color:var(--sub)}
 .lit-cover{display:block;width:100%;height:auto;margin:0 0 14px;border-radius:12px}
 .lit-summary{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--chip);font-size:15px;line-height:1.8}
-.lit-body{font-size:16px;line-height:1.95}
+.lit-body:not(.wb-reader-text){font-size:16px;line-height:1.95}
 .lit-body h2{margin:1.6em 0 .6em;font-family:"Noto Serif TC",serif;font-size:20px;scroll-margin-top:72px}
 .lit-body img{max-width:100%;height:auto}
 .lit-body .cite{font-size:.75em}
@@ -180,13 +180,15 @@ a.rz-in:hover .rz-t{text-decoration:underline}
 /* Research article footer V1.0 — scoped to articles, not novels or volume pages. */
 .lit-article .lit-sec{margin-top:28px;padding-top:20px}
 .lit-article .lit-refs{border-top:0;padding-top:0;margin-block:28px 0}
-.lit-article .research-refs{border:1px solid var(--line);border-radius:12px;padding:0 14px;min-width:0}
-.lit-article .research-refs>summary{padding:14px 0;line-height:1.6;min-height:44px;box-sizing:border-box}
+.lit-article .research-refs,.reader-extra{border:0;border-block-start:1px solid var(--line);border-radius:0;padding:0;min-width:0}
+.lit-article .research-refs>summary,.reader-extra>summary{padding:10px 0;line-height:1.6;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:600}
 .lit-article .research-refs ol{margin:0 0 16px;padding-left:1.4em;overflow-wrap:anywhere}
 .lit-article .research-refs li{scroll-margin-top:90px;margin:8px 0;line-height:1.8}
-.lit-article .lit-rel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.lit-article .lit-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:0;list-style:none;padding:0;margin:0}
 .lit-article .lit-rel li{min-width:0}
 .lit-article .lit-rel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line);box-sizing:border-box;overflow-wrap:anywhere;line-height:1.65}
 .lit-article .lit-rel a::after{content:"›";color:var(--sub);flex:none}
-.lit-article .research-actions{margin-top:28px}
-@media(max-width:767px){.lit-article .lit-rel{grid-template-columns:minmax(0,1fr)}}
+
+
+
+.reader-extra{margin-top:12px}.reader-source-note{font-size:14px;line-height:1.8}.reader-source-note h3{font-size:14px;margin:0 0 6px}
