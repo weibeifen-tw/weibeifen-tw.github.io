@@ -11,7 +11,10 @@ for(let i=0;i<paths.length;i++){
  assert.ok(a>=0&&b>a,paths[i]);
  const expected=before.slice(0,a)+replacements[i]+before.slice(b);
  const actual=read(paths[i]);
- if(i===0)assert.equal(actual,expected.replace('      - name: T03 Chromium 隔離瀏覽器整合','      - name: V3.1 10 共用建置與安全關卡一致性\n        run: node .dev/test-v31-build-common.cjs\n\n      - name: T03 Chromium 隔離瀏覽器整合'));
+ const v4Step="      - name: V4 全站共用閱讀版型一致性\n        run: CHROME_PATH=\"$(command -v google-chrome || command -v chromium)\" node .dev/test-v4-shared-reader.cjs\n\n";
+ if(i===0){assert.equal(actual.split(v4Step).length,2,'V4 mandatory reader gate');}
+ const comparable=i===0?actual.replace(v4Step,''):actual;
+ if(i===0)assert.equal(comparable,expected.replace('      - name: T03 Chromium 隔離瀏覽器整合','      - name: V3.1 10 共用建置與安全關卡一致性\n        run: node .dev/test-v31-build-common.cjs\n\n      - name: T03 Chromium 隔離瀏覽器整合'));
  else assert.equal(actual,expected,paths[i]+' unchanged triggers, gates, permissions and tests');
 }
 const action=yaml.load(read('.github/actions/build-site/action.yml'));
