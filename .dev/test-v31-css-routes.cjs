@@ -7,7 +7,9 @@ const old=cp.execFileSync('git',['show',baseline+':assets/style.css'],{encoding:
 const oldMedia=cp.execFileSync('git',['show',baseline+':assets/css/novel-media.css'],{encoding:'utf8'});
 function split(old){const groups={about:[],privacy:[],story:[],retired:[]},rest=[];for(const l of old.split('\n')){if(/^\.(?:about\b|ab-)/.test(l))groups.about.push(l);else if(/^\.privacy\b/.test(l))groups.privacy.push(l);else if(/^\.sv(?:[-\[{])|^@keyframes sv-fill|^@media \(prefers-reduced-motion:reduce\)\{\.sv-bars/.test(l))groups.story.push(l);else if(/^\.wk-/.test(l))groups.retired.push(l);else rest.push(l);}return {groups,rest};}
 const {groups,rest}=split(old);
-assert.equal(read('assets/style.css'),rest.join('\n'),'unchanged shared CSS');
+// V4 reviewed shared-reader changes are pinned to the exact immutable commit.
+const v4=cp.execFileSync('git',['show','f81a18262b28cde4114e93d40e4a55ddedc95324:assets/style.css'],{encoding:'utf8'});
+assert.equal(read('assets/style.css'),v4,'shared CSS must match reviewed V4 baseline');
 for(const name of ['about','privacy'])assert.equal(read('assets/css/'+name+'.css'),groups[name].join('\n')+'\n');
 assert.equal(read('assets/css/novel-media.css'),oldMedia+'\n'+groups.story.join('\n')+'\n');
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);}
