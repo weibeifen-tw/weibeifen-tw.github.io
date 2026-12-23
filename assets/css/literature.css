@@ -1,6 +1,6 @@
 /* literature 頁專用樣式（V1.0 S04 由 style.css 拆出，只在該頁載入） */
 /* 文學專區（P06） */
-.lit-list,.lit-article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:12px}
+.lit-list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-bottom:12px}
 .lit-list .ov-h{margin-top:0}
 .lit-empty,.lit-none{margin:18px 0 4px;color:var(--sub);font-size:15px}
 .lit-cards{display:flex;flex-direction:column;margin-top:6px}
@@ -19,7 +19,7 @@
 .lit-time{background:none!important;color:var(--sub)}
 .lit-cover{display:block;width:100%;height:auto;margin:0 0 14px;border-radius:12px}
 .lit-summary{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--chip);font-size:15px;line-height:1.8}
-.lit-body{font-size:16px;line-height:1.95}
+.lit-body:not(.wb-reader-text){font-size:16px;line-height:1.95}
 .lit-body h2{margin:1.6em 0 .6em;font-family:"Noto Serif TC",serif;font-size:20px;scroll-margin-top:72px}
 .lit-body img{max-width:100%;height:auto}
 .lit-body .cite{font-size:.75em}
@@ -36,7 +36,7 @@ html[data-fs="s"] .lit-body:not(.wb-reader-text){font-size:15px}
 html[data-fs="m"] .lit-body:not(.wb-reader-text){font-size:16px}
 html[data-fs="l"] .lit-body:not(.wb-reader-text){font-size:18px}
 html[data-fs="l"] .lit-summary{font-size:16px}
-body.lit-reading .lit-article{background:var(--card)}
+
 body.lit-reading .lit-body details.spoiler{border-color:var(--line)}
 @media (max-width:480px){.lit-reading .r-tools{gap:6px}}
 body.lit-reading .nv-tags li{color:var(--sub)}
@@ -171,40 +171,24 @@ a.rz-in:hover .rz-t{text-decoration:underline}
 
 /* V1.7: research adapters use the same chapter rows and reading controls as novels. */
 @media(min-width:1024px){.ind-book .shelf.ind-shelf .bk{flex-basis:calc((100% - 60px)/6)}}
-.ind-volume-page .ind-volume-head .ind-cover{width: min(45%,420px);flex:none}.ind-volume-page .ind-volume-head .ind-cover img{width:100%;aspect-ratio:auto;object-fit:contain}.ind-volume-page .ind-volume-toc{padding:0}.ind-volume-toc .chapter.toc,.r-toc[data-static-toc] .chapter.toc{border-radius:0;border-bottom:1px solid var(--line)}.ind-volume-toc .ind-pending,.r-toc[data-static-toc] .ind-pending{opacity:.55;cursor:default}.ind-pending small{flex:none;white-space:nowrap}.r-toc[data-static-toc] .r-toc-list{padding:0}.r-toc[data-static-toc] .r-toc-list a{border-radius:0}.wb-volume-progress{width:100%;height:8px;accent-color:var(--accent)}.lit-body.wb-reader-text{max-width:none}.lit-article:has(.wb-reader-text) .r-nav{--c:var(--ink)}@media(max-width:767px){.ind-volume-page .ind-volume-head .ind-cover{width:100%}}
+.ind-volume-page .ind-volume-head .ind-cover{width: min(45%,420px);flex:none}.ind-volume-page .ind-volume-head .ind-cover img{width:100%;aspect-ratio:auto;object-fit:contain}.ind-volume-page .ind-volume-toc{padding:0}.ind-volume-toc .chapter.toc,.r-toc[data-static-toc] .chapter.toc{border-radius:0;border-bottom:1px solid var(--line)}.ind-volume-toc .ind-pending,.r-toc[data-static-toc] .ind-pending{opacity:.55;cursor:default}.ind-pending small{flex:none;white-space:nowrap}.r-toc[data-static-toc] .r-toc-list{padding:0}.r-toc[data-static-toc] .r-toc-list a{border-radius:0}.wb-volume-progress{width:100%;height:8px;accent-color:var(--accent)}.lit-body.wb-reader-text{max-width:none}@media(max-width:767px){.ind-volume-page .ind-volume-head .ind-cover{width:100%}}
 
 .research-version-toggle,.research-info-links button{border:0;background:none;color:var(--sub);font:inherit;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.research-version-log{margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px}.research-version-log[hidden]{display:none}.research-info-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:12px}.research-info-dialog{max-width:min(90vw,560px);max-height:80vh;overflow:auto;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}.research-info-dialog::backdrop{background:#0006}.research-info-dialog h2{margin-top:0}.research-info-dialog p{line-height:1.8}.research-info-dialog form{text-align:right}
 
-/* Engineering chapter navigation: independent of novel accent, full titles. */
-.lit-article .eng-article-nav{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-.lit-article .eng-article-nav a,.lit-article .eng-article-nav .off{padding:12px;min-width:0;overflow-wrap:anywhere}
-.lit-article .eng-article-nav a span,.lit-article .eng-article-nav .off span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
-.lit-article .eng-article-nav a.r-next,.lit-article .eng-article-nav a.r-prev{background:var(--bg);border-color:var(--line);color:var(--ink)}
-.lit-article .eng-article-nav a.r-next small,.lit-article .eng-article-nav a.r-prev small{color:var(--sub);opacity:1}
-html[data-theme="night"] .lit-article .eng-article-nav a.r-next,html[data-theme="night"] .lit-article .eng-article-nav a.r-prev{background:var(--bg);border-color:var(--line);color:var(--ink)}
-html[data-theme="night"] .lit-article .eng-article-nav a.r-next small{color:var(--sub);opacity:1}
-.lit-article .eng-article-nav .off{opacity:1;color:var(--sub);border-style:dashed}
-.lit-article .eng-article-nav a:hover,.lit-article .eng-article-nav a:focus-visible{border-color:var(--ink)}
 .eng-recent-note{font-size:14px;line-height:1.6;color:var(--sub);margin:8px 0 0;overflow-wrap:anywhere}.eng-recent-note[hidden]{display:none}.ind-volume-toc .lit-card.eng-recent-current{outline:2px solid var(--ink);outline-offset:-2px}.eng-recent-mark{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-top:4px}
 
 /* Research article footer V1.0 — scoped to articles, not novels or volume pages. */
 .lit-article .lit-sec{margin-top:28px;padding-top:20px}
 .lit-article .lit-refs{border-top:0;padding-top:0;margin-block:28px 0}
-.lit-article .research-refs{border:1px solid var(--line);border-radius:12px;padding:0 14px;min-width:0}
-.lit-article .research-refs>summary{padding:14px 0;line-height:1.6;min-height:44px;box-sizing:border-box}
+.lit-article .research-refs,.reader-extra{border:0;border-block-start:1px solid var(--line);border-radius:0;padding:0;min-width:0}
+.lit-article .research-refs>summary,.reader-extra>summary{padding:10px 0;line-height:1.6;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:600}
 .lit-article .research-refs ol{margin:0 0 16px;padding-left:1.4em;overflow-wrap:anywhere}
 .lit-article .research-refs li{scroll-margin-top:90px;margin:8px 0;line-height:1.8}
-.lit-article .r-nav{margin-top:28px;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-.lit-article .r-nav.research-nav-single{grid-template-columns:minmax(0,1fr)}
-.lit-article .r-nav a{padding:16px;gap:8px;min-width:0;overflow-wrap:anywhere;text-align:left;background:var(--bg);color:var(--ink);border-color:var(--line)}
-.lit-article .r-nav a span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.6}
-.lit-article .r-nav a small{color:var(--sub);opacity:1}
-html[data-theme="night"] .lit-article .r-nav a.r-next{background:var(--bg);border-color:var(--line);color:var(--ink)}
-html[data-theme="night"] .lit-article .r-nav a.r-next small{color:var(--sub);opacity:1}
-.lit-article .r-nav a:hover,.lit-article .r-nav a:focus-visible{border-color:var(--ink)}
-.lit-article .lit-rel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.lit-article .lit-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:0;list-style:none;padding:0;margin:0}
 .lit-article .lit-rel li{min-width:0}
 .lit-article .lit-rel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line);box-sizing:border-box;overflow-wrap:anywhere;line-height:1.65}
 .lit-article .lit-rel a::after{content:"›";color:var(--sub);flex:none}
-.lit-article .research-actions{margin-top:28px}
-@media(max-width:767px){.lit-article .r-nav,.lit-article .eng-article-nav,.lit-article .lit-rel{grid-template-columns:minmax(0,1fr)}}
+
+
+
+.reader-extra{margin-top:12px}.reader-source-note{font-size:14px;line-height:1.8}.reader-source-note h3{font-size:14px;margin:0 0 6px}
