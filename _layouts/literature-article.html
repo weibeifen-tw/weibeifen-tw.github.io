@@ -50,7 +50,7 @@ page_js: lit-research
 {% elsif page.series_key == 'indigenous-history' %}
   {% assign back_url = '/literature/indigenous/v0' | append: page.volume_no | append: '/' %}
 {% endif %}
-<article class="lit-article page-box">
+<article class="lit-article reader-surface">
   {% if page.series_key == 'indigenous-history' %}
   <details class="r-toc" data-static-toc><summary>目錄</summary><div class="r-toc-list chapters">{% include research-volume-toc.html volume=page.volume_no %}</div></details>
   {% elsif h2parts.size > 1 or eng_volume %}
@@ -92,7 +92,7 @@ page_js: lit-research
   <img class="lit-cover" src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" decoding="async">
   {%- endif %}
   {%- if page.description and page.description != '' %}<p class="lit-summary">{{ page.description | escape }}</p>{% endif %}
-  <div class="lit-body{% if page.series_key == 'indigenous-history' %} wb-reader-text{% endif %}">
+  <div class="lit-body wb-reader-text">
 {% if eng_volume %}{{ content | replace: '<table', '<div class="eng-table-scroll" role="region" aria-label="資料表格（可橫向滑動）" tabindex="0"><table' | replace: '</table>', '</table></div>' }}{% else %}{{ content }}{% endif %}
   </div>
   {%- if page.references and page.references.size > 0 %}
