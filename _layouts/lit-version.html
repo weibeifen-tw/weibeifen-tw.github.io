@@ -18,12 +18,12 @@ page_js: lit-research
   正文只存完整文字，不得自動改寫；舊版引用依 ev_map 檢查，對不上顯示「歷史引用對應無法確認」。
 {%- endcomment -%}
 {%- assign cur = site.literature | where: "slug", page.article | first -%}
-<article class="lit-article page-box lit-old" data-current="{% if cur %}{{ cur.url | relative_url }}{% endif %}">
+<article class="lit-article reader-surface lit-old" data-current="{% if cur %}{{ cur.url | relative_url }}{% endif %}">
   <a class="nv-back" href="{% if cur %}{{ cur.url | relative_url }}{% else %}{{ '/literature/' | relative_url }}{% endif %}">← 回到現行版本</a>
   <p class="lit-old-banner" role="note">這是舊版本 <b>{{ page.version | escape }}</b>（{{ page.date | date: '%Y-%m-%d' }}）。內容保留當時的正文，可能已經修訂；研究證據以現行卡片核對，無法確認對應的會標示出來。</p>
   <h1 class="lit-title">{{ page.title | escape }}</h1>
   {%- if page.note %}<p class="lit-summary">修訂摘要：{{ page.note | escape }}</p>{% endif %}
-  <div class="lit-body">
+  <div class="lit-body wb-reader-text">
 {{ content }}
   </div>
   <section class="lit-sec lit-cmp" id="compare" aria-labelledby="cmp-h">
