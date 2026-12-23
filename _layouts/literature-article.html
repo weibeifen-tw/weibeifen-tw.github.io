@@ -92,21 +92,37 @@ page_js: lit-research
   <img class="lit-cover" src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | default: page.title | escape }}" decoding="async">
   {%- endif %}
   {%- if page.description and page.description != '' %}<p class="lit-summary">{{ page.description | escape }}</p>{% endif %}
+  {% assign wb_body = content %}{% assign wb_source_note = '' %}
+  {% assign wb_source_marker = '<details><summary>來源說明與查證限制</summary>' %}
+  {% if content contains wb_source_marker %}
+    {% assign wb_source_parts = content | split: wb_source_marker %}
+    {% if wb_source_parts.size == 2 %}
+      {% assign wb_source_tail = wb_source_parts.last | split: '</details>' %}
+      {% assign wb_after_source = wb_source_tail | slice: 1, 100 | join: '</details>' | strip %}
+      {% if wb_source_tail.size <= 2 and wb_after_source == '' %}
+        {% assign wb_source_note = wb_source_tail.first %}
+        {% assign wb_body = wb_source_parts.first %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
   <div class="lit-body wb-reader-text">
-{% if eng_volume %}{{ content | replace: '<table', '<div class="eng-table-scroll" role="region" aria-label="資料表格（可橫向滑動）" tabindex="0"><table' | replace: '</table>', '</table></div>' }}{% else %}{{ content }}{% endif %}
+{% if eng_volume %}{{ wb_body | replace: '<table', '<div class="eng-table-scroll" role="region" aria-label="資料表格（可橫向滑動）" tabindex="0"><table' | replace: '</table>', '</table></div>' }}{% else %}{{ wb_body }}{% endif %}
   </div>
-  {%- if page.references and page.references.size > 0 %}
+  {%- if page.references.size > 0 or wb_source_note != '' or page.research_limits %}
   <section class="lit-sec lit-refs">
-    <details class="research-refs"><summary>參考資料（{{ page.references.size }}）</summary>
+    <details class="research-refs"><summary>參考資料與來源{% if page.references.size > 0 %}（{{ page.references.size }}）{% endif %}</summary>
+    {% if wb_source_note != '' %}<div class="reader-source-note"><h3>來源說明與查證限制</h3>{{ wb_source_note }}</div>{% endif %}
+    {% if page.research_limits %}<div class="research-limits"><h3>本篇研究限制</h3><p>{{ page.research_limits | escape }}</p></div>{% endif %}
+    {% if page.references.size > 0 %}
     <ol>
     {%- for r in page.references -%}
       <li id="ref-{{ forloop.index }}">{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title | escape }}</a>{% else %}{{ r.title | escape }}{% endif %}{% if r.publisher %}<span class="lit-pub">，{{ r.publisher | escape }}</span>{% endif %}</li>
     {%- endfor -%}
     </ol>
+    {% endif %}
     </details>
   </section>
   {%- endif %}
-  {% if page.research_limits %}<section class="lit-sec research-limits"><h2 class="lit-h">本篇研究限制</h2><p>{{ page.research_limits | escape }}</p></section>{% endif %}
   {%- comment -%} 原住民族專區 DEV-03：研究證據（現行卡片；L3 撤回不顯示）。無 JS 也能讀；有 JS 時點正文的證據標記開面板（手機底部、電腦側邊） {%- endcomment -%}
   {%- assign evcards = site.data.evidence[page.article_id] -%}
   {%- if page.article_id and evcards.size > 0 %}
@@ -179,23 +195,20 @@ page_js: lit-research
   {%- assign lpv = nil -%}{%- assign lnx = nil -%}{%- assign lhit = false -%}
   {%- for a in seq -%}{%- if lhit -%}{%- assign lnx = a -%}{%- break -%}{%- endif -%}{%- if a.url == page.url -%}{%- assign lhit = true -%}{%- else -%}{%- assign lpv = a -%}{%- endif -%}{%- endfor -%}
   {% if eng_volume or page.series_key == 'indigenous-history' %}{% assign wb_back_label = '返回卷冊' %}{% else %}{% assign wb_back_label = '返回研究專區' %}{% endif %}
-  {% include reader-ending.html prev=lpv next=lnx back_url=back_url back_label=wb_back_label engineering=eng_volume %}
   {%- capture rel_novels -%}
   {%- for nid in page.related_novels -%}{%- assign n = site.data.novels[nid] -%}{%- if n -%}
     {%- assign col = '#6b665c' -%}{%- for ch in site.data.characters -%}{%- if ch[1].novel == nid or ch[1].also contains nid -%}{%- assign col = ch[1].color -%}{%- break -%}{%- endif -%}{%- endfor -%}
     <li><a href="{{ '/novel/' | append: nid | append: '/' | relative_url }}" style="color:{{ col }}">《{{ n.title }}》</a></li>
   {%- endif -%}{%- endfor -%}
   {%- endcapture -%}
-  {%- if rel_novels != '' %}
-  <section class="lit-sec"><h2 class="lit-h">相關小說</h2><ul class="lit-rel">{{ rel_novels }}</ul></section>
-  {%- endif %}
   {%- capture rel_arts -%}
   {%- for aid in page.related_articles -%}{%- assign a = site.literature | where: "slug", aid | first -%}{%- if a and a.url != page.url -%}
     <li><a href="{{ a.url | relative_url }}">{{ a.title | escape }}</a></li>
   {%- endif -%}{%- endfor -%}
   {%- endcapture -%}
-  {%- if rel_arts != '' %}
-  <section class="lit-sec"><h2 class="lit-h">相關文章</h2><ul class="lit-rel">{{ rel_arts }}</ul></section>
-  {%- endif %}
+  {% if rel_novels != '' or rel_arts != '' %}
+  <details class="reader-extra reader-related"><summary>延伸閱讀</summary><ul class="lit-rel">{{ rel_novels }}{{ rel_arts }}</ul></details>
+  {% endif %}
+  {% include reader-ending.html prev=lpv next=lnx back_url=back_url back_label=wb_back_label engineering=eng_volume %}
   <div class="research-actions r-acts">{% capture research_url %}{{ page.url | relative_url }}{% endcapture %}{% include actions.html key=page.url url=research_url notalk=true cmt=true norepost=true %}</div>
 </article>
