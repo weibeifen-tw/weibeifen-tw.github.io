@@ -95,7 +95,7 @@ const formulaSamples={
  el003:['PF＝P/S','I＝Pout÷(√3×V線×PF×η)','1036÷(√3×220)≈2.72 A'],
  el005:['75÷24＝3.125 A','24×1.5＝36 W'],
  wp003:['17.620×1.5＝26.430 A'],
- wp004:['R＝ρL/A','P＝I²R＝2²×1＝4 W','d＝0.130 × 92^((36−n)/39) mm']
+ wp004:['R＝ρL/A','P＝I²R＝2²×1＝4 W','d＝0.127 × 92^((36−n)/39) mm']
 };
 async function verifyMedia(page,selector,id,altRequired=false){
  const images=page.locator(selector);
