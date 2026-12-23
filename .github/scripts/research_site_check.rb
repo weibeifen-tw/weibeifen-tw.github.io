@@ -76,7 +76,7 @@ engineering.each do |vol|
     t.("工程文章 #{article_url} 篇號一致", article_page.match?(/冊・第 #{index + 1} 篇<\/p>/))
     prev = expected[index - 1] if index > 0
     next_url = expected[index + 1] || url
-    t.("工程文章 #{article_url} 上下篇順序", (index == 0 ? article_page.include?('class="r-prev off"') : article_page.include?("class=\"r-prev\" href=\"#{prev}\"")) && article_page.include?("class=\"r-next\" href=\"#{next_url}\""))
+    t.("工程文章 #{article_url} 上下篇順序", (index == 0 ? !article_page.match?(/<a\b[^>]*class="r-prev"[^>]*>/) : article_page.include?("class=\"r-prev\" href=\"#{prev}\"")) && article_page.include?("class=\"r-next\" href=\"#{next_url}\""))
   end
 end
 t.('研究會員索引僅包含現行公開卷冊與文章', registry.keys.sort == expected_registry.sort)
