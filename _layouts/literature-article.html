@@ -178,11 +178,8 @@ page_js: lit-research
   {%- endif %}
   {%- assign lpv = nil -%}{%- assign lnx = nil -%}{%- assign lhit = false -%}
   {%- for a in seq -%}{%- if lhit -%}{%- assign lnx = a -%}{%- break -%}{%- endif -%}{%- if a.url == page.url -%}{%- assign lhit = true -%}{%- else -%}{%- assign lpv = a -%}{%- endif -%}{%- endfor -%}
-  <div class="r-end" aria-hidden="true"><span></span><span></span><span></span></div>
-  <nav class="r-nav{% if eng_volume %} eng-article-nav{% endif %}{% unless lpv %} research-nav-single{% endunless %}" aria-label="上一篇、下一篇">
-  {% if lpv %}<a class="r-prev" href="{{ lpv.url | relative_url }}"><small>← 上一篇</small><span>{{ lpv.title | escape }}</span></a>{% endif %}
-  {% if lnx %}<a class="r-next" href="{{ lnx.url | relative_url }}"><small>下一篇 →</small><span>{{ lnx.title | escape }}</span></a>{% else %}<a class="r-next" href="{{ back_url | relative_url }}"><small>目前最後一篇</small><span>{% if eng_volume or page.series_key == 'indigenous-history' %}返回卷冊{% else %}返回研究專區{% endif %} →</span></a>{% endif %}
-  </nav>
+  {% if eng_volume or page.series_key == 'indigenous-history' %}{% assign wb_back_label = '返回卷冊' %}{% else %}{% assign wb_back_label = '返回研究專區' %}{% endif %}
+  {% include reader-ending.html prev=lpv next=lnx back_url=back_url back_label=wb_back_label engineering=eng_volume %}
   {%- capture rel_novels -%}
   {%- for nid in page.related_novels -%}{%- assign n = site.data.novels[nid] -%}{%- if n -%}
     {%- assign col = '#6b665c' -%}{%- for ch in site.data.characters -%}{%- if ch[1].novel == nid or ch[1].also contains nid -%}{%- assign col = ch[1].color -%}{%- break -%}{%- endif -%}{%- endfor -%}
