@@ -76,10 +76,15 @@ end
 chapters = 0
 Dir.glob(File.join(site, 't', '*', 'index.html')).sort.each do |path|
   html = File.read(path)
-  next unless html.include?('class="chapter read"')
-  chapters += 1
   slug = File.basename(File.dirname(path))
-  novel_id = html[/<article[^>]+data-novel="([^"]+)"/, 1]
+  article = html.scan(/<article\b[^>]*>/i).find do |tag|
+    classes = tag[/\bclass="([^"]*)"/, 1].to_s.split
+    %w[chapter read].all? { |name| classes.include?(name) }
+  end
+  check.call(!article.nil?, "#{slug}: missing rendered chapter article")
+  next unless article
+  chapters += 1
+  novel_id = article[/\bdata-novel="([^"]+)"/, 1]
   check.call(ids.include?(novel_id), "#{slug}: unknown novel #{novel_id}") unless ids.include?(novel_id)
   check.call(html.scan(/<meta name="description"/).size == 1, "#{slug}: wrong meta description count")
   check.call(html.scan(/<link rel="canonical"/).size == 1, "#{slug}: wrong canonical count")
