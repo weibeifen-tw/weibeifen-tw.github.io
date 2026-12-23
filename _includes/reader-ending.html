@@ -1,0 +1,6 @@
+{%- comment -%} Shared reader ending. Adapters supply navigation data, not visual markup. {%- endcomment -%}
+<div class="r-end" aria-hidden="true"><span></span><span></span><span></span></div>
+<nav class="r-nav{% if include.engineering %} eng-article-nav{% endif %}" aria-label="上一篇、下一篇">
+  {% if include.prev %}<a class="r-prev" href="{{ include.prev.url | relative_url }}"><small>← 上一篇</small><span>{{ include.prev.title | escape }}</span></a>{% endif %}
+  {% if include.next %}<a class="r-next" href="{{ include.next.url | relative_url }}"><small>下一篇 →</small><span>{{ include.next.title | escape }}</span></a>{% elsif include.back_url %}<a class="r-next" href="{{ include.back_url | relative_url }}"><small>目前最後一篇</small><span>{{ include.back_label | escape }} →</span></a>{% endif %}
+</nav>
