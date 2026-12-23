@@ -26,7 +26,7 @@ volumes:
     title: "工業配線與配盤"
     summary: "配管、配線、控制盤、電氣元件"
     cover: /assets/covers/engineering-v05.svg
-    articles: [wp001, wp002, wp003, wp004, wp005, wp006, wp007, wp008, wp009, wp010, wp011, wp012, wp013, wp014, wp015, wp016, wp017, wp018, wp019, wp020, wp021, wp022, wp023, wp024, wp025, wp026, wp027, wp028, wp029, wp030, wp031, wp032, wp033, wp034, wp035, wp036, wp037, wp038, wp039, wp040, wp041, wp042, wp043]
+    articles: [wp001, wp002, wp003, wp004, wp005, wp006, wp007, wp008, wp009, wp010, wp011, wp012, wp013, wp014, wp015, wp016, wp017, wp018, wp019, wp020, wp021, wp022, wp023, wp024, wp025, wp026, wp027, wp028, wp029, wp030, wp031, wp032, wp033, wp034, wp035, wp036, wp037, wp038, wp039, wp040, wp041, wp042, wp043, wp044, wp045, wp046, wp047, wp048]
   - "no": 6
     title: "氣液壓與傳動"
     summary: "氣壓、液壓、閥件、致動器"
@@ -36,7 +36,7 @@ volumes:
     title: "PLC 與自動控制"
     summary: "階梯圖、感測器、控制邏輯"
     cover: /assets/covers/engineering-v07.svg
-    articles: [plc001, plc002, plc003, plc004, plc005]
+    articles: [plc001, plc002, plc003, plc004, plc005, plc006]
   - "no": 8
     title: "機電系統整合"
     summary: "機構、電控、系統除錯與實務應用"
