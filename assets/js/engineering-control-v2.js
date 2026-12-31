@@ -18,14 +18,14 @@ document.querySelectorAll('[data-control-model]').forEach(function(root){
   status(unknown?'同時發令：先後未定，不能由靜態圖判斷。請重設。':'F '+(f?'吸合':'釋放')+'；R '+(r?'吸合':'釋放')+'。'+(pb==='R'&&f?'逆轉被 F b 接點阻斷。':''));
  }else if(kind==='sequence'){
   var replace=mode.value==='replace',removed=mode.value==='remove';
-  var rr=[2,3,8].includes(stage),m2=[3,4,8].includes(stage),m1=[1,2,3,4,7,8].includes(stage)||(replace&&stage===5),on=stage===1||stage===2,hold=replace?m1:rr,back=m2&&!removed;
+  var rr=[2,3,7,8].includes(stage),m2=[3,4,8].includes(stage),m1=[1,2,3,4,7,8].includes(stage)||(replace&&stage===5),on=stage===1||stage===2,hold=replace?m1:rr,back=m2&&!removed;
   if(removed&&stage===4)m1=false;
-  root.querySelector('[data-contact="back"]').parentNode; 
+  if(stage===7)hold=true;
   var backLabel=root.querySelector('[data-contact="back"]').previousElementSibling;
   var holdLabel=root.querySelector('[data-contact="hold"]').previousElementSibling;
   if(holdLabel&&holdLabel.previousElementSibling)holdLabel.previousElementSibling.textContent=replace?'MC1 a':'R a';
   if(backLabel&&backLabel.previousElementSibling)backLabel.previousElementSibling.textContent=removed?'MC2 支路移除':'MC2 a';
-  mark('start',on,on);mark('hold',hold,hold);mark('back',back,back);flow('start',on);flow('hold',hold);flow('back',back);flow('mc1',m1);coil('mc1',m1);
+  mark('start',on,on);mark('hold',hold,hold);mark('back',back,back);root.querySelector('[data-contact="back"]').style.visibility=removed?'hidden':'visible';flow('start',on);flow('hold',hold);flow('back',back);flow('mc1',m1);coil('mc1',m1);
   var note={0:'待機',1:'ON 閉合，MC1 先吸合',2:'R 吸合，保持支路建立',3:'MC2 吸合，ON 已放開',4:removed?'R 釋放，兩顆線圈供電同一步被切斷':replace?'R 釋放，MC2 線圈失電，MC1 仍自保持':'R 釋放，MC2 線圈已失電，但其接點尚未釋放',5:replace?'MC2 已釋放，MC1 仍自保持':'MC2 已釋放，MC1 失電',6:'OFF 放開，保持停止',7:'OFF 放開，MC1 保持使 R 重新得電',8:'R、MC2 再吸合，未重新按 ON'}[stage];
   status(note+'；R '+(rr||stage===7?'吸合':'釋放')+'；MC1 '+(m1?'得電':'失電')+'；MC2 '+(stage===4?'線圈失電':m2?'得電':'失電')+'。');
  }else{
