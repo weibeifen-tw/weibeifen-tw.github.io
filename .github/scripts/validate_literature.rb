@@ -187,6 +187,27 @@ files.each do |path|
     err.(rel, "正文引用了 [#{n}]，但 references 只有 #{refs.is_a?(Array) ? refs.size : 0} 筆") if n < 1 || !refs.is_a?(Array) || n > refs.size
   end
 
+
+  # 工程教材使用原生向量圖；參考資料連結與其他研究領域不受此限制。
+  if fm['category'] == '工程技術'
+    sources = body.scan(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i).flatten
+    sources += body.scan(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/).flatten
+    sources += [fm['thumbnail'], fm['cover']].compact
+    sources.uniq.each do |src|
+      unless src.is_a?(String) && src.match?(%r{\A/assets/[a-zA-Z0-9_/-]+\.svg\z}i)
+        err.(rel, "工程教材圖解只接受站內 SVG：#{src}")
+        next
+      end
+      asset = File.join(ROOT, src.delete_prefix('/'))
+      if !File.file?(asset)
+        err.(rel, "工程 SVG 不存在：#{src}")
+      elsif File.read(asset, encoding: 'utf-8').match?(/<(?:[\w-]+:)?image\b|data:image\/(?!svg\+xml)/i)
+        err.(rel, "工程 SVG 不可嵌入圖片：#{src}")
+      end
+    end
+    err.(rel, '工程教材行內 SVG 不可嵌入圖片') if body.match?(/<(?:[\w-]+:)?image\b|data:image\/(?!svg\+xml)/i)
+  end
+
   # SEO
   %w[seo_title seo_desc].each do |k|
     next unless fm.key?(k)
