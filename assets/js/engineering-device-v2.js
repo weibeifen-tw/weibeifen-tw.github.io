@@ -18,7 +18,7 @@ document.querySelectorAll('[data-device-lab]').forEach(function(root){
   }else if(kind==='pins'||kind==='digital'){
    var a=on&&(kind==='pins'&&m==='B'||age>=2),b=on&&age>=2;arm('a',a);arm('b',b);
    if(kind==='pins')text('[data-lab-status]',(on?'通電 '+age+' 秒':'斷電復歸')+'；1–'+(a?'3':'4')+' 導通；8–'+(b?'6':'5')+' 導通。');
-   else{ text('[data-lab-digit]',String(Math.min(age,2)).padStart(3,'0'));text('[data-lab-status]',(on?(b?'到時':'計時中'):'斷電復歸')+'；兩組 1–'+(b?'4':'2')+' 導通。');}
+   else{ text('[data-lab-digit]',String(on?Math.min(age,2):0).padStart(3,'0'));text('[data-lab-status]',(on?(b?'到時':'計時中'):'斷電復歸')+'；兩組 1–'+(b?'4':'2')+' 導通。');}
   }else if(kind==='dial'){
    var n=+q('[data-lab-dial-input]').value,f=+q('[data-lab-factor]').value,u=q('[data-lab-unit]').value;
    set('[data-lab-dial]','transform','rotate('+(-140+n*280/6)+' 170 86)');
