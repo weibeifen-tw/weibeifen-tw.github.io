@@ -173,6 +173,26 @@ async function verifyElectricalV2(page,origin){
  console.log('PASS electrical V2 order, 26 demos, reset, navigation and overflow');
 }
 
+async function verifyVectorV2(page,origin){
+ for(const [id,actions] of [
+ ['wp038',[['on','激磁'],['off','失磁']]],
+ ['wp039',[['on','COM–NO 導通'],['off','COM–NC 導通']]],
+ ['wp041',[['on','MC 吸合'],['trip','MC 釋放'],['reset','控制許可正常']]],
+ ['wp020',[['set','置位狀態'],['power','接點保持'],['reset','置位狀態'],['power','NO 路指示燈亮'],['reset','復歸狀態']]]
+ ]){
+  assert.equal((await page.goto(origin+'/literature/'+id+'/')).status(),200);
+  const demo=page.locator('[data-vector-demo]');assert.equal(await demo.count(),1);
+  await page.waitForFunction(()=>document.querySelector('[data-vector-demo]').dataset.vectorReady==='1');
+  for(const [action,expected] of actions){
+   await demo.locator('[data-vector-action="'+action+'"]').click();
+   assert.ok((await demo.locator('[data-vector-status]').textContent()).includes(expected),id+' '+action);
+  }
+  assert.ok(await demo.locator('svg').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+ }
+ console.log('PASS vector V2 relay/contact/chain/memory');
+}
+
 async function verifyTouchGestures(page,origin){
  const cdp=await page.context().newCDPSession(page);
  async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
@@ -215,4 +235,4 @@ async function verifyTouchGestures(page,origin){
  console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
 }
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
