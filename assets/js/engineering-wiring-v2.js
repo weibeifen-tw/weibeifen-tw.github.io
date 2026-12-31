@@ -1,0 +1,25 @@
+/* Offline wiring concepts; not a live electrical or sizing tool. */
+(function(){'use strict';document.querySelectorAll('[data-wiring-lab]').forEach(function(root){
+if(root.dataset.wiringReady)return;root.dataset.wiringReady='1';
+var g=root.querySelector('[data-wiring-drawing]'),status=root.querySelector('[data-wiring-status]'),blue='#83afcf',green='#8bc7a2',orange='#d3a06b',gray='#9aa7b4';
+function t(x,y,s,z){return '<text x="'+x+'" y="'+y+'" font-size="'+(z||12)+'" text-anchor="middle" fill="currentColor">'+s+'</text>';}
+function p(d,c,w,dash){return '<path d="'+d+'" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||2)+'" fill="none"'+(dash?' stroke-dasharray="4 3"':'')+'/>';}
+function r(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+(c||'none')+'" stroke="currentColor"/>';}
+function c(x,y,z,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+z+'" fill="'+(f||'none')+'" stroke="currentColor"/>';}
+function b(x,y,w,h,s,f){return r(x,y,w,h,f)+t(x+w/2,y+h/2+4,s);}
+function fmt(v){return Number(v.toFixed(3)).toString();}
+function render(){var k=root.dataset.wiringLab,m=root.querySelector('[data-wiring-mode]').value,s='',o='';
+switch(k){
+case 'panel':s=r(20,12,300,195)+p('M35 85H305M35 160H305',gray,5);[['nfb','NFB'],['mc','MC'],['ol','OL'],['plc','PLC'],['ps','電源'],['tb','端子台']].forEach(function(a,i){s+=b(38+(i%3)*90,28+Math.floor(i/3)*76,80,45,a[1],m===a[0]?green:'none');});o={nfb:'NFB：適用的電路保護。',mc:'MC：依控制訊號切換動力。',ol:'OL：偵測適用的持續過載。',plc:'PLC：依程式處理訊號。',ps:'電源：提供適用控制電源。',tb:'端子台：連接及標識介面。'}[m];break;
+case 'breaker':s=r(30,15,280,190)+p('M50 60H90M130 60H180M220 60H290')+c(90,60,3)+c(130,60,3)+p(m==='normal'?'M90 60H130':'M90 60L130 32',m==='normal'?'#16834c':orange,3)+r(180,46,40,28)+t(200,64,'線圈',10)+p('M70 115Q115 '+(m==='thermal'?80:115)+' 155 115',m==='thermal'?orange:gray,6)+t(110,142,'熱動機構')+r(210,95,55,38,m==='magnetic'?orange:gray)+t(237,118,'磁動')+p('M115 99V76M237 95V80H110',gray,1,true);o={normal:'正常：主接點閉合。',thermal:'熱動跳脫：持續過載可使熱動機構作動，主接點斷開。',magnetic:'磁動跳脫：符合磁動條件時主接點斷開。'}[m];break;
+case 'motors':var hp=Number(m),i=746*hp/(Math.sqrt(3)*220);[1,3,5].forEach(function(v,j){var active=j===0||hp>=4&&j===1||hp===9&&j===2;s+=c(65+j*105,75,32,active?green:gray)+t(65+j*105,79,v+' HP')+t(65+j*105,127,active?'運轉':'停止');});s+=t(170,180,'理想合計 '+fmt(i)+' A',16);o='理想估算 '+fmt(i)+' A；不等於斷路器選用額定。';break;
+case 'wire':var d=Number(m),a=Math.PI*d*d/4;s=c(170,100,75,gray)+c(170,100,d*20,orange)+p('M'+(170-d*20)+' 100H'+(170+d*20),'currentColor',1)+t(170,105,d+' mm')+t(170,198,'導體截面積 '+fmt(a)+' mm²');o='直徑 '+d+' mm；截面積 '+fmt(a)+' mm²。';break;
+case 'terminal':for(var j=0;j<3;j++){var y=45+j*63,active=j===Number(m);s+=b(12,y-15,65,30,'X'+j,active?green:'none')+p('M77 '+y+'H263',active?'#16834c':gray,active?4:2)+b(125,y-17,90,34,'芯線 '+(j+1),active?green:'none')+b(263,y-15,65,30,'TB'+(j+1),active?green:'none');}o='假想 X'+m+' → 芯線 '+(Number(m)+1)+' → TB'+(Number(m)+1)+'；被動轉接。';break;
+case 'derate':var w=60*Number(m)/100;s=b(25,25,120,55,'假想電源 60 W')+p('M145 52H195')+b(195,25,120,55,'24 V 輸出')+r(35,120,270,28)+r(36,121,268*Number(m)/100,26,green)+t(170,180,'容量 '+fmt(w)+' W');o='假設可用容量 '+fmt(w)+' W；24 V 下算術電流 '+fmt(w/24)+' A。';break;
+case 'crimp':if(m==='ring'||m==='fork'){s=r(35,88,150,45,blue)+r(145,96,70,29,orange);if(m==='ring')s+=c(250,110,45,orange)+c(250,110,20,'white');else s+=p('M210 85H285V100H245V120H285V135H210',orange,15);}else if(m==='ferrule'){s=r(30,95,150,30,blue)+r(150,82,45,56,gray)+r(195,93,110,34,orange);}else{s=r(120,20,100,120,gray)+r(142,35,56,92,orange)+p('M157 60V195M183 60V195',blue,10);}o={ring:'圓形端子：閉合螺絲孔。',fork:'叉形端子：開口式螺絲介面。',ferrule:'管型端子：相容多股導線的端部套管。',closed:'閉端端子：同側進線，金屬套管形成共同節點。'}[m];break;
+case 'distribution':var main=m!=='main',aa=main&&m!=='a';s=b(120,10,100,30,'單一電源',green)+p('M170 40V55','#16834c')+b(120,55,100,35,'總開關',main?green:gray)+p('M170 90V107H85V125M170 107H255V125',main?'#16834c':gray,3)+b(35,125,100,35,'A 分路',aa?green:gray)+b(205,125,100,35,'B 分路',main?green:gray)+p('M85 160V180',aa?'#16834c':gray)+p('M255 160V180',main?'#16834c':gray)+t(85,200,aa?'供電':'切離')+t(255,200,main?'供電':'切離');o='A 分路 '+(aa?'供電':'切離')+'；B 分路 '+(main?'供電':'切離')+'；上游仍可能有電。';break;
+case 'earth':[['pe','PE 保護導體'],['neutral','N 中性導體'],['dc','DC 0 V'],['shield','訊號屏蔽']].forEach(function(v,j){s+=b(50,12+j*51,240,38,v[1],m===v[0]?green:'none');});o={pe:'PE：防觸電保護連接。',neutral:'N：中性導體，不等同 PE。',dc:'DC 0 V：直流電路參考電位。',shield:'屏蔽：依設計降低干擾耦合。'}[m];break;
+case 'diagnosis':var a=m==='feedback';['啟動請求','運轉許可','運轉命令','運轉回授'].forEach(function(v,j){s+=b(75,10+j*51,190,37,v,j===0||a&&j<3?green:gray);if(j<3)s+=p('M170 '+(47+j*51)+'V'+(61+j*51));});o=a?'命令已成立，無回授；故障原因仍待查。':'許可未成立，命令未發出；不能判定馬達故障。';break;
+case 'bom':var n=Number(m),q=4*n+2,pack=Math.ceil(q/10);s=b(15,20,150,45,'端子標記 '+q+' 個')+b(175,20,150,45,'標識牌 '+(2*n+2)+' 個');for(var j=0;j<pack;j++)s+=b(30+j*100,90,85,60,'10 個',green);s+=t(170,185,'標記餘量 '+(pack*10-q)+' 個');o='端子標記 '+q+' 個；需 '+pack+' 包；餘量 '+(pack*10-q)+' 個。';break;
+}g.innerHTML=s;status.textContent=o;}
+root.addEventListener('change',render);render();});})();
