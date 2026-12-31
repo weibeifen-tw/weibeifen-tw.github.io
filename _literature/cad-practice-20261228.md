@@ -11,6 +11,10 @@ revisions:
   - date: 2026-12-28
     version: v1.0
     note: 建立課堂實作紀錄與題型索引
+references:
+  - title: 全華《第四章 應用幾何》課堂習題（第 3 至 25 題）
+    publisher: 全華
+    note: 2026-12-28 課堂提供的 19 頁 PDF；依原文來源說明補登，未公開原件。
 ---
 
 <link rel="stylesheet" href="/assets/css/engineering-article.css">
