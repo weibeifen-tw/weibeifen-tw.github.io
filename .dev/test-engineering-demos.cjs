@@ -375,6 +375,20 @@ async function verifyMotorV2(page,origin){
  console.log('PASS motor V2 seven articles');
 }
 
+async function verifyFinalWiringV2(page,origin){
+ for(const [id,mode,expected] of [
+ ['wp030','cut','慣性滑行'],['wp031','rvs','三相電壓'],['wp033','csir-run','整條起動支路切離'],['wp033','cscr-run','副繞組仍參與'],['wp034','80','32 N·m'],['wp035','2.95','89.5%'],['wp036','30','3 N·m'],['wp037','im','相數待查'],['wp040','ss-off','漏電流']
+ ]){
+ assert.equal((await page.goto(origin+'/literature/'+id+'/')).status(),200);
+ const root=page.locator('[data-final-wiring]');assert.equal(await root.count(),1);
+ await page.waitForFunction(()=>document.querySelector('[data-final-wiring]').dataset.finalReady==='1');
+ await root.locator('[data-final-mode]').selectOption(mode);
+ assert.ok((await root.locator('[data-final-status]').textContent()).includes(expected),id+' '+expected);
+ assert.ok(await root.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+ }
+ console.log('PASS final wiring V2 eight articles');
+}
+
 async function verifyTouchGestures(page,origin){
  const cdp=await page.context().newCDPSession(page);
  async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
@@ -417,4 +431,4 @@ async function verifyTouchGestures(page,origin){
  console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
 }
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);await verifyControlV2(page,origin);await verifyDeviceV2(page,origin);await verifyLiquidV2(page,origin);await verifyPneumaticV2(page,origin);await verifyPlcV2(page,origin);await verifyElectricalNewV2(page,origin);await verifyGeometryV2(page,origin);await verifySystemV2(page,origin);await verifyWiringV2(page,origin);await verifyMotorV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);await verifyControlV2(page,origin);await verifyDeviceV2(page,origin);await verifyLiquidV2(page,origin);await verifyPneumaticV2(page,origin);await verifyPlcV2(page,origin);await verifyElectricalNewV2(page,origin);await verifyGeometryV2(page,origin);await verifySystemV2(page,origin);await verifyWiringV2(page,origin);await verifyMotorV2(page,origin);await verifyFinalWiringV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
