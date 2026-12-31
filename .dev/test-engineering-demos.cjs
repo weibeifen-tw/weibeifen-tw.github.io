@@ -282,6 +282,25 @@ async function verifyPneumaticV2(page,origin){
  console.log('PASS pneumatic V2 five articles');
 }
 
+async function verifyPlcV2(page,origin){
+ for(const [id,settings,actions] of [
+ ['plc001',[],[['input','外部 X0 ON；輸入映像 OFF'],['step','輸入映像 ON；程式結果 OFF'],['step','程式結果 ON；實體 Y0 OFF'],['step','實體 Y0 ON']]],
+ ['plc002',[],[['target','PLC X0 ON'],['target','PLC X0 OFF']]],
+ ['plc003',[],[['request','命令 OFF'],['allow','命令 ON；回授 OFF'],['feedback','回授 ON'],['link','畫面資料過期'],['allow','命令 ON；回授 ON']]],
+ ['plc004',[['mode','serial']],[['step','X＝20 mm；Y＝0 mm'],['step','X＝40 mm；Y＝0 mm']]],
+ ['plc005',[['mode','pnp']],[['target','RY ON；電磁閥 ON'],['power','Y0 ON；RY OFF'],['power','RY ON；電磁閥 ON'],['load','RY ON；電磁閥 OFF']]],
+ ['plc006',[['mode','250']],[['input','X0 ON'],['step','目前值 1／10'],['input','目前值 1／10'],['rst','目前值 0／10']]]
+ ]){
+ assert.equal((await page.goto(origin+'/literature/'+id+'/')).status(),200);
+ const root=page.locator('[data-plcv-lab]');assert.equal(await root.count(),1);
+ await page.waitForFunction(()=>document.querySelector('[data-plcv-lab]').dataset.plcvReady==='1');
+ for(const [key,value] of settings)await root.locator('[data-plcv-setting="'+key+'"]').selectOption(value);
+ for(const [action,expected] of actions){await root.locator('[data-plcv-action="'+action+'"]').click();assert.ok((await root.locator('[data-plcv-status]').textContent()).includes(expected),id+' '+action+' '+expected);}
+ assert.ok(await root.locator('svg').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+ }
+ console.log('PASS PLC V2 six articles');
+}
+
 async function verifyTouchGestures(page,origin){
  const cdp=await page.context().newCDPSession(page);
  async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
@@ -324,4 +343,4 @@ async function verifyTouchGestures(page,origin){
  console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
 }
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);await verifyControlV2(page,origin);await verifyDeviceV2(page,origin);await verifyLiquidV2(page,origin);await verifyPneumaticV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);await verifyControlV2(page,origin);await verifyDeviceV2(page,origin);await verifyLiquidV2(page,origin);await verifyPneumaticV2(page,origin);await verifyPlcV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
