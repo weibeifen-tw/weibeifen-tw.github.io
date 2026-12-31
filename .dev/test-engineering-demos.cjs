@@ -193,6 +193,30 @@ async function verifyVectorV2(page,origin){
  console.log('PASS vector V2 relay/contact/chain/memory');
 }
 
+async function verifyControlV2(page,origin){
+ const cases=[
+ ['wp032',[['f','F 吸合'],['release','F 吸合'],['r','逆轉被 F b'],['reset','F 釋放'],['both','先後未定']],null],
+ ['wp032',[['f','F 吸合'],['r','R 吸合'],['both','F 釋放；R 釋放']],'button'],
+ ['wp042',[['start','MC1 先吸合'],['next','保持支路建立'],['next','MC2 吸合'],['stop','接點尚未釋放'],['next','MC1 失電'],['release','保持停止']],null],
+ ['wp042',[['start','MC1 先吸合'],['next','保持支路建立'],['next','MC2 吸合'],['stop','同一步被切斷']],'remove'],
+ ['wp042',[['start','MC1 先吸合'],['next','保持支路建立'],['next','MC2 吸合'],['stop','仍自保持'],['next','仍自保持'],['release','重新得電'],['next','未重新按 ON']],'replace'],
+ ['wp043',[['power','MCF ON'],['press','R1 自保持'],['release','MCR ON'],['press','全部失磁'],['release','MCF ON'],['reset','未送控制電']],null]
+ ];
+ for(const [id,actions,mode] of cases){
+  assert.equal((await page.goto(origin+'/literature/'+id+'/')).status(),200);
+  const root=page.locator('[data-control-model]');assert.equal(await root.count(),1);
+  await page.waitForFunction(()=>document.querySelector('[data-control-model]').dataset.controlReady==='1');
+  if(mode)await root.locator('[data-control-mode]').selectOption(mode);
+  for(const [action,expected] of actions){
+   await root.locator('[data-control-action="'+action+'"]').click();
+   assert.ok((await root.locator('[data-control-status]').textContent()).includes(expected),id+' '+action+' '+expected);
+  }
+  assert.ok(await root.locator('svg').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' overflow');
+ }
+ console.log('PASS control V2 interlock/sequence/three relay');
+}
+
 async function verifyTouchGestures(page,origin){
  const cdp=await page.context().newCDPSession(page);
  async function gesture(type,points=[]){await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
@@ -235,4 +259,4 @@ async function verifyTouchGestures(page,origin){
  console.log('PASS F06 touch gestures '+(await page.evaluate(()=>innerWidth)));
 }
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});for(const width of [320,390,1280])for(const motion of ['no-preference','reduce']){const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<768,isMobile:width<768,colorScheme:width<768?'dark':'light',reducedMotion:motion,serviceWorkers:'block'});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());let count=0;for(const id of ['ed002','ed005','ed006','ed008','cad004','me002','el001','el002','wp005','plc001','si002'])count+=await verify(page,id,origin,motion);assert.equal(count,14);await verifyElectricalV2(page,origin);await verifyVectorV2(page,origin);await verifyControlV2(page,origin);if(width<768&&motion==='no-preference')await verifyTouchGestures(page,origin);assert.deepEqual(errors,[],'page errors '+width+' '+motion);console.log('PASS 14 dynamic demos '+width+' '+motion);await page.close();}}finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});
