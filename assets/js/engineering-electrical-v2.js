@@ -45,7 +45,7 @@ document.querySelectorAll('[data-electrical-lab]').forEach(function(root){
     var groups=m==='a'?[false,true,false]:m==='b'?[true,false,true]:[false,false,true];groups.forEach(function(v,j){var yy=45+j*65;s+=text(32,yy+4,['A','B','C'][j])+path('M60 '+yy+'H120M170 '+yy+'H275')+circle(120,yy,3)+circle(170,yy,3)+path('M120 '+yy+'L170 '+(v?yy:yy-22),v?green:gray,3)+text(302,yy+4,v?'閉':'斷');});out='位置 '+({a:'甲',b:'乙',c:'丙'}[m])+'；閉合：'+['A','B','C'].filter(function(_,j){return groups[j];}).join('、')+'。';break;
    case 'loading':
     r=n('r');a=10*r/(10+r);v=12*a/(10+a);
-    s=block(10,20,100,60,'理想電源','12 V')+path('M110 50H150V105')+rect(136,105,28,40)+text(192,130,'10 kΩ')+path('M150 145V185H60V80')+path('M150 90H280V185H150')+circle(280,135,25)+text(280,139,'V')+text(280,175,r+' kΩ')+text(80,98,'上方 10 kΩ');
+    s=circle(45,110,24)+text(45,114,'12 V')+path('M45 86V25H150V35M150 75V105M150 145V185H45V134')+rect(136,35,28,40)+text(191,60,'10 kΩ')+rect(136,105,28,40)+text(191,130,'10 kΩ')+path('M150 90H280V110M280 160V185H150')+circle(280,135,25)+text(280,139,'V')+text(280,175,r+' kΩ')+circle(150,90,3,green)+circle(150,185,3,green);
     out='未接表 6 V；接表後 '+fmt(v)+' V；相對偏差 '+fmt((v-6)/6*100)+'%。';break;
    case 'pt':
     v=n('v');s=block(15,50,100,74,'一次換算',fmt(v*4)+' V')+block(225,50,100,74,'二次讀值',fmt(v)+' V')+rect(142,30,56,115)+text(170,90,'4 : 1')+arrow(115,87,142,87,blue)+arrow(198,87,225,87,blue);out='一次換算 '+fmt(v*4)+' V（理想變比 4）。';break;
