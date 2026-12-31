@@ -1,11 +1,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const {chromium}=require('playwright-core');
+const {verifyProtectionV2}=require('./test-protection-v2.cjs');
 const root=path.resolve(__dirname,'../_site');
 const scripts=['el-v2','ed002','ed005','ed006','ed008','cad004','me002-torque','me002-gear','el001-ohm','el002-ac','wp005-contact','wp005-coil','plc001-logic','si002-station'];
 for(const id of scripts)execFileSync(process.execPath,['--check',path.join(root,'assets/js',id+'.js')]);
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404).end();return;}const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json'};res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));});
 async function verify(page,id,origin,motion){
+ if(id==='ed002')await verifyProtectionV2(page,origin);
  const response=await page.goto(origin+'/literature/'+id+'/',{waitUntil:'load'});assert.equal(response.status(),200,id);
  let count=0;
  async function demo(prefix,fn){
