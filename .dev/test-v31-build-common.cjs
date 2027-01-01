@@ -15,7 +15,9 @@ for(let i=0;i<paths.length;i++){
  if(i===0){assert.equal(actual.split(v4Step).length,2,'V4 mandatory reader gate');}
  const p01Old="          n=$(grep -o 'class=\"bk\"' _site/index.html | wc -l); echo \"首頁書架小說：$n\"; test \"$n\" -gt 0",p01New="          n=$(grep -o 'class=\"bk\"' _site/fiction/index.html | wc -l); echo \"小說首頁書架：$n\"; test \"$n\" -gt 0\n          node .dev/test-p01-receiver.cjs";
  if(i===0)assert.equal(actual.split(p01New).length,2,'P01 novel shelf and receiver gates');
- const comparable=i===0?actual.replace(v4Step,'').replace(p01New,p01Old):actual;
+ const p01FontMoves=[["          const home=fs.readFileSync('_site/index.html','utf8');","          const home=fs.readFileSync('_site/fiction/index.html','utf8');"],["          for(const p of ['member/index.html','novel/shanhai/index.html','t/shanhai01/index.html']){","          for(const p of ['index.html','member/index.html','novel/shanhai/index.html','t/shanhai01/index.html']){"]];
+ if(i===0)for(const [oldPath,newPath] of p01FontMoves)assert.equal(actual.split(newPath).length,2,'P01 font regression route');
+ const comparable=i===0?p01FontMoves.reduce((s,[oldPath,newPath])=>s.replace(newPath,oldPath),actual.replace(v4Step,'').replace(p01New,p01Old)):actual;
  if(i===0)assert.equal(comparable,expected.replace('      - name: T03 Chromium 隔離瀏覽器整合','      - name: V3.1 10 共用建置與安全關卡一致性\n        run: node .dev/test-v31-build-common.cjs\n\n      - name: T03 Chromium 隔離瀏覽器整合'));
  else assert.equal(actual,expected,paths[i]+' unchanged triggers, gates, permissions and tests');
 }

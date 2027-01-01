@@ -312,12 +312,12 @@ jobs:
         run: |
           node - <<'JS'
           const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-          const home=fs.readFileSync('_site/index.html','utf8');
+          const home=fs.readFileSync('_site/fiction/index.html','utf8');
           const script=[...home.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(s=>s.includes('timer=setTimeout(start,2500)'));
           assert.ok(script,'home font scheduling script missing');
           assert.ok(!/<link[^>]*rel="preload"[^>]*fonts\.googleapis/.test(home),'home eagerly preloads font CSS');
           assert.ok(/<noscript><link href="https:\/\/fonts\.googleapis/.test(home),'no-script fallback missing');
-          for(const p of ['member/index.html','novel/shanhai/index.html','t/shanhai01/index.html']){
+          for(const p of ['index.html','member/index.html','novel/shanhai/index.html','t/shanhai01/index.html']){
             const html=fs.readFileSync('_site/'+p,'utf8');
             assert.ok(/<link[^>]*rel="preload"[^>]*fonts\.googleapis/.test(html),p);
             assert.ok(!html.includes('timer=setTimeout(start,2500)'),p);
