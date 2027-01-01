@@ -9,6 +9,7 @@ sitemap: false
   之後任何會員資料都必須由 Supabase RLS 在伺服器端保護。
   書櫃、收藏、留言各自有獨立頁面（/shelf/、/favorites/、/my-comments/），從左邊選單進去。
 {%- endcomment -%}
+<nav class="receiver-member-links" aria-label="個人書櫃"><a href="{{ '/shelf/' | relative_url }}">閱讀書櫃</a><a href="{{ '/favorites/' | relative_url }}" data-member-only hidden>收藏</a><a href="{{ '/my-comments/' | relative_url }}" data-member-only hidden>留言</a></nav>
 <div class="member-page">
   <section class="novel page-box mb-box">
     <div class="mb-card" aria-live="polite"><span class="avatar mb-av"></span></div>

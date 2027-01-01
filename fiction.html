@@ -46,7 +46,9 @@ title: 小說
 (function(){
   var shelf=document.getElementById('ex-shelf'); if(!shelf)return;
   var cards=Array.from(shelf.querySelectorAll('.bk'));
-  for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cards[i];cards[i]=cards[j];cards[j]=t;}
+  var order=history.state&&history.state.wbReceiverOrder;
+  if(Array.isArray(order)&&order.length===cards.length){cards.sort(function(a,b){return order.indexOf(a.dataset.workId)-order.indexOf(b.dataset.workId);});}
+  else {for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cards[i];cards[i]=cards[j];cards[j]=t;}try{history.replaceState(Object.assign({},history.state||{},{wbReceiverOrder:cards.map(function(b){return b.dataset.workId;})}),'');}catch(e){}}
   var eager=matchMedia('(min-width:768px)').matches?6:3;
   var frag=document.createDocumentFragment();
   cards.forEach(function(card,i){

@@ -10,6 +10,7 @@
 <body class="{{ layout.body_class }} {{ page.body_class }}{% if wb_receiver %} receiver-device-page{% elsif page.url != '/admin/' %} receiver-reader{% endif %}">
 {% capture wb_content %}
 <main class="wrap">
+{% if wb_receiver %}{% include receiver-banner.html %}{% endif %}
 {% unless page.url == "/" or page.layout == "thread" or page.collection == "literature" or page.url == "/literature/indigenous/" or page.url == '/literature/engineering/' or page.layout == "indigenous-volume" or page.layout == "engineering-volume" %}{% include page-nav.html %}{% endunless %}
 {{ content }}
 </main>

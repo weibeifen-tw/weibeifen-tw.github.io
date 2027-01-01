@@ -1,0 +1,10 @@
+{% assign wb_section = '' %}{% assign wb_title = '' %}{% case page.url %}
+{% when '/fiction/' %}{% assign wb_section = 'fiction' %}{% assign wb_title = '小說' %}
+{% when '/literature/philosophy/' %}{% assign wb_section = 'philosophy' %}{% assign wb_title = '哲學' %}
+{% when '/literature/society/' %}{% assign wb_section = 'society' %}{% assign wb_title = '社會文化' %}
+{% when '/literature/engineering/' %}{% assign wb_section = 'engineering' %}{% assign wb_title = '工程技術' %}
+{% when '/literature/science/' %}{% assign wb_section = 'science' %}{% assign wb_title = '自然科學' %}
+{% when '/literature/literary/' %}{% assign wb_section = 'literary' %}{% assign wb_title = '文學研究' %}
+{% when '/literature/indigenous/' %}{% assign wb_section = 'indigenous' %}{% assign wb_title = '原住民族' %}
+{% endcase %}
+{% if wb_section != '' %}<div class="receiver-art receiver-banner" data-channel="{{ wb_section }}" aria-hidden="true"><span class="receiver-ink"><i></i><i></i><i></i></span><span class="receiver-banner-title">{{ wb_title }}</span></div>{% endif %}

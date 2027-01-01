@@ -20,8 +20,8 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
  const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:browserPath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,900]]){
-   const mobile=width<780;
+  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,900]]){
+   const mobile=width<780||height<450;
    const context=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
    await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
    const page=await context.newPage();page.setDefaultTimeout(6000);
@@ -43,7 +43,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     const r=geometry[k];assert.ok(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,k+' outside viewport '+JSON.stringify(geometry));
    }
    for(const k of ['prev','next','enter'])assert.ok(geometry[k].w>=44&&geometry[k].h>=44,k+' touch target');
-   assert.ok(mobile?geometry.screen.h>geometry.screen.w:geometry.device.w>geometry.device.h,'receiver orientation');
+   assert.ok(width<height?geometry.screen.h>geometry.screen.w:geometry.device.w>geometry.device.h,'receiver orientation');
    console.log('P02 geometry '+width+'x'+height+' '+JSON.stringify(geometry));
    const palettes=new Set();
    for(let i=0;i<channels.length;i++){
@@ -60,7 +60,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await selected(1);assert.equal(new URL(page.url()).pathname,'/','swipe must not navigate');
-    await go();
+    await go('/?fresh=1');
     for(let i=0;i<channels.length;i++){
      for(let j=0;j<i;j++)await next.click();
      if(i===0)await enter.click(); await Promise.all([page.waitForURL(origin+channels[i][1]),enter.click()]);
@@ -68,6 +68,9 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
      await go();await selected(0);
     }
     await art.click();await page.waitForURL(origin+'/fiction/');
+    assert.equal(await page.locator('.receiver-banner').count(),1);
+    assert.equal(await page.locator('.receiver-selected').count(),0);
+    await enter.click();assert.equal(await page.locator('.receiver-selected').count(),1);assert.equal(new URL(page.url()).pathname,'/fiction/');
     const links=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>new URL(e.href).pathname));
     assert.deepEqual(links,['/fiction/characters/','/taiwan/','/era/']);
     const shelves=page.locator('#ex-shelf .bk'),count=await shelves.count();assert.ok(count>0);
@@ -78,6 +81,9 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     for(const route of links){await go('/fiction/');await page.locator('.fiction-links a[href="'+route+'"]').click();await page.waitForURL(origin+route);}
     await go();
     await page.locator('[aria-label="個人書櫃"]').click();await page.waitForURL(origin+'/member/');
+    await go('/member/');assert.equal(await page.locator('.receiver-member-links a[href="/shelf/"]').count(),1);
+    for(const route of ['/novel/shanhai/','/literature/engineering/v01/','/literature/indigenous/v01/','/member/','/shelf/','/taiwan/','/era/']){await go(route);assert.equal(await page.locator('.wb-receiver').count(),1,route);}
+    for(const route of ['/t/shanhai01/','/literature/el001/','/admin/']){await go(route);assert.equal(await page.locator('.wb-receiver').count(),0,route);}
     await go();
    }
    await page.locator('[data-receiver-search]').click();
