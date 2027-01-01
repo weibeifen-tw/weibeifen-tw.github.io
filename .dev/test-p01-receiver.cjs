@@ -17,3 +17,6 @@ for(const route of ['/fiction/characters/','/taiwan/','/era/'])assert.ok(fiction
 assert.ok(read('novels/index.html').includes('/taiwan/')&&read('characters/index.html').includes('/taiwan/'),'old redirects preserved');
 assert.ok(fs.existsSync('_site/fiction/characters/index.html'));
 console.log('PASS P01 receiver, seven real routes, migrated shelf, private data boundary and legacy aliases');
+
+// P02 uses the same built-page gate, with real browser actions on an isolated local server.
+require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'test-p02-receiver-browser.cjs')],{stdio:'inherit'});

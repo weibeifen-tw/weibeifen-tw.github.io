@@ -1,0 +1,95 @@
+'use strict';
+// P02: actual Jekyll output, local HTTP only; never contact production auth or analytics.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),cp=require('node:child_process');
+const {chromium}=require('playwright-core');
+const root=path.resolve(__dirname,'../_site');
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{
+ try{
+  const uri=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  let f=path.resolve(root,'.'+uri);if(f!==root&&!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
+  if(!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return;}
+  res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(res);
+ }catch(e){res.writeHead(400).end();}
+});
+const channels=[['小說','/fiction/'],['哲學','/literature/philosophy/'],['社會文化','/literature/society/'],['工程技術','/literature/engineering/'],['自然科學','/literature/science/'],['文學研究','/literature/literary/'],['原住民族','/literature/indigenous/']];
+const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -v google-chrome || command -v chromium'],{encoding:'utf8'}).trim();
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:browserPath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,900]]){
+   const mobile=width<780;
+   const context=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+   const page=await context.newPage();page.setDefaultTimeout(6000);
+   const next=page.locator('[data-receiver-next]'),prev=page.locator('[data-receiver-prev]'),enter=page.locator('#receiver-enter'),art=page.locator('#receiver-current');
+   async function go(route='/'){const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200,route);}
+   async function selected(i){
+    assert.equal(await page.locator('#receiver-title').textContent(),channels[i][0]);
+    assert.equal(await enter.getAttribute('href'),origin+channels[i][1]);
+    assert.equal(await art.getAttribute('href'),origin+channels[i][1]);
+   }
+   await go();await selected(0);
+   const geometry=await page.evaluate(()=>{
+    const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
+    return {viewport:[innerWidth,innerHeight],overflow:document.documentElement.scrollWidth>innerWidth+1,device:rect('.wb-receiver'),screen:rect('.receiver-art'),prev:rect('[data-receiver-prev]'),next:rect('[data-receiver-next]'),enter:rect('#receiver-enter'),fallback:getComputedStyle(document.querySelector('.receiver-fallback')).display,drawer:getComputedStyle(document.querySelector('.drawer')).display};
+   });
+   assert.equal(geometry.overflow,false,'horizontal overflow '+width);
+   assert.equal(geometry.fallback,'none');assert.equal(geometry.drawer,'none');
+   for(const k of ['device','screen','prev','next','enter']){
+    const r=geometry[k];assert.ok(r.x>=-1&&r.y>=-1&&r.right<=width+1&&r.bottom<=height+1,k+' outside viewport '+JSON.stringify(geometry));
+   }
+   for(const k of ['prev','next','enter'])assert.ok(geometry[k].w>=44&&geometry[k].h>=44,k+' touch target');
+   assert.ok(mobile?geometry.screen.h>geometry.screen.w:geometry.device.w>geometry.device.h,'receiver orientation');
+   console.log('P02 geometry '+width+'x'+height+' '+JSON.stringify(geometry));
+   const palettes=new Set();
+   for(let i=0;i<channels.length;i++){
+    await selected(i);
+    palettes.add(await art.evaluate(e=>['base','light','accent','dark'].map(k=>e.style.getPropertyValue('--receiver-'+k)).join(',')));
+    await next.click();
+   }
+   assert.equal(palettes.size,7,'unique channel palettes');await selected(0);await prev.click();await selected(6);
+   await next.focus();await page.keyboard.press('ArrowRight');await selected(0);
+   if(mobile&&width===390){
+    const box=await art.boundingBox(), x=box.x+box.width*.8,y=box.y+box.height*.4;
+    const cdp=await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await selected(1);assert.equal(new URL(page.url()).pathname,'/','swipe must not navigate');
+    await go();
+    for(let i=0;i<channels.length;i++){
+     for(let j=0;j<i;j++)await next.click();
+     await Promise.all([page.waitForURL(origin+channels[i][1]),enter.click()]);
+     assert.equal(await page.locator('.wb-receiver').count(),0,'device frame on inner page');
+     await go();await selected(0);
+    }
+    await art.click();await page.waitForURL(origin+'/fiction/');
+    const links=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>new URL(e.href).pathname));
+    assert.deepEqual(links,['/fiction/characters/','/taiwan/','/era/']);
+    const shelves=page.locator('#ex-shelf .bk'),count=await shelves.count();assert.ok(count>0);
+    assert.equal(await page.locator('#ex-shelf').evaluate(e=>getComputedStyle(e).display),'flex');
+    assert.ok(await page.locator('#ex-shelf').evaluate(e=>e.scrollWidth>e.clientWidth),'horizontal bookshelf');
+    await page.locator('#ex-t-hot').click();assert.equal(await page.locator('#ex-t-hot').getAttribute('aria-selected'),'true');
+    await page.locator('#ex-t-all').click();assert.equal(await shelves.count(),count);
+    for(const route of links){await go('/fiction/');await page.locator('.fiction-links a[href="'+route+'"]').click();await page.waitForURL(origin+route);}
+    await go();
+    await page.locator('[aria-label="個人書櫃"]').click();await page.waitForURL(origin+'/member/');
+    await go();
+   }
+   await page.locator('[data-receiver-search]').click();
+   assert.ok(await page.locator('.sbox').isVisible(),'search overlay visible');
+   if(width===390){
+    const idx=JSON.parse(fs.readFileSync(path.join(root,'assets/search.json'),'utf8'));
+    const hit=idx.novels.find(x=>x.t&&String(x.k||'').toLowerCase().replace(/臺/g,'台').includes(x.t.toLowerCase().replace(/臺/g,'台')));
+    assert.ok(hit,'public title in search index');
+    await page.locator('.sbox-q').fill(hit.t);await page.locator('.sbox-r .sr-novels a').first().waitFor();
+   }
+   await page.locator('.receiver-search-close').click();assert.equal(await page.locator('.sbox').isVisible(),false);
+   await context.close();console.log('PASS P02 browser '+width+'x'+height);
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
