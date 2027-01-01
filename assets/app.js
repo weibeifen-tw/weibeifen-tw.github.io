@@ -385,7 +385,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
 (function () {
   var btn = document.querySelector('.search-btn'), box = document.querySelector('.sbox'); if (!btn || !box) return;
   var q = box.querySelector('.sbox-q'), out = box.querySelector('.sbox-r');
-  var CATS = [['all', '全部'], ['novels', '小說'], ['chars', '角色'], ['events', '歷史事件'], ['arts', '研究文章']];
+  var CATS = [['all', '全部'], ['novels', '小說'], ['chars', '角色'], ['events', '歷史事件'], ['arts', '研究文章'], ['chapters', '小說章節'], ['sections', '網站專區']];
   var tabs = document.createElement('div'); tabs.className = 'sbox-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '搜尋分類');
   var cat = 'all';
   CATS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.cat = c[0]; b.textContent = c[1]; b.setAttribute('aria-selected', c[0] === cat); b.onclick = function () { cat = c[0]; tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', x.dataset.cat === cat); }); run(); }; tabs.appendChild(b); });
@@ -394,8 +394,11 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
   function load() {
     if (idx) return Promise.resolve(true);
     if (loading) return loading;
-    loading = window.WBPublicJSON.load('/assets/search.json')
-      .then(function (d) { ['novels', 'chars', 'events', 'arts'].forEach(function (k) { d[k].forEach(function (x) { x._k = String(x.k || '').toLowerCase().replace(/臺/g, '台'); }); }); idx = d; return true; }, function () { return false; })
+    loading = Promise.all([window.WBPublicJSON.load('/assets/search.json'),window.WBPublicJSON.load('/assets/posts.json')])
+      .then(function (data) { var d=data[0], posts=data[1], titles={};d.novels.forEach(function(n){titles[n.id]=n.t;});
+        d.chapters=Object.keys(posts).filter(function(id){return /^\/t\/[a-z0-9_-]+\/$/i.test(posts[id].u)&&titles[posts[id].n];}).map(function(id){var p=posts[id], sub='《'+titles[p.n]+'》・第 '+p.ch+' 篇';return {t:p.t,s:sub,u:p.u,k:p.t+' '+sub};});
+        d.sections=[['小說','/fiction/'],['哲學','/literature/philosophy/'],['社會文化','/literature/society/'],['工程技術','/literature/engineering/'],['自然科學','/literature/science/'],['文學研究','/literature/literary/'],['原住民族','/literature/indigenous/'],['臺灣故事地圖','/taiwan/'],['年代誌','/era/'],['作者：畝','/about/'],['研究所','/literature/']].map(function(r){return {t:r[0],u:r[1],k:r[0],s:'網站專區'};});
+        ['novels','chars','events','arts','chapters','sections'].forEach(function (k) { d[k].forEach(function (x) { x._k = String(x.k || '').toLowerCase().replace(/臺/g, '台'); }); }); idx = d; return true; }, function () { return false; })
       .then(function (ok) { loading = null; return ok; });
     return loading;
   }
@@ -413,7 +416,7 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
   function run() {
     var v = q.value.trim().toLowerCase().replace(/臺/g, '台'); out.innerHTML = ''; if (!v) return; // V1.0 S08：臺／台都搜得到
     if (!idx) { load().then(function (ok) { if (box.hidden || !q.value.trim()) return; if (ok) run(); else { out.textContent = ''; var li = el('li', 'none', '搜尋資料載入失敗。'); var retry = el('button', 'nv-link-retry', '重新載入'); retry.type = 'button'; retry.onclick = run; li.appendChild(retry); out.appendChild(li); } }); return; }
-    var kinds = cat === 'all' ? ['novels', 'chars', 'events', 'arts'] : [cat], hits = [];
+    var kinds = cat === 'all' ? ['novels', 'chars', 'events', 'arts', 'chapters', 'sections'] : [cat], hits = [];
     kinds.forEach(function (k) {
       (idx[k] || []).forEach(function(x) {
         if(x._k.indexOf(v)<0)return;

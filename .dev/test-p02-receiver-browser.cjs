@@ -13,6 +13,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(res);
  }catch(e){res.writeHead(400).end();}
 });
+const shots='/tmp/wb-receiver-shots';fs.mkdirSync(shots,{recursive:true});
 const channels=[['小說','/fiction/'],['哲學','/literature/philosophy/'],['社會文化','/literature/society/'],['工程技術','/literature/engineering/'],['自然科學','/literature/science/'],['文學研究','/literature/literary/'],['原住民族','/literature/indigenous/']];
 const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -v google-chrome || command -v chromium'],{encoding:'utf8'}).trim();
 (async()=>{
@@ -33,6 +34,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     assert.equal(await art.getAttribute('href'),origin+channels[i][1]);
    }
    await go();await selected(0);
+   await page.screenshot({path:shots+'/home-'+width+'x'+height+'.png'});
    const geometry=await page.evaluate(()=>{
     const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
     return {viewport:[innerWidth,innerHeight],overflow:document.documentElement.scrollWidth>innerWidth+1,device:rect('.wb-receiver'),screen:rect('.receiver-art'),prev:rect('[data-receiver-prev]'),next:rect('[data-receiver-next]'),enter:rect('#receiver-enter'),fallback:getComputedStyle(document.querySelector('.receiver-fallback')).display,drawer:getComputedStyle(document.querySelector('.drawer')).display};
@@ -48,6 +50,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
    const palettes=new Set();
    for(let i=0;i<channels.length;i++){
     await selected(i);
+    if(width===390)await page.screenshot({path:shots+'/channel-'+i+'.png'});
     palettes.add(await art.evaluate(e=>['base','light','accent','dark'].map(k=>e.style.getPropertyValue('--receiver-'+k)).join(',')));
     await next.click();
    }
@@ -65,6 +68,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
      for(let j=0;j<i;j++)await next.click();
      if(i===0)await enter.click(); await Promise.all([page.waitForURL(origin+channels[i][1]),enter.click()]);
      assert.equal(await page.locator('.wb-receiver').count(),1,'shared frame on inner page');
+     await page.screenshot({path:shots+'/section-'+i+'.png'});
      await go();await selected(0);
     }
     await art.click();await page.waitForURL(origin+'/fiction/');

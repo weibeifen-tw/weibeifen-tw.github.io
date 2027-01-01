@@ -49,9 +49,6 @@ body.receiver-device-page{padding:0!important;margin:0;overflow:hidden;display:g
 }
 @media(max-width:350px){body.receiver-device-page .receiver-brand{padding:0 0 4px;gap:1px}.receiver-wordmark{font-size:12px}.receiver-wordmark span{font-size:8px}.receiver-device-page .receiver-controls{padding:8px 5px 1px}}
 @media(max-height:450px) and (orientation:landscape){body.receiver-device-page .receiver-brand{min-height:36px}.receiver-device-page .receiver-brand button,.receiver-device-page .receiver-tools a{height:36px}.receiver-device-page .receiver-labels{display:none}.receiver-device-page .receiver-controls{gap:9px}}
-@view-transition { navigation:auto }
-@media(prefers-reduced-motion:no-preference){.wb-receiver{view-transition-name:receiver-device}.receiver-screen{view-transition-name:receiver-screen}::view-transition-old(receiver-device),::view-transition-new(receiver-device){animation-duration:0s}::view-transition-old(receiver-screen){animation:receiver-screen-out .2s both}::view-transition-new(receiver-screen){animation:receiver-screen-in .35s both}@keyframes receiver-screen-out{to{opacity:0}}@keyframes receiver-screen-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}}
-@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s!important}}
 .wb-receiver{width:min(100%,425px);height:min(850px,calc(100svh - 24px));min-height:480px;display:flex;flex-direction:column;position:relative;border-radius:38px;background:linear-gradient(142deg,#fffdf4,#f0eadb 44%,#dbd1bb);padding:15px 15px 12px;border:1px solid #bfb5a1;box-shadow:inset 1px 2px 2px #fff,inset -2px -3px 5px #bfb29b,0 3px 4px #9a95845e,0 15px 34px #6a655735;box-sizing:border-box}
 .receiver-brand{display:flex;align-items:center;justify-content:space-between;padding:0 5px 8px;min-height:47px;gap:4px;font:600 14px system-ui;letter-spacing:.12em;color:#6c6658}
 .receiver-wordmark{white-space:nowrap;color:inherit;text-decoration:none}.receiver-wordmark span{font-size:10px;letter-spacing:.12em;color:#81796b}
@@ -120,4 +117,8 @@ body.receiver-device-page .wb-receiver{min-height:0} .receiver-home .receiver-sc
 .receiver-device-page .receiver-banner + .fiction-links + .explore .ex-h{font-size:18px}
 .receiver-member-links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
 .receiver-member-links a,.receiver-member-links .chat-btn{display:inline-flex;align-items:center;min-height:42px;padding:8px 12px;border:1px solid #ddd6cc;background:#fff;color:#4a403a;border-radius:8px;font-size:14px;text-decoration:none;margin:0!important;box-shadow:none;box-sizing:border-box}
-@media(prefers-reduced-motion:no-preference){::view-transition-old(receiver-device):only-child{animation:receiver-open-reader .42s both}::view-transition-new(receiver-device):only-child{animation:receiver-close-reader .42s both}@keyframes receiver-open-reader{to{transform:scale(1.18);opacity:0}}@keyframes receiver-close-reader{from{transform:scale(1.18);opacity:0}}}
+
+@media(prefers-reduced-motion:reduce){.receiver-device-page .receiver-boot:not([hidden]){display:none}}
+
+/* P07 fix: native cross-document opt-in caused an aborted-transition error in Chromium. Keep all animations local, without intercepting history or replacing page content. */
+@media(prefers-reduced-motion:no-preference){.receiver-device-page:not(.receiver-home) .receiver-screen .wrap{animation:receiver-screen-reveal .28s ease-out both}@keyframes receiver-screen-reveal{from{opacity:0}to{opacity:1}}.receiver-opening-reader .receiver-bezel{position:relative;z-index:40;transform:scale(1.08);transition:transform .24s ease-out}.receiver-opening-reader .receiver-brand,.receiver-opening-reader .receiver-controls,.receiver-opening-reader .receiver-labels{opacity:0;transition:opacity .24s ease-out}.receiver-reader .wrap{animation:reader-reveal .25s ease-out both}@keyframes reader-reveal{from{opacity:.25}to{opacity:1}}}
