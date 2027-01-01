@@ -1,28 +1,11 @@
 ---
 layout: default
-page_css: receiver
-page_js: receiver
 body_class: receiver-home
 ---
-<section class="wb-receiver" aria-label="思想接收器">
-  <header class="receiver-brand"><a href="{{ '/' | relative_url }}" class="receiver-wordmark">未備份 <span>WEIBEIFEN</span></a><nav aria-label="快速操作" class="receiver-tools">
-    <button type="button" data-receiver-search aria-label="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-    <a href="{{ '/member/' | relative_url }}" aria-label="個人書櫃"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx=".6"/><rect x="10" y="4" width="4" height="16" rx=".6"/><path d="m17 5 4-1 2 15-4 1z"/></svg></a>
-  </nav></header>
-  <div class="receiver-bezel">
-    <a class="receiver-art" id="receiver-current" href="{{ '/fiction/' | relative_url }}" aria-label="進入小說">
+<a class="receiver-art" id="receiver-current" href="{{ '/fiction/' | relative_url }}" aria-label="進入小說">
       <span class="receiver-ink" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="receiver-copy"><span id="receiver-english">LITERATURE</span><h1 id="receiver-title">小說</h1><span id="receiver-description">從故事、人物、土地與時間進入未備份。</span></span>
     </a>
-    <div class="receiver-boot" aria-hidden="true"><strong>未備份</strong><span>思想接收器</span></div>
-  </div>
-  <div class="receiver-controls">
-    <div class="receiver-direction"><button type="button" data-receiver-prev aria-label="上一個專區"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button><button type="button" data-receiver-next aria-label="下一個專區"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
-    <div class="receiver-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <a class="receiver-enter" id="receiver-enter" href="{{ '/fiction/' | relative_url }}" aria-label="確認進入小說"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></a>
-  </div>
-  <div class="receiver-labels" aria-hidden="true"><span>切換專區</span><span>確認進入</span></div>
-</section>
 <nav class="receiver-fallback" aria-label="主要專區">
   <a href="{{ '/fiction/' | relative_url }}" data-receiver-channel>小說</a>
   <a href="{{ '/literature/philosophy/' | relative_url }}" data-receiver-channel>哲學</a>
@@ -32,4 +15,4 @@ body_class: receiver-home
   <a href="{{ '/literature/literary/' | relative_url }}" data-receiver-channel>文學研究</a>
   <a href="{{ '/literature/indigenous/' | relative_url }}" data-receiver-channel>原住民族</a>
 </nav>
-<script id="receiver-channels" type="application/json">[["小說","LITERATURE","從故事、人物、土地與時間進入未備份。","#927c83","#e0c2aa","#b7a1b4","#514252"],["哲學","PHILOSOPHY","探問思想、存在與價值。","#70647d","#d8c8d8","#b6a5bd","#3f394f"],["社會文化","SOCIETY & CULTURE","理解人群、制度與文化的交織。","#956952","#e0c2a0","#d0a58f","#583b35"],["工程技術","ENGINEERING","從電工原理到機電整合，理解技術。","#526d87","#c0cde5","#839abc","#273d58"],["自然科學","NATURAL SCIENCES","觀察自然，追尋現象背後的原理。","#85858d","#e3e3e8","#bdbdc5","#303038"],["文學研究","LITERARY STUDIES","閱讀文字背後的形式、思想與歷史。","#a07b72","#ecd0b5","#c59d9b","#62444b"],["原住民族","INDIGENOUS STUDIES","探索臺灣原住民族的歷史與文化。","#826e4f","#e2ca91","#b8a16e","#514a36"]]</script>
+<script id="receiver-channels" type="application/json">[["小說","LITERATURE","從故事、人物、土地與時間進入未備份。","#818da8","#dcd1e8","#b8a7c6","#46536e"],["哲學","PHILOSOPHY","探問思想、存在與價值。","#70647d","#d8c8d8","#b6a5bd","#3f394f"],["社會文化","SOCIETY & CULTURE","理解人群、制度與文化的交織。","#956952","#e0c2a0","#d0a58f","#583b35"],["工程技術","ENGINEERING","從電工原理到機電整合，理解技術。","#526d87","#c0cde5","#839abc","#273d58"],["自然科學","NATURAL SCIENCES","觀察自然，追尋現象背後的原理。","#85858d","#e3e3e8","#bdbdc5","#303038"],["文學研究","LITERARY STUDIES","閱讀文字背後的形式、思想與歷史。","#8b4659","#ecd0b5","#c59d9b","#512636"],["原住民族","INDIGENOUS STUDIES","探索臺灣原住民族的歷史與文化。","#826e4f","#e2ca91","#b8a16e","#514a36"]]</script>

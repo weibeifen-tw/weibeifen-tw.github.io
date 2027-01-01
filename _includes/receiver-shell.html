@@ -1,0 +1,25 @@
+<section class="wb-receiver" aria-label="思想接收器" data-page="{{ page.url | escape }}">
+  <header class="receiver-brand">
+    <button type="button" data-receiver-back aria-label="返回上一層" {% if page.url == '/' %}disabled{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+    <span class="receiver-wordmark">未備份 <span>WEIBEIFEN</span></span>
+    <nav aria-label="快速操作" class="receiver-tools">
+      <button type="button" data-receiver-search aria-label="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      {% if page.url == '/' %}<a href="{{ '/member/' | relative_url }}" aria-label="個人書櫃"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx=".6"/><rect x="10" y="4" width="4" height="16" rx=".6"/><path d="m17 5 4-1 2 15-4 1z"/></svg></a>{% endif %}
+      {% if page.url == '/taiwan/' or page.url == '/era/' %}<button type="button" data-receiver-expand aria-label="展開全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>{% endif %}
+    </nav>
+  </header>
+  <div class="receiver-bezel">
+    <div class="receiver-screen" id="receiver-screen" tabindex="-1">
+      {% include site-header.html %}
+      {% include site-drawer.html %}
+      {{ include.content }}
+    </div>
+    <div class="receiver-boot" hidden aria-hidden="true"><strong>未備份</strong><span>WEIBEIFEN</span></div>
+  </div>
+  <div class="receiver-controls">
+    <div class="receiver-direction"><button type="button" data-receiver-prev aria-label="上一個項目"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button><button type="button" data-receiver-next aria-label="下一個項目"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div class="receiver-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="receiver-enter" id="receiver-enter" aria-label="確認"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span data-receiver-action>確認</span></button>
+  </div>
+  <div class="receiver-labels" aria-hidden="true"><span>選擇</span><span>確認</span></div>
+</section>

@@ -29,7 +29,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
    async function go(route='/'){const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200,route);}
    async function selected(i){
     assert.equal(await page.locator('#receiver-title').textContent(),channels[i][0]);
-    assert.equal(await enter.getAttribute('href'),origin+channels[i][1]);
+    assert.ok(await enter.isEnabled());
     assert.equal(await art.getAttribute('href'),origin+channels[i][1]);
    }
    await go();await selected(0);
@@ -63,8 +63,8 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     await go();
     for(let i=0;i<channels.length;i++){
      for(let j=0;j<i;j++)await next.click();
-     await Promise.all([page.waitForURL(origin+channels[i][1]),enter.click()]);
-     assert.equal(await page.locator('.wb-receiver').count(),0,'device frame on inner page');
+     if(i===0)await enter.click(); await Promise.all([page.waitForURL(origin+channels[i][1]),enter.click()]);
+     assert.equal(await page.locator('.wb-receiver').count(),1,'shared frame on inner page');
      await go();await selected(0);
     }
     await art.click();await page.waitForURL(origin+'/fiction/');

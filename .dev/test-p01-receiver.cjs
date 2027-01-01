@@ -9,8 +9,8 @@ for(const route of ['fiction','literature/philosophy','literature/society','lite
 assert.equal((home.match(/data-receiver-channel>/g)||[]).length,7);
 assert.ok(!home.includes('id="ex-shelf"')&&fiction.includes('id="ex-shelf"'));
 assert.ok(!home.includes('assets/js/home.js')&&fiction.includes('assets/js/home.js'));
-assert.ok(home.includes('assets/js/receiver.js')&&!fiction.includes('assets/js/receiver.js'));
-assert.ok(home.includes('assets/css/receiver.css')&&!fiction.includes('assets/css/receiver.css'));
+assert.ok(home.includes('assets/js/receiver.js')&&fiction.includes('assets/js/receiver.js'));
+assert.ok(home.includes('assets/css/receiver.css')&&fiction.includes('assets/css/receiver.css'));
 assert.ok(!home.includes('assets/css/bookshelf.css')&&fiction.includes('assets/css/bookshelf.css'));
 assert.ok(home.includes('href="/member/" aria-label="個人書櫃"')&&home.includes('data-receiver-search'));
 for(const route of ['/fiction/characters/','/taiwan/','/era/'])assert.ok(fiction.includes('href="'+route+'"'),route);

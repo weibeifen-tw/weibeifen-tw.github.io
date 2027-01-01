@@ -7,9 +7,9 @@ permalink: /literature/engineering/
 ---
 {% assign book = site.data.engineering_book %}
 <section class="lit-list page-box ind-book">
-  <h1 class="ov-h">未備份工程技術研究典藏</h1>
+  <h1 class="ov-h">工程技術</h1>
   <p class="ind-note">{{ book.title | escape }}・8冊</p>
-  <div class="ind-intro"><p>{{ book.intro | escape }}</p></div>
+  <details class="ind-intro"><summary>專書簡介</summary><p>{{ book.intro | escape }}</p></details>
   <h2 class="ind-section-title">探索卷冊</h2>
   <ul class="shelf ind-shelf" aria-label="八冊書架">
     {% for v in book.volumes %}

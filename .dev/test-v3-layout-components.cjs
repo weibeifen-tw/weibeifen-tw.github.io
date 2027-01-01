@@ -8,13 +8,25 @@ const at=(rev,file)=>cp.execFileSync('git',['show',rev+':'+file],{encoding:'utf8
 // V1.4 reviewed deltas, pinned to immutable commits; unrelated bytes remain protected.
 const v14base='293eb2e491056de29a2b826a466b1aead4810afd';
 const v14default='2a0db15cd1cf1aab77ae0a4d7b7bb51fa5b2a69b';
-assert.equal(reconstructed,at(v14default,'_layouts/default.html'),'V1.4 default layout exact reviewed delta');
+const p03base='00c7e9cb03a5276bab66bd1dc4617c7d2188c890';
+assert.equal(at(p03base,'_layouts/default.html'),at(v14default,'_layouts/default.html'),'prior V1.4 exact reviewed delta');
+assert.ok(reconstructed.includes('include receiver-shell.html content=wb_content')&&reconstructed.includes("page.collection == 'literature'")&&reconstructed.includes("page.url == '/admin/'"),'P03 shared layout and reading/admin exclusions');
+assert.equal((reconstructed.match(/<main class="wrap">/g)||[]).length,1,'one preserved content entry');
+const shell=fs.readFileSync('_includes/receiver-shell.html','utf8');assert.ok(shell.includes('{{ include.content }}')&&shell.includes('include site-header.html')&&shell.includes('include site-drawer.html'));
+
 reconstructed=at(v14base,'_layouts/default.html');
 for(const name of names){
  const marker='{% include '+name+'.html %}';
  assert.equal(reconstructed.split(marker).length,2,name+' must be included once');
  let part=fs.readFileSync('_includes/'+name+'.html','utf8');
  if(name==='site-assets'){
+  // P03: verify only the explicit receiver stylesheet and reading-only theme change.
+  const priorAssets=at(p03base,'_includes/site-assets.html');
+  const receiverAsset="\n{% unless page.url == '/admin/' %}<link rel=\"stylesheet\" href=\"{{ '/assets/css/receiver.css' | relative_url }}?v={{ site.time | date: '%s' }}\">{% endunless %}\n";
+  assert.ok(part.endsWith(receiverAsset));part=part.slice(0,-receiverAsset.length);
+  const themeGate="d.dataset.theme={% if page.layout == 'thread' or page.collection == 'literature' or page.collection == 'lit_versions' or page.layout == 'lit-version' %}localStorage.getItem('wb:theme')||'day'{% elsif page.url == '/admin/' %}localStorage.getItem('wb:theme')||'day'{% else %}'day'{% endif %};";
+  assert.ok(part.includes(themeGate));part=part.replace(themeGate,"d.dataset.theme=localStorage.getItem('wb:theme')||'day';");
+  assert.equal(part,priorAssets,'unrelated asset and privacy gates preserved');
   // P01: reverse the three reviewed fiction route moves, protect all other bytes.
   for(const [before,after] of [["{% if page.url == '/' %}\n{%- comment -%} V3.1:","{% if page.url == '/fiction/' %}\n{%- comment -%} V3.1:"],["{% if page.url == '/' or page.url == '/literature/indigenous/' or page.url == '/literature/engineering/' %}","{% if page.url == '/fiction/' or page.url == '/literature/indigenous/' or page.url == '/literature/engineering/' %}"],["{%- if page.url == '/' or page.url == '/about/'","{%- if page.url == '/' or page.url == '/fiction/' or page.url == '/about/'"]]){assert.equal(part.split(after).length,2,'P01 scoped asset route');part=part.replace(after,before);}
   const fontBase=at('addad51c7b4cc792d0b7a3b8600926bbe7c393ef','_includes/site-assets.html');
@@ -83,6 +95,7 @@ console.log('PASS seven components reassemble byte-for-byte after reversing the 
 for(const file of ['index.html','novel/shanhai/index.html','t/shanhai01/index.html','member/index.html','shelf/index.html','admin/index.html','taiwan/index.html','era/index.html','literature/index.html']){
  const html=fs.readFileSync('_site/'+file,'utf8');
  for(const marker of ['<header class="top">','id="drawer"','window.BASE =','SKIP_WAITING','<footer class="foot">'])assert.equal(html.split(marker).length,2,file+' '+marker);
+ assert.equal(html.includes('class="wb-receiver"'),!file.startsWith('t/')&&!file.startsWith('admin/'),file+' receiver route');
  const needsResearch=/^(literature\/|shelf\/|member\/|favorites\/|my-comments\/)/.test(file);
  assert.equal(html.includes('id="wb-research-index"'),needsResearch,file+' research index route');
  if(needsResearch)assert.ok(html.indexOf('id="wb-research-index"')<html.indexOf('assets/js/research-member.js'),file+' research index order');

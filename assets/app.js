@@ -413,14 +413,18 @@ window.WBCollectionTabs=function(label,mode,onChange){var tabs=document.createEl
   function run() {
     var v = q.value.trim().toLowerCase().replace(/臺/g, '台'); out.innerHTML = ''; if (!v) return; // V1.0 S08：臺／台都搜得到
     if (!idx) { load().then(function (ok) { if (box.hidden || !q.value.trim()) return; if (ok) run(); else { out.textContent = ''; var li = el('li', 'none', '搜尋資料載入失敗。'); var retry = el('button', 'nv-link-retry', '重新載入'); retry.type = 'button'; retry.onclick = run; li.appendChild(retry); out.appendChild(li); } }); return; }
-    var kinds = cat === 'all' ? ['novels', 'chars', 'events', 'arts'] : [cat], n = 0;
+    var kinds = cat === 'all' ? ['novels', 'chars', 'events', 'arts'] : [cat], hits = [];
     kinds.forEach(function (k) {
-      var hit = (idx[k] || []).filter(function (x) { return x._k.indexOf(v) >= 0; });
-      if (!hit.length) return;
-      if (cat === 'all') out.appendChild(el('li', 'sr-h', CATS.filter(function (c) { return c[0] === k; })[0][1]));
-      hit.slice(0, cat === 'all' ? 6 : 50).forEach(function (x) { out.appendChild(item(k, x)); n++; });
+      (idx[k] || []).forEach(function(x) {
+        if(x._k.indexOf(v)<0)return;
+        var title=String(x.t||'').toLowerCase().replace(/臺/g,'台');
+        var score=title===v?1000:title.startsWith(v)?500:title.includes(v)?250:50;
+        hits.push({kind:k,x:x,score:score});
+      });
     });
-    if (!n) out.appendChild(el('li', 'none', '找不到符合的結果'));
+    hits.sort(function(a,b){return b.score-a.score;});
+    hits.slice(0,50).forEach(function(h){out.appendChild(item(h.kind,h.x));});
+    if (!hits.length) out.appendChild(el('li', 'none', '找不到符合的結果'));
   }
   function open(v) { box.hidden = !v; btn.setAttribute('aria-expanded', v); if (v) { load(); q.focus(); } else { q.value = ''; out.innerHTML = ''; } }
   btn.onclick = function () { open(box.hidden); };
