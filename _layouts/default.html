@@ -14,7 +14,7 @@
 {% unless page.url == "/" or page.layout == "thread" or page.collection == "literature" or page.url == "/literature/indigenous/" or page.url == '/literature/engineering/' or page.layout == "indigenous-volume" or page.layout == "engineering-volume" %}{% include page-nav.html %}{% endunless %}
 {{ content }}
 </main>
-<footer class="foot">{% unless page.url == '/admin/' %}<p><a href="{{ '/about/' | relative_url }}">作者：畝</a>{% unless page.url == '/' %}・<a href="{{ '/literature/' | relative_url }}">研究所</a>{% endunless %}</p>{% endunless %}<p>© 畝 MU 版權所有・<a href="{{ '/privacy/' | relative_url }}">隱私權政策</a></p><p><a href="https://portaly.cc/weibeifen/support" target="_blank" rel="noopener">贊助 → 請MU吃糖果</a></p></footer>
+<footer class="foot">{% unless page.url == '/admin/' %}<p><a href="{{ '/about/' | relative_url }}">作者：畝</a></p>{% endunless %}<p>© 畝 MU 版權所有・<a href="{{ '/privacy/' | relative_url }}">隱私權政策</a></p><p><a href="https://portaly.cc/weibeifen/support" target="_blank" rel="noopener">贊助 → 請MU吃糖果</a></p></footer>
 {% endcapture %}
 {% if wb_receiver %}{% include receiver-shell.html content=wb_content %}{% else %}{% include site-header.html %}{% include site-drawer.html %}{{ wb_content }}{% endif %}
 {% include site-data.html %}

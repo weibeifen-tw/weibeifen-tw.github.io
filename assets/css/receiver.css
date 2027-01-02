@@ -122,3 +122,17 @@ body.receiver-device-page .wb-receiver{min-height:0} .receiver-home .receiver-sc
 
 /* P07 fix: native cross-document opt-in caused an aborted-transition error in Chromium. Keep all animations local, without intercepting history or replacing page content. */
 @media(prefers-reduced-motion:no-preference){.receiver-device-page:not(.receiver-home) .receiver-screen .wrap{animation:receiver-screen-reveal .28s ease-out both}@keyframes receiver-screen-reveal{from{opacity:0}to{opacity:1}}.receiver-opening-reader .receiver-bezel{position:relative;z-index:40;transform:scale(1.08);transition:transform .24s ease-out}.receiver-opening-reader .receiver-brand,.receiver-opening-reader .receiver-controls,.receiver-opening-reader .receiver-labels{opacity:0;transition:opacity .24s ease-out}.receiver-reader .wrap{animation:reader-reveal .25s ease-out both}@keyframes reader-reveal{from{opacity:.25}to{opacity:1}}}
+
+/* Receiver interaction modes: tuning is exclusive to the home receiver; content is touch-native. */
+body.receiver-device-page:not(.receiver-home) .wb-receiver,body.receiver-device-page.receiver-search-open .wb-receiver{display:flex;flex-direction:column;gap:0}
+body.receiver-device-page:not(.receiver-home) .receiver-controls,body.receiver-device-page:not(.receiver-home) .receiver-labels,body.receiver-device-page.receiver-search-open .receiver-controls,body.receiver-device-page.receiver-search-open .receiver-labels{display:none!important}
+.receiver-home .receiver-art:not([href]){cursor:default}
+body.receiver-device-page.receiver-search-open{height:var(--receiver-search-vh,100dvh)}
+body.receiver-device-page.receiver-search-open .wb-receiver{width:min(var(--receiver-search-width,425px),calc(100vw - 16px));height:min(var(--receiver-search-height,850px),calc(var(--receiver-search-vh,100dvh) - 16px));min-height:0}
+body.receiver-device-page.receiver-search-open .receiver-screen .wrap,body.receiver-device-page.receiver-search-open .receiver-screen .foot{display:none!important}
+body.receiver-device-page.receiver-search-open .receiver-screen .top{position:relative;min-height:100%}
+body.receiver-device-page.receiver-search-open .receiver-screen .sbox:not([hidden]){border-bottom:0;max-height:none;overflow:visible}
+body.receiver-device-page.receiver-search-open .receiver-brand{flex:none;min-height:40px;padding-bottom:5px}
+body.receiver-device-page.receiver-search-open .receiver-screen{overflow-y:auto;overflow-x:hidden}
+body.receiver-device-page.receiver-search-open .sbox-q{font-size:16px}
+body.receiver-device-page.receiver-search-open .sbox-r{max-height:none;overflow:visible}
