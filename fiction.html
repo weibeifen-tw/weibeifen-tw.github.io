@@ -1,0 +1,62 @@
+---
+page_js: home
+page_css: fiction
+layout: default
+body_class: wide home fiction-home
+permalink: /fiction/
+title: 小說
+---
+{%- comment -%}
+  V1.0 R04：首頁＝探索故事。橫向書架，「全部作品」／「熱門作品」切換。
+  卡片：封面（novels.yml 的 cover；沒有就用第一主角頭貼）→ 書名 → 一句話介紹（blurb）。
+  熱門：目前沒有可靠的熱門資料，依「最新上架」排序（novels.yml 越後面越新），並標示出來。
+{%- endcomment -%}
+<nav class="fiction-links" aria-label="小說相關專區">
+  <a href="{{ '/fiction/characters/' | relative_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5v1"/></svg>角色介紹</a>
+  <a href="{{ '/taiwan/' | relative_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg>臺灣故事地圖</a>
+  <a href="{{ '/era/' | relative_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>年代誌</a>
+</nav>
+<section class="explore" aria-labelledby="ex-h">
+  <h1 id="ex-h" class="ex-h">探索故事</h1>
+  <div class="ex-tabs" role="tablist" aria-label="排序">
+    <button type="button" role="tab" id="ex-t-all" aria-selected="true" aria-controls="ex-shelf" data-sort="all">全部作品</button>
+    <button type="button" role="tab" id="ex-t-hot" aria-selected="false" aria-controls="ex-shelf" data-sort="hot" tabindex="-1">熱門作品</button>
+  </div>
+  <p class="ex-note" hidden>暫依最新上架排序</p>
+  <h2 class="ex-sec" id="ex-sec-all">全部作品</h2>
+  <div class="shelf" id="ex-shelf" role="tabpanel" aria-labelledby="ex-t-all" tabindex="0">
+  {%- for nv in site.data.novels -%}
+    {%- assign lead = nil -%}{%- for ch in site.data.characters -%}{%- if ch[1].novel == nv[0] or ch[1].also contains nv[0] -%}{%- assign lead = ch[1] -%}{%- break -%}{%- endif -%}{%- endfor -%}
+    <a class="bk" href="{{ '/novel/' | append: nv[0] | append: '/' | relative_url }}" data-work-id="{{ nv[0] | escape }}" data-ord="{{ forloop.index }}" style="--c:{{ lead.color | default: '#999' }}">
+      <span class="bk-cover">
+        {%- if nv[1].cover -%}<img data-home-src="{{ nv[1].cover | relative_url }}?v={{ site.time | date: '%s' }}" alt="" width="300" height="400" loading="lazy" decoding="async"><noscript><img src="{{ nv[1].cover | relative_url }}?v={{ site.time | date: '%s' }}" alt="" width="300" height="400" loading="lazy" decoding="async"></noscript>
+        {%- elsif lead -%}<span class="avatar">{%- if lead.avatar -%}<img data-home-src="{{ '/assets/avatars/' | append: lead.avatar | relative_url }}" alt="" width="96" height="96" loading="lazy" decoding="async"><noscript><img src="{{ '/assets/avatars/' | append: lead.avatar | relative_url }}" alt="" width="96" height="96" loading="lazy" decoding="async"></noscript>{%- else -%}{{ lead.glyph }}{%- endif -%}</span>
+        {%- endif -%}
+      </span>
+      <span class="bk-pop" data-work-id="{{ nv[0] | escape }}" aria-label="人氣尚未公布"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg><span class="bk-pop-n" aria-hidden="true">—</span></span>
+      <b class="bk-t">{{ nv[1].title }}</b>
+      <span class="bk-b">{{ nv[1].blurb | default: nv[1].tag }}</span>
+    </a>
+  {%- endfor -%}
+  </div>
+  <h2 class="ex-sec" id="ex-sec-hot">熱門作品<small>暫依最新上架</small></h2>
+  <div class="shelf shelf-hot" tabindex="0" aria-labelledby="ex-sec-hot"></div>
+</section>
+<script>
+(function(){
+  var shelf=document.getElementById('ex-shelf'); if(!shelf)return;
+  var cards=Array.from(shelf.querySelectorAll('.bk'));
+  var order=history.state&&history.state.wbReceiverOrder;
+  if(Array.isArray(order)&&order.length===cards.length){cards.sort(function(a,b){return order.indexOf(a.dataset.workId)-order.indexOf(b.dataset.workId);});}
+  else {for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cards[i];cards[i]=cards[j];cards[j]=t;}try{history.replaceState(Object.assign({},history.state||{},{wbReceiverOrder:cards.map(function(b){return b.dataset.workId;})}),'');}catch(e){}}
+  var eager=matchMedia('(min-width:768px)').matches?6:3;
+  var frag=document.createDocumentFragment();
+  cards.forEach(function(card,i){
+    var im=card.querySelector('img[data-home-src]');
+    if(im){im.loading=i<eager?'eager':'lazy';im.setAttribute('fetchpriority',i===0?'high':'auto');im.src=im.getAttribute('data-home-src');}
+    frag.appendChild(card);
+  });
+  shelf.appendChild(frag);
+  shelf.dataset.initialized='1';
+})();
+</script>

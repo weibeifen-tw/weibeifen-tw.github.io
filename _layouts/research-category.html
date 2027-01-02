@@ -4,14 +4,16 @@ layout: default
 {% assign category = site.data.literature.categories | where: 'key', page.research_category | first %}
 {% assign arts = site.literature | where: 'category', category.name | sort: 'date' | reverse %}
 <section class="lit-list page-box">
-  <h1 class="ov-h">{{ category.name | escape }}</h1>
+  <h1 class="ov-h">{{ category.name | remove: '專區' | escape }}</h1>
   <p class="ind-note">{{ category.scope | escape }}</p>
   {% if arts.size == 0 %}
   <p class="lit-empty">籌備中</p>
   {% else %}
+  <nav class="receiver-topics" aria-label="主題分類"><button type="button" data-topic="" aria-pressed="true">全部</button>{% assign topics = category.scope | split: '、' %}{% for topic in topics %}<button type="button" data-topic="{{ topic | escape }}" aria-pressed="false">{{ topic | escape }}</button>{% endfor %}</nav>
+  <p class="lit-empty" data-topic-empty hidden>此主題目前籌備中。</p>
   <div class="lit-cards">
     {% for a in arts %}
-    <a class="lit-card{% if a.cover %} has-cover{% endif %}" href="{{ a.url | relative_url }}">
+    <a class="lit-card{% if a.cover %} has-cover{% endif %}" href="{{ a.url | relative_url }}" data-topic-text="{{ a.title | append: ' ' | append: a.description | append: ' ' | append: a.tags | escape }}">
       {% if a.cover %}<img class="lit-card-img" src="{{ a.cover | relative_url }}" alt="{{ a.cover_alt | default: a.title | escape }}" loading="lazy" decoding="async">{% endif %}
       <span class="lit-card-body"><b class="lit-card-t">{{ a.title | escape }}</b><span class="lit-card-m">{{ a.date | date: '%Y-%m-%d' }}</span><span class="lit-card-s">{{ a.description | escape }}</span></span>
     </a>

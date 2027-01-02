@@ -1,63 +1,18 @@
 ---
-page_js: home
 layout: default
-body_class: wide home
+body_class: receiver-home
 ---
-{%- comment -%}
-  V1.0 R04：首頁＝探索故事。橫向書架，「全部作品」／「熱門作品」切換。
-  卡片：封面（novels.yml 的 cover；沒有就用第一主角頭貼）→ 書名 → 一句話介紹（blurb）。
-  熱門：目前沒有可靠的熱門資料，依「最新上架」排序（novels.yml 越後面越新），並標示出來。
-{%- endcomment -%}
-<section class="explore" aria-labelledby="ex-h">
-  <h1 id="ex-h" class="ex-h">探索故事</h1>
-  <div class="ex-tabs" role="tablist" aria-label="排序">
-    <button type="button" role="tab" id="ex-t-all" aria-selected="true" aria-controls="ex-shelf" data-sort="all">全部作品</button>
-    <button type="button" role="tab" id="ex-t-hot" aria-selected="false" aria-controls="ex-shelf" data-sort="hot" tabindex="-1">熱門作品</button>
-  </div>
-  <p class="ex-note" hidden>暫依最新上架排序</p>
-  <h2 class="ex-sec" id="ex-sec-all">全部作品</h2>
-  <div class="shelf" id="ex-shelf" role="tabpanel" aria-labelledby="ex-t-all" tabindex="0">
-  {%- for nv in site.data.novels -%}
-    {%- assign lead = nil -%}{%- for ch in site.data.characters -%}{%- if ch[1].novel == nv[0] or ch[1].also contains nv[0] -%}{%- assign lead = ch[1] -%}{%- break -%}{%- endif -%}{%- endfor -%}
-    <a class="bk" href="{{ '/novel/' | append: nv[0] | append: '/' | relative_url }}" data-work-id="{{ nv[0] | escape }}" data-ord="{{ forloop.index }}" style="--c:{{ lead.color | default: '#999' }}">
-      <span class="bk-cover">
-        {%- if nv[1].cover -%}<img data-home-src="{{ nv[1].cover | relative_url }}?v={{ site.time | date: '%s' }}" alt="" width="300" height="400" loading="lazy" decoding="async"><noscript><img src="{{ nv[1].cover | relative_url }}?v={{ site.time | date: '%s' }}" alt="" width="300" height="400" loading="lazy" decoding="async"></noscript>
-        {%- elsif lead -%}<span class="avatar">{%- if lead.avatar -%}<img data-home-src="{{ '/assets/avatars/' | append: lead.avatar | relative_url }}" alt="" width="96" height="96" loading="lazy" decoding="async"><noscript><img src="{{ '/assets/avatars/' | append: lead.avatar | relative_url }}" alt="" width="96" height="96" loading="lazy" decoding="async"></noscript>{%- else -%}{{ lead.glyph }}{%- endif -%}</span>
-        {%- endif -%}
-      </span>
-      <span class="bk-pop" data-work-id="{{ nv[0] | escape }}" aria-label="人氣尚未公布"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg><span class="bk-pop-n" aria-hidden="true">—</span></span>
-      <b class="bk-t">{{ nv[1].title }}</b>
-      <span class="bk-b">{{ nv[1].blurb | default: nv[1].tag }}</span>
+<a class="receiver-art" id="receiver-current" href="{{ '/fiction/' | relative_url }}" aria-label="進入小說">
+      <span class="receiver-ink" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="receiver-copy"><span id="receiver-english">LITERATURE</span><h1 id="receiver-title">小說</h1><span id="receiver-description">從故事、人物、土地與時間進入未備份。</span></span>
     </a>
-  {%- endfor -%}
-  </div>
-  <h2 class="ex-sec" id="ex-sec-hot">熱門作品<small>暫依最新上架</small></h2>
-  <div class="shelf shelf-hot" tabindex="0" aria-labelledby="ex-sec-hot"></div>
-</section>
-<script>
-(function(){
-  var shelf=document.getElementById('ex-shelf'); if(!shelf)return;
-  var cards=Array.from(shelf.querySelectorAll('.bk'));
-  for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cards[i];cards[i]=cards[j];cards[j]=t;}
-  var eager=matchMedia('(min-width:768px)').matches?6:3;
-  var frag=document.createDocumentFragment();
-  cards.forEach(function(card,i){
-    var im=card.querySelector('img[data-home-src]');
-    if(im){im.loading=i<eager?'eager':'lazy';im.setAttribute('fetchpriority',i===0?'high':'auto');im.src=im.getAttribute('data-home-src');}
-    frag.appendChild(card);
-  });
-  shelf.appendChild(frag);
-  shelf.dataset.initialized='1';
-})();
-</script>
-<script>
-// 舊網址相容：?c=角色、?n=小說 轉到作品頁（以前的角色頁／動態篩選）
-document.addEventListener('DOMContentLoaded', function () {
-  var q = new URLSearchParams(location.search), c = q.get('c'), n = q.get('n');
-  try {
-    var ch = JSON.parse(document.getElementById('chars').textContent || '{}'), nv = JSON.parse(document.getElementById('novels').textContent || '{}');
-    if (c && ch[c]) location.replace((window.BASE || '') + '/novel/' + ch[c].novel + '/?c=' + c);
-    else if (n && nv[n]) location.replace((window.BASE || '') + '/novel/' + n + '/');
-  } catch (e) {}
-});
-</script>
+<nav class="receiver-fallback" aria-label="主要專區">
+  <a href="{{ '/fiction/' | relative_url }}" data-receiver-channel>小說</a>
+  <a href="{{ '/literature/philosophy/' | relative_url }}" data-receiver-channel>哲學</a>
+  <a href="{{ '/literature/society/' | relative_url }}" data-receiver-channel>社會文化</a>
+  <a href="{{ '/literature/engineering/' | relative_url }}" data-receiver-channel>工程技術</a>
+  <a href="{{ '/literature/science/' | relative_url }}" data-receiver-channel>自然科學</a>
+  <a href="{{ '/literature/literary/' | relative_url }}" data-receiver-channel>文學研究</a>
+  <a href="{{ '/literature/indigenous/' | relative_url }}" data-receiver-channel>原住民族</a>
+</nav>
+<script id="receiver-channels" type="application/json">[["小說","LITERATURE","從故事、人物、土地與時間進入未備份。","#818da8","#dcd1e8","#b8a7c6","#46536e"],["哲學","PHILOSOPHY","探問思想、存在與價值。","#70647d","#d8c8d8","#b6a5bd","#3f394f"],["社會文化","SOCIETY & CULTURE","理解人群、制度與文化的交織。","#956952","#e0c2a0","#d0a58f","#583b35"],["工程技術","ENGINEERING","從電工原理到機電整合，理解技術。","#526d87","#c0cde5","#839abc","#273d58"],["自然科學","NATURAL SCIENCES","觀察自然，追尋現象背後的原理。","#85858d","#e3e3e8","#bdbdc5","#303038"],["文學研究","LITERARY STUDIES","閱讀文字背後的形式、思想與歷史。","#8b4659","#ecd0b5","#c59d9b","#512636"],["原住民族","INDIGENOUS STUDIES","探索臺灣原住民族的歷史與文化。","#826e4f","#e2ca91","#b8a16e","#514a36"]]</script>

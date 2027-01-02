@@ -12,7 +12,7 @@
 {%- for cid in sups -%}{%- assign sc = site.data.characters[cid] -%}{%- assign story_src = sc.story_by_novel[id] | default: sc.story -%}{%- if story_src -%}{%- assign has_story = true -%}{%- endif -%}{%- endfor -%}
 {%- assign posters = ordered | map: "character" | uniq -%}
 <section id="novel" class="novel" data-static="1">
-  <a class="nv-back" href="{{ '/' | relative_url }}">← 回首頁</a>
+  <a class="nv-back" href="{{ '/fiction/' | relative_url }}">← 返回小說</a>
   <div class="nv-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
     <h1 style="min-width:0;overflow-wrap:anywhere;">{{ nv.title }}</h1>
     {%- if nv.reading_info.writing_completed == true %}

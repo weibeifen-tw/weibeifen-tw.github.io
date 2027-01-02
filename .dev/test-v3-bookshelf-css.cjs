@@ -3,8 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'../_site');
 const asset='assets/css/bookshelf.css';
-for(const f of ['index.html','literature/indigenous/index.html']) assert.ok(fs.readFileSync(path.join(root,f),'utf8').includes(asset),f);
-for(const f of ['member/index.html','shelf/index.html','novel/shanhai/index.html','t/shanhai01/index.html']) assert.ok(!fs.readFileSync(path.join(root,f),'utf8').includes(asset),f);
+for(const f of ['fiction/index.html','literature/indigenous/index.html','literature/engineering/index.html']) assert.ok(fs.readFileSync(path.join(root,f),'utf8').includes(asset),f);
+for(const f of ['index.html','member/index.html','shelf/index.html','novel/shanhai/index.html','t/shanhai01/index.html']) assert.ok(!fs.readFileSync(path.join(root,f),'utf8').includes(asset),f);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{

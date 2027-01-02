@@ -1,0 +1,21 @@
+---
+layout: default
+page_css: fiction
+permalink: /fiction/characters/
+title: 角色介紹
+---
+<section class="fiction-directory page-box">
+  <a class="fiction-back" href="{{ '/fiction/' | relative_url }}">返回小說首頁</a>
+  <h1 class="ov-h">角色介紹</h1>
+  <ul class="fiction-characters">
+  {% for ch in site.data.characters %}
+    {% assign nv = site.data.novels[ch[1].novel] %}
+    {% if nv and ch[1].skip != true %}
+    <li><a href="{{ '/novel/' | append: ch[1].novel | append: '/?c=' | append: ch[0] | relative_url }}">
+      <span class="avatar" style="--c:{{ ch[1].color | default: '#999' }}">{% if ch[1].avatar %}<img src="{{ '/assets/avatars/' | append: ch[1].avatar | relative_url }}" alt="" width="64" height="64" loading="lazy">{% else %}{{ ch[1].glyph | escape }}{% endif %}</span>
+      <span><b>{{ ch[1].name | escape }}</b><small>{{ nv.title | escape }}</small></span>
+    </a></li>
+    {% endif %}
+  {% endfor %}
+  </ul>
+</section>

@@ -16,7 +16,16 @@
   }
   var readerBack = main.querySelector('.wb-reader-back');
   if (readerBack) {
-    if (readerBack.hasAttribute("data-fixed-back")) return;
+    if (readerBack.hasAttribute("data-fixed-back")) {
+      // If the reader was opened from its actual parent volume, go back to the
+      // same history entry rather than creating a fresh browsing screen.
+      try { var parent = new URL(readerBack.href, location.href), from = new URL(document.referrer);
+        if (parent.origin===location.origin && from.origin===location.origin && parent.pathname===from.pathname && history.length>1) {
+          readerBack.addEventListener('click',function(e){if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();history.back();}});
+        }
+      } catch(e) {}
+      return;
+    }
     try {
       var from = new URL(document.referrer);
       if (from.origin === location.origin && from.pathname !== location.pathname && !from.pathname.startsWith('/auth/') && !from.pathname.startsWith('/login-test/')) {

@@ -6,17 +6,21 @@
 {% include site-seo.html %}
 {% include site-assets.html %}
 </head>
-<body class="{{ layout.body_class }} {{ page.body_class }}">
-{% include site-header.html %}
-{% include site-drawer.html %}
+{% assign wb_receiver = true %}{% if page.layout == 'thread' or page.collection == 'literature' or page.collection == 'lit_versions' or page.layout == 'lit-version' or page.url == '/admin/' %}{% assign wb_receiver = false %}{% endif %}
+<body class="{{ layout.body_class }} {{ page.body_class }}{% if wb_receiver %} receiver-device-page{% elsif page.url != '/admin/' %} receiver-reader{% endif %}">
+{% capture wb_content %}
 <main class="wrap">
+{% if wb_receiver %}{% include receiver-banner.html %}{% endif %}
 {% unless page.url == "/" or page.layout == "thread" or page.collection == "literature" or page.url == "/literature/indigenous/" or page.url == '/literature/engineering/' or page.layout == "indigenous-volume" or page.layout == "engineering-volume" %}{% include page-nav.html %}{% endunless %}
 {{ content }}
 </main>
-<footer class="foot"><p>© 畝 MU 版權所有・<a href="{{ '/privacy/' | relative_url }}">隱私權政策</a></p><p><a href="https://portaly.cc/weibeifen/support" target="_blank" rel="noopener">贊助 → 請MU吃糖果</a></p></footer>
+<footer class="foot">{% unless page.url == '/admin/' %}<p><a href="{{ '/about/' | relative_url }}">作者：畝</a></p>{% endunless %}<p>© 畝 MU 版權所有・<a href="{{ '/privacy/' | relative_url }}">隱私權政策</a></p><p><a href="https://portaly.cc/weibeifen/support" target="_blank" rel="noopener">贊助 → 請MU吃糖果</a></p></footer>
+{% endcapture %}
+{% if wb_receiver %}{% include receiver-shell.html content=wb_content %}{% else %}{% include site-header.html %}{% include site-drawer.html %}{{ wb_content }}{% endif %}
 {% include site-data.html %}
 {% include site-scripts.html %}
 {% include site-pwa.html %}
 {% unless page.url == '/' %}<script src="{{ '/assets/js/page-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endunless %}
+{% if wb_receiver %}<script src="{{ '/assets/js/receiver.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 </body>
 </html>
