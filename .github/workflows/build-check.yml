@@ -345,11 +345,11 @@ jobs:
           JS
 
       - name: P08 產生獨立預覽包（僅接收器分支，不部署，不連正式會員）
-        if: github.ref == 'refs/heads/feat/site-receiver-p01'
+        if: github.ref == 'refs/heads/feat/site-receiver-p01' || github.ref == 'refs/heads/feat/site-receiver-art-v2'
         run: python3 .dev/prepare-receiver-preview.py
 
       - name: P08 儲存獨立預覽包
-        if: github.ref == 'refs/heads/feat/site-receiver-p01'
+        if: github.ref == 'refs/heads/feat/site-receiver-p01' || github.ref == 'refs/heads/feat/site-receiver-art-v2'
         uses: actions/upload-artifact@v4
         with:
           name: receiver-isolated-preview
@@ -358,7 +358,7 @@ jobs:
           if-no-files-found: error
 
       - name: P07 儲存接收器瀏覽器截圖
-        if: github.ref == 'refs/heads/feat/site-receiver-p01'
+        if: github.ref == 'refs/heads/feat/site-receiver-p01' || github.ref == 'refs/heads/feat/site-receiver-art-v2'
         uses: actions/upload-artifact@v4
         with:
           name: receiver-browser-screenshots

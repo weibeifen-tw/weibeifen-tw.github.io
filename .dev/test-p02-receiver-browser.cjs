@@ -47,14 +47,17 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
    for(const k of ['prev','next','enter'])assert.ok(geometry[k].w>=44&&geometry[k].h>=44,k+' touch target');
    assert.ok(width<height?geometry.screen.h>geometry.screen.w:geometry.device.w>geometry.device.h,'receiver orientation');
    console.log('P02 geometry '+width+'x'+height+' '+JSON.stringify(geometry));
-   const palettes=new Set();
+   const palettes=new Set(),artPositions=new Set();
+   assert.equal((await page.request.get(origin+'/assets/receiver/channel-art-v2.webp')).status(),200,'art sprite served');
    for(let i=0;i<channels.length;i++){
     await selected(i);
+    const drawn=await art.evaluate(e=>{const crop=e.querySelector('.receiver-ink i'),viewport=e.querySelector('.receiver-ink'),c=crop.getBoundingClientRect(),r=viewport.getBoundingClientRect(),style=getComputedStyle(crop);return {image:style.backgroundImage,position:style.backgroundPosition,covered:c.width+1>=r.width&&c.height+1>=r.height};});
+    assert.ok(drawn.image.includes('channel-art-v2.webp')&&drawn.covered,'art covers viewport '+JSON.stringify(drawn));artPositions.add(drawn.position);
     if(width===390)await page.screenshot({path:shots+'/channel-'+i+'.png'});
     palettes.add(await art.evaluate(e=>['base','light','accent','dark'].map(k=>e.style.getPropertyValue('--receiver-'+k)).join(',')));
     await next.click();
    }
-   assert.equal(palettes.size,7,'unique channel palettes');await selected(0);await prev.click();await selected(6);
+   assert.equal(palettes.size,7,'unique channel palettes');assert.equal(artPositions.size,7,'seven distinct artwork panels');await selected(0);await prev.click();await selected(6);
    await next.focus();await page.keyboard.press('ArrowRight');await selected(0);
    if(mobile&&width===390){
     const box=await art.boundingBox(), x=box.x+box.width*.8,y=box.y+box.height*.4;
@@ -77,6 +80,9 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     assert.equal(await enter.isVisible(),false);assert.equal(await next.isVisible(),false);assert.equal(await page.locator('footer a[href="/literature/"]').count(),0);
     const links=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>new URL(e.href).pathname));
     assert.deepEqual(links,['/fiction/characters/','/taiwan/','/era/']);
+    assert.equal((await page.request.get(origin+'/assets/receiver/fiction-illustrations-v2.webp')).status(),200,'fiction icon sprite served');
+    const iconPositions=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>getComputedStyle(e,'::before').backgroundPosition));assert.equal(new Set(iconPositions).size,3,'distinct illustrated entries');
+    const banner=await page.locator('.receiver-banner').boundingBox(),scr=await page.locator('#receiver-screen').evaluate(e=>e.clientWidth);assert.ok(Math.abs(banner.width-scr)<=4,'full-width art banner');
     const shelves=page.locator('#ex-shelf .bk'),count=await shelves.count();assert.ok(count>0);
     assert.equal(await page.locator('#ex-shelf').evaluate(e=>getComputedStyle(e).display),'flex');
     assert.ok(await page.locator('#ex-shelf').evaluate(e=>e.scrollWidth>e.clientWidth),'horizontal bookshelf');

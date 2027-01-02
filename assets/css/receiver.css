@@ -136,3 +136,54 @@ body.receiver-device-page.receiver-search-open .receiver-brand{flex:none;min-hei
 body.receiver-device-page.receiver-search-open .receiver-screen{overflow-y:auto;overflow-x:hidden}
 body.receiver-device-page.receiver-search-open .sbox-q{font-size:16px}
 body.receiver-device-page.receiver-search-open .sbox-r{max-height:none;overflow:visible}
+
+/* ART V2: approved fine matte cream shell + precision satin rim. No changes to device action geometry. */
+body.receiver-device-page{background:radial-gradient(ellipse at 22% 8%,#f7f4ed,#e4ded4 70%,#d6cec2)}
+body.receiver-device-page .wb-receiver{border:1px solid #c9bead;border-radius:40px;background-color:#f0e9de;background-image:radial-gradient(circle at 20% 20%,#ffffff38 0 .35px,transparent .7px),radial-gradient(circle at 60% 70%,#69594c14 0 .3px,transparent .65px),linear-gradient(140deg,#fffdf5 2%,#f4efe5 43%,#e6ddce 100%);background-size:3px 3px,5px 5px,100% 100%;box-shadow:inset 0 1px 2px #fff,inset 1px 1px 5px #fff8,inset -2px -3px 5px #bdb09b70,0 1px 1px #fff,0 10px 24px #65594727,0 25px 55px #53443126}
+body.receiver-device-page .receiver-brand{color:#655c50;font-weight:500;letter-spacing:.14em}
+body.receiver-device-page .receiver-wordmark span{font-weight:500;color:#756b60}
+body.receiver-device-page .receiver-bezel{padding:5px;border:1px solid #bcb19e;border-radius:24px;background:linear-gradient(145deg,#e5d9c5 0%,#fffcf4 12%,#a99d8b 40%,#e8dfd3 68%,#b3a491 100%);box-shadow:0 1px 2px #fdf8f1,inset 0 0 0 1px #fff9,inset 0 2px 6px #8d817066,0 0 0 1px #f6f0e6}
+body.receiver-device-page .receiver-screen{border-radius:18px;box-shadow:inset 0 0 0 1px #6f645688,inset 0 1px 5px #27201820;background:#faf8f4}
+body.receiver-device-page .receiver-direction{background:linear-gradient(145deg,#f9f5eb,#e4d9c8 78%);border-color:#b9aa96;box-shadow:inset 0 1px 2px #fff,0 2px 0 #b5a58e,0 3px 5px #8f80623d}
+body.receiver-device-page .receiver-enter{background:radial-gradient(circle at 32% 22%,#fffdf5,#e7ddca 85%);border-color:#b7a790;box-shadow:inset 0 0 0 3px #f4eddf,inset 0 1px 3px #fff,0 3px 0 #b5a58e,0 5px 8px #76675048}
+body.receiver-device-page .receiver-direction button:active,body.receiver-device-page .receiver-enter:active{background:#d9cdb8;box-shadow:inset 0 2px 5px #65564330}
+body.receiver-device-page .receiver-speaker{opacity:.73}
+body.receiver-device-page .receiver-speaker i{height:2px;background:#9f907d;box-shadow:inset 0 1px 1px #716453,0 1px 0 #fff8}
+body.receiver-device-page.receiver-expanded:not(.receiver-search-open) .wb-receiver{border-radius:0}
+body.receiver-device-page.receiver-expanded:not(.receiver-search-open) .receiver-bezel,body.receiver-device-page.receiver-expanded:not(.receiver-search-open) .receiver-screen{border-radius:0;padding:0}
+
+/* Original approved art board, seven individually clipped panels. One optimized asset, no gutter or adjacent artwork on screen. */
+.receiver-art[data-channel="fiction"]{--art-ratio:0.7722343;--art-size:431.46067% 222.12581%;--art-position:1.69492% 2.66430%}
+.receiver-art[data-channel="philosophy"]{--art-ratio:0.7765727;--art-size:429.05028% 222.12581%;--art-position:33.87097% 2.66430%}
+.receiver-art[data-channel="society"]{--art-ratio:0.7765727;--art-size:429.05028% 222.12581%;--art-position:66.21392% 2.66430%}
+.receiver-art[data-channel="engineering"]{--art-ratio:0.7722343;--art-size:431.46067% 222.12581%;--art-position:98.38983% 2.66430%}
+.receiver-art[data-channel="science"]{--art-ratio:0.7260274;--art-size:414.01617% 200.39139%;--art-position:15.36481% 96.88109%}
+.receiver-art[data-channel="literary"]{--art-ratio:0.7573386;--art-size:396.89922% 200.39139%;--art-position:49.95648% 96.88109%}
+.receiver-art[data-channel="indigenous"]{--art-ratio:0.7279843;--art-size:412.90323% 200.39139%;--art-position:84.62199% 96.88109%}
+body.receiver-device-page .receiver-art[data-channel] .receiver-ink{position:absolute;inset:0;overflow:hidden;container-type:size;transform:none;filter:none;z-index:-2}
+body.receiver-device-page .receiver-art[data-channel] .receiver-ink i:first-child{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:max(100%,calc(100cqh * var(--art-ratio)));height:auto;aspect-ratio:var(--art-ratio);transform:translate(-50%,-50%);border-radius:0;opacity:1;mix-blend-mode:normal;background-color:transparent;background-image:url('/assets/receiver/channel-art-v2.webp');background-size:var(--art-size);background-position:var(--art-position);background-repeat:no-repeat;box-shadow:none}
+body.receiver-device-page .receiver-art[data-channel] .receiver-ink i:nth-child(n+2){display:none}
+body.receiver-device-page .receiver-art[data-channel]::before{background:linear-gradient(0deg,#1d2031ab,transparent 54%);z-index:-1}
+body.receiver-device-page .receiver-art[data-channel]::after{background:linear-gradient(136deg,#ffffff16,transparent 35%);mix-blend-mode:normal;z-index:-1}
+body.receiver-device-page .receiver-banner[data-channel]::before{background:linear-gradient(90deg,#1f1c2a90,transparent 80%)}
+@media(prefers-reduced-motion:no-preference){body.receiver-device-page .receiver-art.receiver-transition .receiver-ink{animation:receiver-art-flow 1.2s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes receiver-art-flow{0%{transform:scale(1.12);opacity:.35;filter:blur(5px)}100%{transform:scale(1);opacity:1;filter:none}}
+
+/* Editorial section layout: 100px full-bleed artwork, illustrated fiction entries, understated tab navigation. */
+body.receiver-device-page .receiver-screen .receiver-banner{height:100px;min-height:100px;width:calc(100% + 24px);margin:-16px -12px 18px;border-radius:0;padding:15px 18px}
+@media (min-width:780px),(orientation:landscape) and (max-height:700px){body.receiver-device-page .receiver-screen .receiver-banner{width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;padding-inline:24px}}
+body.receiver-device-page .receiver-screen .fiction-links{margin:4px 0 24px;gap:8px}
+body.receiver-device-page .receiver-screen .fiction-links a{min-height:86px;border:0;background:transparent;border-radius:8px;padding:6px 2px;gap:4px;color:#473e36;font-family:"Noto Sans TC",sans-serif;font-size:12px;line-height:1.4}
+body.receiver-device-page .receiver-screen .fiction-links a svg{display:none}
+body.receiver-device-page .receiver-screen .fiction-links a::before{content:"";display:block;width:min(68px,100%);aspect-ratio:1;background-image:url('/assets/receiver/fiction-illustrations-v2.webp');background-size:300% 100%;background-repeat:no-repeat;background-position:0 50%;mix-blend-mode:multiply}
+body.receiver-device-page .receiver-screen .fiction-links a:nth-child(2)::before{background-position:50% 50%}
+body.receiver-device-page .receiver-screen .fiction-links a:nth-child(3)::before{background-position:100% 50%}
+body.receiver-device-page .receiver-screen .fiction-links a:hover{background:#f1ece4}
+body.receiver-device-page .receiver-banner + .fiction-links + .explore .ex-h{font-size:24px;letter-spacing:.05em;margin:0 0 16px;font-weight:600}
+body.receiver-device-page .receiver-screen .ex-tabs{gap:16px;border-bottom:1px solid #ddd3c7;margin-bottom:8px}
+body.receiver-device-page .receiver-screen .ex-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#776d65;padding:8px 2px 9px;min-height:44px;font-size:14px;font-weight:500}
+body.receiver-device-page .receiver-screen .ex-tabs button[aria-selected=true]{border-bottom-color:#9c7163;background:transparent;color:#332d29}
+body.receiver-device-page.fiction-home .receiver-screen .bk-cover{border-radius:5px;border:1px solid #d8cfc2;box-shadow:0 2px 4px #4b403515}
+body.receiver-device-page.fiction-home .receiver-screen .bk-t{font-size:16px;font-weight:600;line-height:1.4}
+body.receiver-device-page.fiction-home .receiver-screen .bk-b{color:#71665d;font-size:13px;line-height:1.65}
+body.receiver-device-page .receiver-screen .lit-cards .lit-card{border:1px solid #ded7ce;border-radius:7px;box-shadow:none}
