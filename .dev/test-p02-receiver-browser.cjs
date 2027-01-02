@@ -85,7 +85,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     const beforeSearch=await page.evaluate(()=>{const shelf=document.querySelector('#ex-shelf'),screen=document.querySelector('#receiver-screen');shelf.scrollLeft=160;screen.scrollTop=80;return [shelf.scrollLeft,screen.scrollTop]});
     await page.locator('[data-receiver-search]').click();assert.equal(await enter.isVisible(),false);await page.locator('.receiver-search-close').click();
     assert.deepEqual(await page.evaluate(()=>[document.querySelector('#ex-shelf').scrollLeft,document.querySelector('#receiver-screen').scrollTop]),beforeSearch,'closing search restores shelf and vertical position');
-    const novel=shelves.first().locator('a[href*="/novel/"]').first();const novelHref=await novel.getAttribute('href');await novel.click();await page.waitForURL(new URL(novelHref,origin).href);assert.equal(await next.isVisible(),false,'direct novel navigation');
+    const novel=shelves.first();const novelHref=await novel.getAttribute('href');await novel.click();await page.waitForURL(new URL(novelHref,origin).href);assert.equal(await next.isVisible(),false,'direct novel navigation');
     for(const route of links){await go('/fiction/');await page.locator('.fiction-links a[href="'+route+'"]').click();await page.waitForURL(origin+route);}
     await go();
     await page.locator('[aria-label="個人書櫃"]').click();await page.waitForURL(origin+'/member/');
