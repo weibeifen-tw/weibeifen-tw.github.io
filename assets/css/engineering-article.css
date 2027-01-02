@@ -57,3 +57,17 @@
 .lit-body:has([data-el031-meter]){overflow-wrap:anywhere;word-break:normal;min-width:0}
 .lit-body:has([data-el031-meter]) :is(p,li,summary,h2,h3,figcaption){overflow-wrap:anywhere;white-space:normal;min-width:0}
 .lit-body:has([data-el031-meter]) :is(.eng-figure,details){box-sizing:border-box;max-width:100%;min-width:0}
+
+/* V3 precision textbook reading accessories; the common reader and technical drawings stay unchanged. */
+html[data-theme="day"] body.lit-reading{--wb-tech-accent:#405e78;--wb-tech-edge:#d7dce0;--wb-tech-tint:#f3f5f6;--wb-tech-paper:#fff}
+html[data-theme="night"] body.lit-reading{--wb-tech-accent:#a6bdd0;--wb-tech-edge:#545b61;--wb-tech-tint:#292d30;--wb-tech-paper:var(--card)}
+body.lit-reading .lit-article:has(.eng-table-scroll,.eng-figure,.eng-demo,.eng-tool) .lit-title{letter-spacing:.035em;line-height:1.45}
+body.lit-reading .lit-article:has(.eng-table-scroll,.eng-figure,.eng-demo,.eng-tool) .lit-summary{background:var(--wb-tech-tint,var(--chip));border-inline-start:3px solid var(--wb-tech-accent,var(--line));border-radius:0 5px 5px 0;padding:12px 14px;line-height:1.85}
+body.lit-reading .lit-body :is(.eng-figure,.eng-demo,.eng-tool){border-color:var(--wb-tech-edge,var(--line));border-radius:7px;box-shadow:none}
+body.lit-reading .lit-body .eng-figure figcaption{border-top:1px solid var(--wb-tech-edge,var(--line));padding-top:8px}
+body.lit-reading .lit-body .eng-table-scroll{border:1px solid var(--wb-tech-edge,var(--line));border-radius:5px}
+body.lit-reading .lit-body .eng-table-scroll th{background:var(--wb-tech-tint,var(--chip));font-weight:600}
+body.lit-reading .lit-body :is(.eng-controls button,.eng-tool button,.eng-tool input,.eng-tool select,.eng-demo select){border-color:var(--wb-tech-edge,var(--line));border-radius:5px;font-family:"Noto Sans TC",sans-serif}
+body.lit-reading .lit-body .eng-controls button[aria-pressed=true]{background:var(--wb-tech-accent,var(--ink));border-color:var(--wb-tech-accent,var(--ink));color:#fff}
+html[data-theme="night"] body.lit-reading .lit-body .eng-controls button[aria-pressed=true]{color:#1d242c}
+body.lit-reading .lit-body .eng-tool .et-output{border-color:var(--wb-tech-edge,var(--line));background:var(--wb-tech-tint,var(--chip));border-radius:5px}

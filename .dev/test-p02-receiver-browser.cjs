@@ -34,7 +34,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     assert.equal(await art.getAttribute('data-receiver-destination'),origin+channels[i][1]);
    }
    await go();await selected(0);
-   await page.screenshot({path:shots+'/home-'+width+'x'+height+'.png'});
+   await page.evaluate(async()=>{const im=new Image();im.src='/assets/receiver/fiction-art-v3.webp';await im.decode()});await page.screenshot({path:shots+'/home-'+width+'x'+height+'.png'});
    const geometry=await page.evaluate(()=>{
     const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
     return {viewport:[innerWidth,innerHeight],overflow:document.documentElement.scrollWidth>innerWidth+1,device:rect('.wb-receiver'),screen:rect('.receiver-art'),prev:rect('[data-receiver-prev]'),next:rect('[data-receiver-next]'),enter:rect('#receiver-enter'),fallback:getComputedStyle(document.querySelector('.receiver-fallback')).display,drawer:getComputedStyle(document.querySelector('.drawer')).display};
@@ -47,17 +47,19 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
    for(const k of ['prev','next','enter'])assert.ok(geometry[k].w>=44&&geometry[k].h>=44,k+' touch target');
    assert.ok(width<height?geometry.screen.h>geometry.screen.w:geometry.device.w>geometry.device.h,'receiver orientation');
    console.log('P02 geometry '+width+'x'+height+' '+JSON.stringify(geometry));
-   const palettes=new Set(),artPositions=new Set();
-   assert.equal((await page.request.get(origin+'/assets/receiver/channel-art-v2.webp')).status(),200,'art sprite served');
+   const palettes=new Set(),artImages=new Set();const keys=['fiction','philosophy','society','engineering','science','literary','indigenous'];
+   assert.equal(await page.locator('#receiver-english').isVisible(),false);assert.equal(await page.locator('#receiver-description').isVisible(),false);
+   assert.equal((await page.request.get(origin+'/assets/receiver/ivory-polymer-v3.webp')).status(),200,'matte texture served');
    for(let i=0;i<channels.length;i++){
     await selected(i);
     const drawn=await art.evaluate(e=>{const crop=e.querySelector('.receiver-ink i'),viewport=e.querySelector('.receiver-ink'),c=crop.getBoundingClientRect(),r=viewport.getBoundingClientRect(),style=getComputedStyle(crop);return {image:style.backgroundImage,position:style.backgroundPosition,covered:c.width+1>=r.width&&c.height+1>=r.height};});
-    assert.ok(drawn.image.includes('channel-art-v2.webp')&&drawn.covered,'art covers viewport '+JSON.stringify(drawn));artPositions.add(drawn.position);
+    const url=origin+'/assets/receiver/'+keys[i]+'-art-v3.webp';assert.ok(drawn.image.includes(keys[i]+'-art-v3.webp')&&drawn.covered,'independent art covers viewport '+JSON.stringify(drawn));artImages.add(drawn.image);
+    const dims=await page.evaluate(async url=>{const im=new Image();im.src=url;await im.decode();return [im.naturalWidth,im.naturalHeight]},url);assert.ok(dims[0]>=1024&&dims[1]>=1536,'native artwork resolution');
     if(width===390)await page.screenshot({path:shots+'/channel-'+i+'.png'});
     palettes.add(await art.evaluate(e=>['base','light','accent','dark'].map(k=>e.style.getPropertyValue('--receiver-'+k)).join(',')));
     await next.click();
    }
-   assert.equal(palettes.size,7,'unique channel palettes');assert.equal(artPositions.size,7,'seven distinct artwork panels');await selected(0);await prev.click();await selected(6);
+   assert.equal(palettes.size,7,'unique channel palettes');assert.equal(artImages.size,7,'seven distinct full-resolution artworks');await selected(0);await prev.click();await selected(6);
    await next.focus();await page.keyboard.press('ArrowRight');await selected(0);
    if(mobile&&width===390){
     const box=await art.boundingBox(), x=box.x+box.width*.8,y=box.y+box.height*.4;
@@ -95,6 +97,15 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     for(const route of links){await go('/fiction/');await page.locator('.fiction-links a[href="'+route+'"]').click();await page.waitForURL(origin+route);}
     await go();
     await page.locator('[aria-label="個人書櫃"]').click();await page.waitForURL(origin+'/member/');
+    for(const [kind,total] of [['engineering',8],['indigenous',7]]){
+     await go('/literature/'+kind+'/');const shelf=page.locator('.receiver-archive .ind-shelf');
+     assert.equal(await shelf.locator('.bk').count(),total,'complete archive shelf');assert.ok(await page.locator('.receiver-archive-title').textContent(),'archive title');
+     assert.ok(await shelf.evaluate(e=>e.scrollWidth>e.clientWidth),'scrollable shelf');
+     assert.equal(await page.locator('.receiver-archive').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','open archive surface');
+     await page.screenshot({path:shots+'/archive-'+kind+'.png'});
+     for(let n=1;n<=total;n++){await go('/literature/'+kind+'/v0'+n+'/');assert.ok((await page.locator('.receiver-volume-title').textContent()).trim(),'volume title');assert.equal(await page.locator('.ind-volume-toc').count(),1,'volume contents');if(n===1)await page.screenshot({path:shots+'/volume-'+kind+'.png'});}
+    }
+    await go('/literature/el001/');await page.screenshot({path:shots+'/technical-reader.png'});
     await go('/member/');assert.equal(await page.locator('.receiver-member-links a[href="/shelf/"]').count(),1);
     for(const route of ['/novel/shanhai/','/literature/engineering/v01/','/literature/indigenous/v01/','/member/','/shelf/','/taiwan/','/era/']){await go(route);assert.equal(await page.locator('.wb-receiver').count(),1,route);assert.equal(await next.isVisible(),false,route+' native browsing');}
     for(const route of ['/t/shanhai01/','/literature/el001/','/admin/']){await go(route);assert.equal(await page.locator('.wb-receiver').count(),0,route);}
