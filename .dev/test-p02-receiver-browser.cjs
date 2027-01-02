@@ -81,7 +81,7 @@ const browserPath=process.env.CHROME_PATH||cp.execFileSync('sh',['-c','command -
     const links=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>new URL(e.href).pathname));
     assert.deepEqual(links,['/fiction/characters/','/taiwan/','/era/']);
     assert.equal((await page.request.get(origin+'/assets/receiver/fiction-illustrations-v2.webp')).status(),200,'fiction icon sprite served');
-    const iconPositions=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>getComputedStyle(e,'::before').backgroundPosition));assert.equal(new Set(iconPositions).size,3,'distinct illustrated entries');
+    const iconPositions=await page.locator('.fiction-links a').evaluateAll(a=>a.map(e=>{const st=getComputedStyle(e,'::before');return st.backgroundImage+'|'+st.backgroundPosition}));assert.equal(new Set(iconPositions).size,3,'distinct illustrated entries');assert.ok(iconPositions[0].includes('character-compendium-v2.webp'),'approved character compendium');assert.equal((await page.request.get(origin+'/assets/receiver/character-compendium-v2.webp')).status(),200,'character compendium served');
     const banner=await page.locator('.receiver-banner').boundingBox(),scr=await page.locator('#receiver-screen').evaluate(e=>e.clientWidth);assert.ok(Math.abs(banner.width-scr)<=4,'full-width art banner');
     const shelves=page.locator('#ex-shelf .bk'),count=await shelves.count();assert.ok(count>0);
     assert.equal(await page.locator('#ex-shelf').evaluate(e=>getComputedStyle(e).display),'flex');

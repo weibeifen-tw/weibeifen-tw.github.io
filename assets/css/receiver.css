@@ -187,3 +187,6 @@ body.receiver-device-page.fiction-home .receiver-screen .bk-cover{border-radius:
 body.receiver-device-page.fiction-home .receiver-screen .bk-t{font-size:16px;font-weight:600;line-height:1.4}
 body.receiver-device-page.fiction-home .receiver-screen .bk-b{color:#71665d;font-size:13px;line-height:1.65}
 body.receiver-device-page .receiver-screen .lit-cards .lit-card{border:1px solid #ded7ce;border-radius:7px;box-shadow:none}
+
+/* Approved character compendium icon; the map and chronology illustrations remain unchanged. */
+body.receiver-device-page .receiver-screen .fiction-links a:first-child::before{background-image:url('/assets/receiver/character-compendium-v2.webp');background-size:contain;background-position:center}
